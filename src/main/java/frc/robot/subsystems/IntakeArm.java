@@ -6,6 +6,7 @@ package frc.robot.subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
+import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -22,7 +23,7 @@ public class IntakeArm extends SubsystemBase {
   private double newTargetPosition = 0;
   private final StateMachine stateMachine;
   private DutyCycleEncoder thruBore;
-
+  private final PositionVoltage m_request = new PositionVoltage(0).withSlot(0);
   public IntakeArm(StateMachine _stateMachine) 
   {
     //26//45//147
@@ -49,7 +50,20 @@ public class IntakeArm extends SubsystemBase {
     newTargetPosition = pos;
     masterMotor.set(-speed);
   }
-  
+  public void setHeight(double targetPos)
+  {
+    if(targetPos > Constants.Elevator.MAX_HEIGHT)
+    {
+      targetPos = Constants.Elevator.MAX_HEIGHT;
+    }
+    else if (targetPos < Constants.Elevator.MIN_HEIGHT) 
+    {
+      targetPos = Constants.Elevator.MIN_HEIGHT;      
+    }
+    newTargetPosition = targetPos;
+    masterMotor.setControl(motionMagic.withPosition(newTargetPosition).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
+  }
+
   public double getCurrentPosition()
   {
     return masterMotor.getPosition().getValueAsDouble();
@@ -58,7 +72,6 @@ public class IntakeArm extends SubsystemBase {
   public void stop()
   {
     masterMotor.stopMotor();
-  }
 
   public boolean atSetpoint()
   {
