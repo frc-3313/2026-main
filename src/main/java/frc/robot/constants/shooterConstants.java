@@ -13,6 +13,9 @@ import edu.wpi.first.wpilibj.DigitalInput;
   {
       //SHOOTER
       public static final int Shooter = 23;
+      public static final int ShooterTwo = 24;
+      public static final int Indexer = 25;
+
       //PID & Motion Magic Constants
       public static final double kP = 4.8;
       public static final double kI = 0.00001;
