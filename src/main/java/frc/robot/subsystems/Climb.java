@@ -7,6 +7,7 @@ package frc.robot.subsystems;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionVoltage;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
@@ -18,8 +19,8 @@ import frc.robot.subsystems.StateMachine;
 
 public class Climb extends SubsystemBase {
 
-  private final TalonFX masterMotor = new TalonFX(Constants.Elevator.ClimbMotor1_ID, Constants.CANIVORE);
-  private final TalonFX slaveMotor = new TalonFX(Constants.Elevator.ClimbMotor2_ID, Constants.CANIVORE);
+  private final TalonFX masterMotor = new TalonFX(climbConstants.ClimbMotor1, Constants.CANIVORE);
+  private final TalonFX slaveMotor = new TalonFX(climbConstants.ClimbMotor2, Constants.CANIVORE);
   private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
   private final PositionVoltage m_request = new PositionVoltage(0).withSlot(0);
   private double newTargetPosition = 0;
@@ -30,17 +31,17 @@ public class Climb extends SubsystemBase {
     TalonFXConfiguration masterConfig = new TalonFXConfiguration();
     
     // Configure PID values
-    masterConfig.Slot0.kP = Constants.Elevator.kP;
-    masterConfig.Slot0.kI = Constants.Elevator.kI;
-    masterConfig.Slot0.kD = Constants.Elevator.kD;
+    masterConfig.Slot0.kP = climbConstants.kP;
+    masterConfig.Slot0.kI = climbConstants.kI;
+    masterConfig.Slot0.kD = climbConstants.kD;
     
     // Configure Motion Magic settings
-    masterConfig.MotionMagic.MotionMagicCruiseVelocity = Constants.Elevator.CRUISE_VELOCITY;
-    masterConfig.MotionMagic.MotionMagicAcceleration = Constants.Elevator.ACCELERATION;
+    masterConfig.MotionMagic.MotionMagicCruiseVelocity = climbConstants.CRUISE_VELOCITY;
+    masterConfig.MotionMagic.MotionMagicAcceleration = climbConstants.ACCELERATION;
     
     // 🚨 Configure Soft Limits
     masterConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-    masterConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = Constants.Elevator.MAX_HEIGHT;
+    masterConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = climbConstants.MAX_HEIGHT;
     masterConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
     masterConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = -5;
     
@@ -49,18 +50,18 @@ public class Climb extends SubsystemBase {
     masterMotor.setNeutralMode(NeutralModeValue.Brake);
     slaveMotor.setNeutralMode(NeutralModeValue.Brake);
     masterMotor.setPosition(0);
-    slaveMotor.setControl(new Follower(Constants.Elevator.ElevatorMotor1_ID, true));
+    slaveMotor.setControl(new Follower(climbConstants.ClimbMotor1, MotorAlignmentValue.Opposed));
   }
 
   public void setHeight(double targetPos)
   {
-    if(targetPos > Constants.Elevator.MAX_HEIGHT)
+    if(targetPos > climbConstants.MAX_HEIGHT)
     {
-      targetPos = Constants.Elevator.MAX_HEIGHT;
+      targetPos = climbConstants.MAX_HEIGHT;
     }
-    else if (targetPos < Constants.Elevator.MIN_HEIGHT) 
+    else if (targetPos < climbConstants.MIN_HEIGHT) 
     {
-      targetPos = Constants.Elevator.MIN_HEIGHT;      
+      targetPos = climbConstants.MIN_HEIGHT;      
     }
     newTargetPosition = targetPos;
     masterMotor.setControl(motionMagic.withPosition(newTargetPosition).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));

@@ -14,7 +14,6 @@ import edu.wpi.first.wpilibj.DigitalInput;
       //CLIMB
       public static final int ClimbMotor1 = 23;
       public static final int ClimbMotor2 = 24;
-      public static final int Indexer = 25;
 
       //PID & Motion Magic Constants
       public static final double kP = 4.8;
