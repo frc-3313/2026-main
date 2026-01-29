@@ -5,7 +5,6 @@
 
 package frc.robot.subsystems;
 
-import frc.robot.constants.shooterConstants;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj.DigitalInput;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
@@ -14,6 +13,7 @@ import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicVelocityDutyCycle;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.subsystems.StateMachine;
@@ -26,6 +26,7 @@ public class Shooter extends SubsystemBase
   //Intake Motor Setup
   private final TalonFX shooterMotor = new TalonFX(shooterConstants.Shooter, Constants.CANIVORE);
   private final TalonFX shooterMotorTwo = new TalonFX(shooterConstants.ShooterTwo, Constants.CANIVORE);
+  private final TalonFX indexerMotor = new TalonFX(shooterConstants.Indexer, Constants.CANIVORE);
   private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
   private final MotionMagicVelocityDutyCycle motionMagic2 = new MotionMagicVelocityDutyCycle(0);
   private StateMachine stateMachine;
@@ -36,13 +37,13 @@ public class Shooter extends SubsystemBase
     this.stateMachine = stateMachine;
     var TalonFXConfiguration = new TalonFXConfiguration();
     // Configure PID values
-    TalonFXConfiguration.Slot0.kP = Constants.Coral.Shooter;
-    TalonFXConfiguration.Slot0.kI = Constants.Coral.Shooter;
-    TalonFXConfiguration.Slot0.kD = Constants.Coral.Shooter;
+    TalonFXConfiguration.Slot0.kP = shooterConstants.kP;
+    TalonFXConfiguration.Slot0.kI = shooterConstants.kI;
+    TalonFXConfiguration.Slot0.kD = shooterConstants.kD;
     
     // Configure Motion Magic settings
-    TalonFXConfiguration.MotionMagic.MotionMagicCruiseVelocity = Constants.Coral.Shooter;
-    TalonFXConfiguration.MotionMagic.MotionMagicAcceleration = Constants.Coral.Shooter;
+    TalonFXConfiguration.MotionMagic.MotionMagicCruiseVelocity = shooterConstants.CRUISE_VELOCITY;
+    TalonFXConfiguration.MotionMagic.MotionMagicAcceleration = shooterConstants.ACCELERATION;
       
 //mhaettet
     var motorConfigs = new MotorOutputConfigs();
@@ -51,7 +52,10 @@ public class Shooter extends SubsystemBase
     shooterMotor.setNeutralMode(NeutralModeValue.Brake);
     shooterMotorTwo.getConfigurator().apply(motorConfigs);
     shooterMotorTwo.setNeutralMode(NeutralModeValue.Brake);
-    shooterMotorTwo.setControl(new Follower(Constants.Coral.Shooter, true));
+    shooterMotorTwo.setControl(new Follower(shooterConstants.Shooter, MotorAlignmentValue.Opposed));
+    indexerMotor.getConfigurator().apply(TalonFXConfiguration);
+    indexerMotor.setNeutralMode(NeutralModeValue.Brake);
+
   }
 
   public void RunShooter(double speed)
@@ -64,7 +68,19 @@ public class Shooter extends SubsystemBase
   public void StopShooter()
   {
     var targetPos = shooterMotor.getPosition().getValueAsDouble();
-    intakeMotor.setControl(motionMagic.withPosition(targetPos-.2).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
+    shooterMotor.setControl(motionMagic.withPosition(targetPos-.2).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
+
+  }
+
+   public void RunIndexer(double speed)
+  {
+    indexerMotor.setControl(motionMagic2.withVelocity(speed).withSlot(0));
+   
+  }
+  public void StopIndexer()
+  {
+    var targetPos = indexerMotor.getPosition().getValueAsDouble();
+    indexerMotor.setControl(motionMagic.withPosition(targetPos-.2).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
 
   }
 
@@ -80,7 +96,14 @@ public class Shooter extends SubsystemBase
     {
       SmartDashboard.putBoolean("Shooter running", false);
     }
-
+    if(indexerMotor.getVelocity().getValueAsDouble() > 10)
+    {
+      SmartDashboard.putBoolean("Indexer running", true);
+    }
+    else
+    {
+      SmartDashboard.putBoolean("Indexer running", false);
+    }
     
   }
 
