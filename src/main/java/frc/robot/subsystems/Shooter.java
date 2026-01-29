@@ -5,7 +5,7 @@
 
 package frc.robot.subsystems;
 
-import frc.robot.Constants;
+import frc.robot.constants.shooterConstants;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj.DigitalInput;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
@@ -17,14 +17,15 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.subsystems.StateMachine;
+import frc.robot.constants.*;
 
 
 public class Shooter extends SubsystemBase 
 {
 
   //Intake Motor Setup
-  private final TalonFX shooterMotor = new TalonFX(Constants.Coral.Shooter, Constants.CANIVORE);
-  private final TalonFX shooterMotorTwo = new TalonFX(Constants.Coral.ShooterTwo, Constants.CANIVORE);
+  private final TalonFX shooterMotor = new TalonFX(shooterConstants.Shooter, Constants.CANIVORE);
+  private final TalonFX shooterMotorTwo = new TalonFX(shooterConstants.ShooterTwo, Constants.CANIVORE);
   private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
   private final MotionMagicVelocityDutyCycle motionMagic2 = new MotionMagicVelocityDutyCycle(0);
   private StateMachine stateMachine;
