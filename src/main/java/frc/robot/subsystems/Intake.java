@@ -5,7 +5,8 @@
 
 package frc.robot.subsystems;
 
-import frc.robot.Constants;
+import frc.robot.constants.Constants;
+import frc.robot.constants.intakeConstants;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj.DigitalInput;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
@@ -14,6 +15,7 @@ import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicVelocityDutyCycle;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.subsystems.StateMachine;
@@ -23,8 +25,8 @@ public class Intake extends SubsystemBase
 {
 
   //Intake Motor Setup
-  private final TalonFX intakeMotor = new TalonFX(Constants.Coral.Intake, Constants.CANIVORE);
-  private final TalonFX intakeMotorTwo = new TalonFX(Constants.Coral.IntakeTwo, Constants.CANIVORE);
+  private final TalonFX intakeMotor = new TalonFX(intakeConstants.intake, Constants.CANIVORE);
+  private final TalonFX intakeMotorTwo = new TalonFX(intakeConstants.intakeTwo, Constants.CANIVORE);
   private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
   private final MotionMagicVelocityDutyCycle motionMagic2 = new MotionMagicVelocityDutyCycle(0);
   private StateMachine stateMachine;
@@ -35,13 +37,13 @@ public class Intake extends SubsystemBase
     this.stateMachine = stateMachine;
     var TalonFXConfiguration = new TalonFXConfiguration();
     // Configure PID values
-    TalonFXConfiguration.Slot0.kP = Constants.Coral.Intake;
-    TalonFXConfiguration.Slot0.kI = Constants.Coral.Intake;
-    TalonFXConfiguration.Slot0.kD = Constants.Coral.Intake;
+    TalonFXConfiguration.Slot0.kP = intakeConstants.kP;
+    TalonFXConfiguration.Slot0.kI = intakeConstants.kI;
+    TalonFXConfiguration.Slot0.kD = intakeConstants.kD;
     
     // Configure Motion Magic settings
-    TalonFXConfiguration.MotionMagic.MotionMagicCruiseVelocity = Constants.Coral.Intake;
-    TalonFXConfiguration.MotionMagic.MotionMagicAcceleration = Constants.Coral.Intake;
+    TalonFXConfiguration.MotionMagic.MotionMagicCruiseVelocity = intakeConstants.CRUISE_VELOCITY;
+    TalonFXConfiguration.MotionMagic.MotionMagicAcceleration = intakeConstants.ACCELERATION;
       
 
     var motorConfigs = new MotorOutputConfigs();
@@ -50,7 +52,7 @@ public class Intake extends SubsystemBase
     intakeMotor.setNeutralMode(NeutralModeValue.Brake);
     intakeMotorTwo.getConfigurator().apply(motorConfigs);
     intakeMotorTwo.setNeutralMode(NeutralModeValue.Brake);
-    intakeMotorTwo.setControl(new Follower(Constants.Coral.Intake, true));
+    intakeMotorTwo.setControl(new Follower(intakeConstants.intakeTwo, MotorAlignmentValue.Opposed));
   }
 
   public void RunIntake(double speed)

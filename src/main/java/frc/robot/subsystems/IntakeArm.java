@@ -10,7 +10,8 @@ import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants;
+import frc.robot.constants.Constants;
+import frc.robot.constants.intakeArmConstants;
 import edu.wpi.first.wpilibj.DutyCycleEncoder;
 import edu.wpi.first.wpilibj.Servo;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -31,12 +32,12 @@ public class IntakeArm extends SubsystemBase {
     TalonFXConfiguration masterConfig = new TalonFXConfiguration();
     thruBore = new DutyCycleEncoder(2,360,320);
     // Configure PID values
-    masterConfig.Slot0.kP = Constants.Climber.IntakeArm;
-    masterConfig.Slot0.kI = Constants.Climber.IntakeArm;
-    masterConfig.Slot0.kD = Constants.Climber.IntakeArm;
+    masterConfig.Slot0.kP = intakeArmConstants.kP;
+    masterConfig.Slot0.kI = intakeArmConstants.kI;
+    masterConfig.Slot0.kD = intakeArmConstants.kD;
     // Configure Motion Magic settings
-    masterConfig.MotionMagic.MotionMagicCruiseVelocity = Constants.Climber.IntakeArm;
-    masterConfig.MotionMagic.MotionMagicAcceleration = Constants.Climber.IntakeArm;
+    masterConfig.MotionMagic.MotionMagicCruiseVelocity = intakeArmConstants.CRUISE_VELOCITY;
+    masterConfig.MotionMagic.MotionMagicAcceleration = intakeArmConstants.ACCELERATION;
     masterConfig.TorqueCurrent.PeakReverseTorqueCurrent = 800;  
     
     masterMotor.getConfigurator().apply(masterConfig);
