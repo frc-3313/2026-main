@@ -20,6 +20,7 @@ import frc.robot.subsystems.StateMachine;
 public class IntakeArm extends SubsystemBase {
 
   private final TalonFX masterMotor = new TalonFX(Constants.Climber.IntakeArm, Constants.CANIVORE);
+  private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
 
   private double newTargetPosition = 0;
   private final StateMachine stateMachine;
@@ -53,13 +54,13 @@ public class IntakeArm extends SubsystemBase {
   }
   public void setHeight(double targetPos)
   {
-    if(targetPos > Constants.Elevator.MAX_HEIGHT)
+    if(targetPos > intakeArmConstants.heightMAX)
     {
-      targetPos = Constants.Elevator.MAX_HEIGHT;
+      targetPos = intakeArmConstants.heightMAX;
     }
-    else if (targetPos < Constants.Elevator.MIN_HEIGHT) 
+    else if (targetPos < intakeArmConstants.heightMIN) 
     {
-      targetPos = Constants.Elevator.MIN_HEIGHT;      
+      targetPos = intakeArmConstants.heightMIN;      
     }
     newTargetPosition = targetPos;
     masterMotor.setControl(motionMagic.withPosition(newTargetPosition).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
@@ -73,6 +74,7 @@ public class IntakeArm extends SubsystemBase {
   public void stop()
   {
     masterMotor.stopMotor();
+  }
 
   public boolean atSetpoint()
   {
