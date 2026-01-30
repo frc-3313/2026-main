@@ -19,7 +19,7 @@ import frc.robot.subsystems.StateMachine;
 
 public class IntakeArm extends SubsystemBase {
 
-  private final TalonFX masterMotor = new TalonFX(Constants.Climber.IntakeArm, Constants.CANIVORE);
+  private final TalonFX masterMotor = new TalonFX(intakeArmConstants.IntakeArm, Constants.CANIVORE);
   private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
 
   private double newTargetPosition = 0;
