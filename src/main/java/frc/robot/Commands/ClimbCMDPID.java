@@ -10,6 +10,8 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.constants.Constants;
 import frc.robot.subsystems.Climb;
+import frc.robot.subsystems.IntakeArm;
+import frc.robot.constants.intakeArmConstants;
 import frc.robot.subsystems.StateMachine;
 import frc.robot.constants.climbConstants;
 
@@ -18,18 +20,22 @@ public class ClimbCMDPID extends Command
 
   public Timer timer;
   Climb climber;
+  IntakeArm intake;
+  double targetPosition;
   private final PIDController pidController;
   private double kp = .1;
   private double kd = .00;
 
   boolean climberHasStarted;
   private StateMachine stateMachine;
-  public ClimbCMDPID(Climb climber, StateMachine stateMachine) {
+  public ClimbCMDPID(Climb climber, IntakeArm intake, StateMachine stateMachine, double targetPosition) {
     this.stateMachine = stateMachine;
+    this.intake = intake;
     this.climber = climber;
+    this.targetPosition = targetPosition;
     this.pidController = new PIDController(kp, 0.0, kd);
 
-    addRequirements(climber);
+    addRequirements(climber, intake);
   }
 
   // Called when the command is initially scheduled.
@@ -42,11 +48,11 @@ public class ClimbCMDPID extends Command
 
 
    
-      // if(stateMachine.isReadyToClimb())
-      // {
-        climber.setHeight(climbConstants.climbUp);
+       if(intake.getEncoder().getPosition() == intakeArmConstants.heightMAX)
+      {
+        climber.setHeight(targetPosition);
         climberHasStarted = true;
-      // }
+       }
     
     
   }
