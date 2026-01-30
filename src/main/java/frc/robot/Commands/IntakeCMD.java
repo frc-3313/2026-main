@@ -55,7 +55,14 @@ public class IntakeCMD extends Command
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-   if((intakeArm.atSetpoint()));
+    if((intakeArm.atSetpoint()))
+    {
+     return true;
+    } 
+    else
+    {
+     return false;
+    }
   }
 
 }
