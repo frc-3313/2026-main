@@ -48,7 +48,7 @@ public class ClimbCMDPID extends Command
 
 
    
-       if(intake.getEncoder().getPosition() == intakeArmConstants.heightMAX)
+       if(intake.getEncoder() == intakeArmConstants.heightMAX)
       {
         climber.setHeight(targetPosition);
         climberHasStarted = true;
