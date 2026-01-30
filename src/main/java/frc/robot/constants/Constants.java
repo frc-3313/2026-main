@@ -2,13 +2,15 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package frc.robot;
+package frc.robot.constants;
+
+import com.ctre.phoenix6.signals.RGBWColor;
 
 //import com.pathplanner.lib.util.PIDConstants;
 
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DigitalInput;
-import frc.robot.subsystems.CANdleSystem.Color;
+import frc.robot.subsystems.CANdleSystem;
 
 public final class Constants
 {
@@ -53,14 +55,14 @@ public final class Constants
   }
   public static final class Candle
   {
-    public static final Color black = new Color(0, 0, 0);
-    public static final Color yellow = new Color(242, 60, 0);
-    public static final Color purple = new Color(184, 0, 185);
-    public static final Color white = new Color(255, 230, 220);
-    public static final Color green = new Color(56, 209, 0);
-    public static final Color blue = new Color(0, 74, 179);
-    public static final Color red = new Color(255, 0, 0);
-    public static final Color orange = new Color(227, 110, 7);
+    public static final RGBWColor black = new RGBWColor(0, 0, 0);
+    public static final RGBWColor yellow = new RGBWColor(242, 60, 0);
+    public static final RGBWColor purple = new RGBWColor(184, 0, 185);
+    public static final RGBWColor white = new RGBWColor(255, 230, 220);
+    public static final RGBWColor green = new RGBWColor(56, 209, 0);
+    public static final RGBWColor blue = new RGBWColor(0, 74, 179);
+    public static final RGBWColor red = new RGBWColor(255, 0, 0);
+    public static final RGBWColor orange = new RGBWColor(227, 110, 7);
   }
   
 }
