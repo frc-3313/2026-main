@@ -12,7 +12,7 @@ import edu.wpi.first.wpilibj.DigitalInput;
   public final class AgitatorConstants
   {
       //CLIMB
-      public static final int agitatorMotor_ID = 23;
+      public static final int agitatorMotor_ID = 33;
 
       //PID & Motion Magic Constants
       public static final double kP = 4.8;

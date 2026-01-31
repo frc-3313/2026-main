@@ -12,7 +12,7 @@ import edu.wpi.first.wpilibj.DigitalInput;
   public final class intakeArmConstants
   {
       //SHOOTER
-      public static final int IntakeArm = 23;
+      public static final int IntakeArm = 36;
       //PID & Motion Magic Constants
       public static final double kP = 4.8;
       public static final double kI = 0.00001;

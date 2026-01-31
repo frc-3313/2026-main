@@ -12,8 +12,8 @@ import edu.wpi.first.wpilibj.DigitalInput;
   public final class intakeConstants
   {
       //INTAKE
-      public static final int intake = 23;
-      public static final int intakeTwo = 23;
+      public static final int intake = 34;
+      public static final int intakeTwo = 35;
       //PID & Motion Magic Constants
       public static final double kP = 4.8;
       public static final double kI = 0.00001;
