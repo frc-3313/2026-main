@@ -1,18 +1,12 @@
 package frc.robot.subsystems;
 
-import com.ctre.phoenix.led.Animation;
-import com.ctre.phoenix.led.ColorFlowAnimation;
-import com.ctre.phoenix.led.FireAnimation;
-import com.ctre.phoenix.led.LarsonAnimation;
-import com.ctre.phoenix.led.RainbowAnimation;
-import com.ctre.phoenix.led.SingleFadeAnimation;
-import com.ctre.phoenix.led.StrobeAnimation;
-import com.ctre.phoenix.led.CANdle.LEDStripType;
-import com.ctre.phoenix.led.ColorFlowAnimation.Direction;
-import com.ctre.phoenix.led.LarsonAnimation.BounceMode;
+import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.CANdle;
 import com.ctre.phoenix6.signals.AnimationDirectionValue;
+import com.ctre.phoenix6.signals.LarsonBounceValue;
 import com.ctre.phoenix6.signals.RGBWColor;
+import com.ctre.phoenix6.signals.StatusLedWhenActiveValue;
+import com.ctre.phoenix6.signals.StripTypeValue;
 import com.ctre.phoenix6.configs.CANdleConfiguration;
 import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.SolidColor;
@@ -33,14 +27,15 @@ public class CANdleSystem extends SubsystemBase{
     
 
     public CANdleSystem() {
-        CANdleConfiguration config = new CANdleConfiguration();
-        config.statusLedOffWhenActive = true;
-        config.stripType = LEDStripType.GRB;
-        config.v5Enabled = true;
-        config.vBatOutputMode = CANdle.VBatOutputMode.Modulated;
-        config.brightnessScalar = 1;
-        candle.configAllSettings(config, 100);
-        candle.configLEDType(LEDStripType.GRB); //just added this after cd post
+        var cfg = new CANdleConfiguration();
+        /* set the LED strip type and brightness */
+        cfg.LED.StripType = StripTypeValue.GRB;
+        cfg.LED.BrightnessScalar = 0.5;
+        /* disable status LED when being controlled */
+        cfg.CANdleFeatures.StatusLedWhenActive = StatusLedWhenActiveValue.Disabled;
+
+        candle.getConfigurator().apply(cfg);
+
     }
 
     public void SetLowRight(RGBWColor color)
@@ -132,7 +127,7 @@ public class CANdleSystem extends SubsystemBase{
         }
 
         public void clearAnimation() {
-            candle.clearAnimation(animationSlot);
+            setColor(Constants.Candle.black);
         }
 
         public void disableLEDs() {
@@ -140,30 +135,30 @@ public class CANdleSystem extends SubsystemBase{
         }
 
         public void setFlowAnimation(RGBWColor color, double speed) {
-            candle.setControl(new com.ctre.phoenix6.controls.ColorFlowAnimation(
+            candle.setControl(new ColorFlowAnimation(
                     startIndex, startIndex+segmentSize).withDirection(AnimationDirectionValue.Forward).withColor(color).withFrameRate(speed));
         }
 
         public void setFadeAnimation(RGBWColor color, double speed) {
-            candle.setControl(
-                    new SingleFadeAnimation(color.red, color.green, color.blue, 0, speed, segmentSize, startIndex));
+            candle.setControl(new SingleFadeAnimation(
+                startIndex, segmentSize + startIndex).withColor(color).withFrameRate(speed));
+
         }
 
         public void setBandAnimation(RGBWColor color, double speed) {
-            candle.setControl(new LarsonAnimation(
-                    color.red, color.green, color.blue, 0, speed, segmentSize, BounceMode.Front, 3, startIndex));
+            candle.setControl(new LarsonAnimation(startIndex, segmentSize + startIndex).withColor(color).withFrameRate(speed).withBounceMode(LarsonBounceValue.Front));
         }
 
         public void setStrobeAnimation(RGBWColor color, double speed) {
-            candle.setControl(new StrobeAnimation(color.red, color.green, color.blue, 0, speed, segmentSize, startIndex));
+            candle.setControl(new StrobeAnimation(startIndex, startIndex + segmentSize).withColor(color).withFrameRate(speed));
         }
 
         public void setRainbowAnimation(double speed) {
-            candle.setControl(new RainbowAnimation(1, speed, segmentSize, false, startIndex));
+            candle.setControl(new RainbowAnimation(startIndex, startIndex+segmentSize).withBrightness(1).withFrameRate(speed));
         }
 
-        public void setFireAnimation(RGBWColor speed, double cooling, double sparking) {
-            candle.setControl(new com.ctre.phoenix6.controls.FireAnimation(1, speed, segmentSize, cooling, sparking));
+        public void setFireAnimation(RGBWColor speed, double cooling) {
+            candle.setControl(new FireAnimation(startIndex, segmentSize).withBrightness(1));
 
         }
 

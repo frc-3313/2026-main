@@ -22,7 +22,7 @@ public class Agitator extends SubsystemBase
 {
 
   //Intake Motor Setup
-  private final TalonFX agitatorMotor = new TalonFX(Constants.Agitator.agitatorMotor_ID, Constants.CANIVORE);
+  private final TalonFX agitatorMotor = new TalonFX(AgitatorConstants.agitatorMotor_ID, Constants.CANIVORE);
   private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
   private final MotionMagicVelocityDutyCycle motionMagic2 = new MotionMagicVelocityDutyCycle(0);
   private StateMachine stateMachine;
@@ -33,13 +33,13 @@ public class Agitator extends SubsystemBase
     this.stateMachine = stateMachine;
     var TalonFXConfiguration = new TalonFXConfiguration();
     // Configure PID values
-    TalonFXConfiguration.Slot0.kP = Constants.Agitator.kP;
-    TalonFXConfiguration.Slot0.kI = Constants.Agitator.kI;
-    TalonFXConfiguration.Slot0.kD = Constants.Agitator.kD;
+    TalonFXConfiguration.Slot0.kP = AgitatorConstants.kP;
+    TalonFXConfiguration.Slot0.kI = AgitatorConstants.kI;
+    TalonFXConfiguration.Slot0.kD = AgitatorConstants.kD;
     
     // Configure Motion Magic settings
-    TalonFXConfiguration.MotionMagic.MotionMagicCruiseVelocity = Constants.Agitator.CRUISE_VELOCITY;
-    TalonFXConfiguration.MotionMagic.MotionMagicAcceleration = Constants.Agitator.ACCELERATION;
+    TalonFXConfiguration.MotionMagic.MotionMagicCruiseVelocity = AgitatorConstants.CRUISE_VELOCITY;
+    TalonFXConfiguration.MotionMagic.MotionMagicAcceleration = AgitatorConstants.ACCELERATION;
       
 
     var motorConfigs = new MotorOutputConfigs();
