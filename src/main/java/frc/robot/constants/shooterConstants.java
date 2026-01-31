@@ -25,6 +25,7 @@ import edu.wpi.first.wpilibj.DigitalInput;
       public static final double ACCELERATION = 480;     // Units per 100ms²
 
       public static final double ShooterSpeed = 6000;
+      public static final double ShooterSpeedLow = 1000;
       public static final double IndexerSpeed = 500;
 
       //Soft Limits

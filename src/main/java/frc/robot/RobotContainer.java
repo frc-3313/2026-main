@@ -100,7 +100,7 @@ public class RobotContainer {
         operatorController.leftStick().onTrue(new ClimbCMDPID(m_Climb, m_intakeArm, stateMachine,  climbConstants.climbDown));
         operatorController.rightStick().onTrue(new ClimbCMDPID(m_Climb, m_intakeArm, stateMachine, climbConstants.climbUp));
         operatorController.rightTrigger().whileTrue(new ShooterCMD(m_Shooter, m_Agitator, stateMachine, shooterConstants.ShooterSpeed));
-
+        operatorController.leftTrigger().whileTrue(new ShooterCMD(m_Shooter, m_Agitator, stateMachine, shooterConstants.ShooterSpeedLow));
         operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, stateMachine));
         operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_intakeArm, stateMachine));
             

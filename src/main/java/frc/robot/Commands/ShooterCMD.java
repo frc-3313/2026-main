@@ -8,6 +8,7 @@ import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
+import frc.robot.constants.AgitatorConstants;
 import frc.robot.constants.Constants;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Agitator;
@@ -21,18 +22,18 @@ public class ShooterCMD extends Command
   public Timer timer;
   Shooter shooter;
   Agitator agitator;
-  double targetPosition;
   private final PIDController pidController;
   private double kp = .1;
   private double kd = .00;
 
   boolean climberHasStarted;
   private StateMachine stateMachine;
-  public ShooterCMD(Shooter shooter, Agitator agitator, StateMachine stateMachine, double targetPosition) {
+  private double speed;
+  public ShooterCMD(Shooter shooter, Agitator agitator, StateMachine stateMachine, double speed) {
     this.stateMachine = stateMachine;
     this.agitator = agitator;
     this.shooter = shooter;
-    this.targetPosition = targetPosition;
+    this.speed = speed;
     this.pidController = new PIDController(kp, 0.0, kd);
 
     addRequirements(shooter, agitator);
@@ -48,7 +49,7 @@ public class ShooterCMD extends Command
 
 
    
-     shooter.RunShooter(shooterConstants.ShooterSpeed);
+     shooter.RunShooter(speed);
     
     
   }
@@ -57,9 +58,9 @@ public class ShooterCMD extends Command
   @Override
   public void execute() 
   {
-    if(shooter.ShooterAtSpeed(shooterConstants.ShooterSpeed)){
+    if(shooter.ShooterAtSpeed(speed)){
       shooter.RunIndexer(shooterConstants.IndexerSpeed);
-      agitator.RunAgitator();//wait for agitator constants
+      agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
     }
       
     
