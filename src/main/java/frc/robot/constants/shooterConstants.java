@@ -9,9 +9,9 @@ package frc.robot.constants;
   public final class shooterConstants
   {
       //SHOOTER
-      public static final int Shooter = 23;
-      public static final int ShooterTwo = 24;
-      public static final int Indexer = 25;
+      public static final int Shooter = 30;
+      public static final int ShooterTwo = 31;
+      public static final int Indexer = 32;
 
       //PID & Motion Magic Constants
       public static final double kP = 4.8;
