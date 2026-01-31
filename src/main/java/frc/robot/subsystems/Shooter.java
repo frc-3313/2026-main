@@ -83,7 +83,10 @@ public class Shooter extends SubsystemBase
     indexerMotor.setControl(motionMagic.withPosition(targetPos-.2).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
 
   }
-
+public boolean ShooterAtSpeed(double targetSpeed)
+  {
+    return Math.abs(shooterMotor.getVelocity().getValueAsDouble() - targetSpeed) < 100; // Allow 100 RPM tolerance
+  }
   @Override
   public void periodic() 
   {

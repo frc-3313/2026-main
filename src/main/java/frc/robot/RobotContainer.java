@@ -15,10 +15,23 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import frc.robot.Commands.ClimbCMDPID;
+import frc.robot.Commands.IntakeCMD;
+import frc.robot.Commands.ShooterCMD;
+import frc.robot.Commands.StopIntakeCMD;
 import frc.robot.Commands.testCMD;
 import frc.robot.generated.TunerConstants;
+import frc.robot.subsystems.Agitator;
+import frc.robot.subsystems.CANdleSystem;
+import frc.robot.subsystems.Climb;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
+import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.IntakeArm;
+import frc.robot.subsystems.Shooter;
+import frc.robot.subsystems.StateMachine;
 import frc.robot.subsystems.test;
+import frc.robot.constants.Constants;
+import frc.robot.constants.*;
 
 public class RobotContainer {
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
@@ -31,12 +44,20 @@ public class RobotContainer {
     private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
     private final SwerveRequest.PointWheelsAt point = new SwerveRequest.PointWheelsAt();
     private final test m_test = new test();
+    private final CANdleSystem candle = new CANdleSystem(); 
+    private final StateMachine stateMachine = new StateMachine(candle);
+    private final IntakeArm m_intakeArm = new IntakeArm(stateMachine);
+    private final Climb m_Climb = new Climb(stateMachine);
     private final Telemetry logger = new Telemetry(MaxSpeed);
+    private final Intake m_intake = new Intake(stateMachine);
+    private final Shooter m_Shooter = new Shooter(stateMachine);
+    private final Agitator m_Agitator = new Agitator(stateMachine);
+
 
     private final CommandXboxController joystick = new CommandXboxController(0);
 
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
-    private final CommandXboxController operaController = new CommandXboxController(1);
+    private final CommandXboxController operatorController = new CommandXboxController(1);
     public RobotContainer() {
         configureBindings();
     }
@@ -74,8 +95,16 @@ public class RobotContainer {
 
         // Reset the field-centric heading on left bumper press.
         joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
-        operaController.x().whileTrue(new testCMD(m_test, 8000));
+        operatorController.x().whileTrue(new testCMD(m_test, 8000));
         drivetrain.registerTelemetry(logger::telemeterize);
+        operatorController.leftStick().onTrue(new ClimbCMDPID(m_Climb, m_intakeArm, stateMachine,  climbConstants.climbDown));
+        operatorController.rightStick().onTrue(new ClimbCMDPID(m_Climb, m_intakeArm, stateMachine, climbConstants.climbUp));
+        operatorController.rightTrigger().whileTrue(new ShooterCMD(m_Shooter, m_Agitator, stateMachine, shooterConstants.ShooterSpeed));
+
+        operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, stateMachine));
+        operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_intakeArm, stateMachine));
+            
+        
     }
 
     public Command getAutonomousCommand() {

@@ -24,10 +24,8 @@ import edu.wpi.first.wpilibj.DigitalInput;
       public static final double CRUISE_VELOCITY = 2000;  // Units per 100ms
       public static final double ACCELERATION = 480;     // Units per 100ms²
 
-      public static final double blueReefX = 4.797; //meters
-      public static final double blueReefY = 4.386; //meters
-      public static final double scoreRadius = 1.6256; //meters
-      public static final double angleoffset = 5; //degrees
+      public static final double ShooterSpeed = 6000;
+      public static final double IndexerSpeed = 500;
 
       //Soft Limits
       public static final double MIN_HEIGHT = 0.0;
