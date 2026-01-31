@@ -17,14 +17,17 @@ import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Commands.ClimbCMDPID;
 import frc.robot.Commands.IntakeCMD;
+import frc.robot.Commands.ShooterCMD;
 import frc.robot.Commands.StopIntakeCMD;
 import frc.robot.Commands.testCMD;
 import frc.robot.generated.TunerConstants;
+import frc.robot.subsystems.Agitator;
 import frc.robot.subsystems.CANdleSystem;
 import frc.robot.subsystems.Climb;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.IntakeArm;
+import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.StateMachine;
 import frc.robot.subsystems.test;
 import frc.robot.constants.Constants;
@@ -47,6 +50,8 @@ public class RobotContainer {
     private final Climb m_Climb = new Climb(stateMachine);
     private final Telemetry logger = new Telemetry(MaxSpeed);
     private final Intake m_intake = new Intake(stateMachine);
+    private final Shooter m_Shooter = new Shooter(stateMachine);
+    private final Agitator m_Agitator = new Agitator(stateMachine);
 
 
     private final CommandXboxController joystick = new CommandXboxController(0);
@@ -94,6 +99,7 @@ public class RobotContainer {
         drivetrain.registerTelemetry(logger::telemeterize);
         operatorController.leftStick().onTrue(new ClimbCMDPID(m_Climb, m_intakeArm, stateMachine,  climbConstants.climbDown));
         operatorController.rightStick().onTrue(new ClimbCMDPID(m_Climb, m_intakeArm, stateMachine, climbConstants.climbUp));
+        operatorController.rightTrigger().whileTrue(new ShooterCMD(m_Shooter, m_Agitator, stateMachine, shooterConstants.ShooterSpeed));
 
         operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, stateMachine));
         operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_intakeArm, stateMachine));
