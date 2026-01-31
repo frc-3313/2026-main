@@ -72,7 +72,6 @@ public class RobotContainer {
      boolean isCompetition = true;
      NamedCommands.registerCommand("CoralCMD", new ShooterCMD(m_Shooter, m_Agitator, stateMachine, MaxAngularRate));
     NamedCommands.registerCommand("AutoIntakeCMD", new IntakeCMD(m_intake, m_intakeArm, stateMachine));
-    NamedCommands.registerCommand("AutoStopIntake", new StopIntakeCMD(m_intake, m_intakeArm, stateMachine));
      NamedCommands.registerCommand("AutoClimbCMD", new ClimbCMDPID(m_Climb, m_intakeArm, stateMachine, MaxAngularRate));
     }
 
