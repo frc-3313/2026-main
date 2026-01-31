@@ -12,6 +12,7 @@ import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import edu.wpi.first.math.Matrix;
+import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.numbers.N1;
@@ -187,7 +188,44 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             startSimThread();
         }
     }
+    private SlewRateLimiter x_speedLimiter = new SlewRateLimiter(6.0);
+    private SlewRateLimiter y_speedLimiter = new SlewRateLimiter(6.0);
+    private SlewRateLimiter rot_speedLimiter = new SlewRateLimiter(6.0);
 
+public double getDriveX(double input)
+  {
+    if (input > .1)
+    {    
+        double speed = (input - .1 )/.9;
+        speed = speed * Math.abs(speed);
+        return x_speedLimiter.calculate(speed);
+    }
+    else if (input < -.1)
+    {    
+        double speed = (input + .1 )/.9;
+        speed = speed * Math.abs(speed);
+        return x_speedLimiter.calculate(speed);
+    }
+    else
+        return x_speedLimiter.calculate(0);
+  }
+  public double getDriveY(double input)
+  {
+    if (input > .1)
+    {    
+        double speed = (input - .1 )/.9;
+        speed = speed * Math.abs(speed);
+        return y_speedLimiter.calculate(speed);
+    }
+    else if (input < -.1)
+    {    
+        double speed = (input + .1 )/.9;
+        speed = speed * Math.abs(speed);
+        return y_speedLimiter.calculate(speed);
+    }
+    else
+        return y_speedLimiter.calculate(0);
+}
     /**
      * Returns a command that applies the specified control request to this swerve drivetrain.
      *
@@ -267,6 +305,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public void addVisionMeasurement(Pose2d visionRobotPoseMeters, double timestampSeconds) {
         super.addVisionMeasurement(visionRobotPoseMeters, Utils.fpgaToCurrentTime(timestampSeconds));
     }
+    
 
     /**
      * Adds a vision measurement to the Kalman Filter. This will correct the odometry pose estimate
