@@ -6,7 +6,6 @@
 package frc.robot.subsystems;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj.DigitalInput;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicVelocityDutyCycle;
@@ -21,8 +20,6 @@ public class test extends SubsystemBase
 
   //Intake Motor Setup
   private final TalonFX intakeMotor = new TalonFX(40);
-  private DigitalInput coralPartiallyAcquired = new DigitalInput(0);
-  private DigitalInput coralFullyAcquired = new DigitalInput(1);
   private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
   private final MotionMagicVelocityDutyCycle motionMagic2 = new MotionMagicVelocityDutyCycle(0);
       public static final double kP = 4.8;

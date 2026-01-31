@@ -8,9 +8,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.IntakeArm;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.StateMachine;
-import frc.robot.constants.Constants;
 import edu.wpi.first.wpilibj.Timer;
-import frc.robot.constants.intakeConstants;
 import frc.robot.constants.intakeArmConstants;
 
 public class IntakeCMD extends Command 

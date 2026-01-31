@@ -4,16 +4,13 @@
 
 package frc.robot.Commands;
 
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.wpilibj.DriverStation;
+
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.constants.AgitatorConstants;
-import frc.robot.constants.Constants;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Agitator;
 import frc.robot.subsystems.StateMachine;
-import frc.robot.constants.climbConstants;
 import frc.robot.constants.shooterConstants;
 
 public class ShooterCMD extends Command 
@@ -22,9 +19,6 @@ public class ShooterCMD extends Command
   public Timer timer;
   Shooter shooter;
   Agitator agitator;
-  private final PIDController pidController;
-  private double kp = .1;
-  private double kd = .00;
 
   boolean climberHasStarted;
   private StateMachine stateMachine;
@@ -34,7 +28,6 @@ public class ShooterCMD extends Command
     this.agitator = agitator;
     this.shooter = shooter;
     this.speed = speed;
-    this.pidController = new PIDController(kp, 0.0, kd);
 
     addRequirements(shooter, agitator);
   }

@@ -9,8 +9,6 @@ import com.ctre.phoenix6.signals.RGBWColor;
 //import com.pathplanner.lib.util.PIDConstants;
 
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.DigitalInput;
-import frc.robot.subsystems.CANdleSystem;
 
 public final class Constants
 {
@@ -49,7 +47,7 @@ public final class Constants
   public static final class Limelight
   {
 
-    public static final String LEFT = "limelight-mech";//FIXME
+    public static final String LEFT = "limelight-mech";
     public static final String RIGHT = "limelight-right";
 
   }

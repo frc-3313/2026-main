@@ -5,10 +5,6 @@
 package frc.robot.constants;
 
 //import com.pathplanner.lib.util.PIDConstants;
-
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.DigitalInput;
- 
   public final class climbConstants
   {
       //CLIMB
