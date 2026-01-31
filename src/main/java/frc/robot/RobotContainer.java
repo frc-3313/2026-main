@@ -59,7 +59,7 @@ public class RobotContainer {
     private final Intake m_intake = new Intake(stateMachine);
     private final Shooter m_Shooter = new Shooter(stateMachine);
     private final Agitator m_Agitator = new Agitator(stateMachine);
-
+    
 
     private final CommandXboxController joystick = new CommandXboxController(0);
 
@@ -72,6 +72,7 @@ public class RobotContainer {
      boolean isCompetition = true;
      NamedCommands.registerCommand("CoralCMD", new ShooterCMD(m_Shooter, m_Agitator, stateMachine, MaxAngularRate));
     NamedCommands.registerCommand("AutoIntakeCMD", new IntakeCMD(m_intake, m_intakeArm, stateMachine));
+    NamedCommands.registerCommand("AutoStopIntake", new StopIntakeCMD(m_intake, m_intakeArm, stateMachine));
      NamedCommands.registerCommand("AutoClimbCMD", new ClimbCMDPID(m_Climb, m_intakeArm, stateMachine, MaxAngularRate));
     }
 
