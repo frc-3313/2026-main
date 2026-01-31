@@ -192,6 +192,41 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private SlewRateLimiter y_speedLimiter = new SlewRateLimiter(6.0);
     private SlewRateLimiter rot_speedLimiter = new SlewRateLimiter(6.0);
 
+    public void zeroGyro()
+    {
+        var swerveState = super.getState();
+        var pose = swerveState.Pose;
+        Pose2d newPose;
+        if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
+        {   
+           newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(0));
+        }
+        else
+        {
+            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(Math.PI));
+
+        }
+        this.resetPose(newPose);
+    }
+    public void zeroGyroAuto()
+    {
+
+        var swerveState = super.getState();
+        var pose = swerveState.Pose;
+        Pose2d newPose;
+        if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
+        {   
+            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(Math.PI));
+        }
+        else
+        {
+            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(0));
+
+        }
+        this.resetPose(newPose);
+        
+    }
+
 public double getDriveX(double input)
   {
     if (input > .1)
@@ -225,6 +260,24 @@ public double getDriveX(double input)
     }
     else
         return y_speedLimiter.calculate(0);
+}
+ 
+  public double getDriveRot(double input)
+  {
+    if (input > .1)
+    {    
+        double speed = (input - .1 )/.9;
+        speed = speed * Math.abs(speed);
+        return rot_speedLimiter.calculate(speed);
+    }
+    else if (input < -.1)
+    {    
+        double speed = (input + .1 )/.9;
+        speed = speed * Math.abs(speed);
+        return rot_speedLimiter.calculate(speed);
+    }
+    else
+        return rot_speedLimiter.calculate(0);
 }
     /**
      * Returns a command that applies the specified control request to this swerve drivetrain.
