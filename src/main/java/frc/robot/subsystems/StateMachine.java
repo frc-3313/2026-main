@@ -144,120 +144,120 @@ public class StateMachine extends SubsystemBase
     //   candle.SetHighRight(Constants.Candle.yellow);
     // }
     //else 
-    if(DriverStation.isDisabled())
-    {
-      if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
-      {
-        candle.SetLowLeft(Constants.Candle.blue);
-        candle.SetMidLeft(Constants.Candle.blue);
-        candle.SetHighLeft(Constants.Candle.blue);
-        candle.SetLowRight(Constants.Candle.blue);
-        candle.SetMidRight(Constants.Candle.blue);
-        candle.SetHighRight(Constants.Candle.blue);
-      }
-      else
-      {
-        candle.SetLowLeft(Constants.Candle.red);
-        candle.SetMidLeft(Constants.Candle.red);
-        candle.SetHighLeft(Constants.Candle.red);
-        candle.SetLowRight(Constants.Candle.red);
-        candle.SetMidRight(Constants.Candle.red);
-        candle.SetHighRight(Constants.Candle.red);    
-      }
-    }
-    else if(IsDriveModeSmart())
-    {
-      if(LimelightHelpers.getTV(Constants.Limelight.LEFT))
-      {
-        setColorsRight(Constants.Candle.green);
-      }
-      else
-      {
-        setColorsRight(Constants.Candle.blue);
-      }
-      if(LimelightHelpers.getTV(Constants.Limelight.RIGHT))
-      {
-        setColorsLeft(Constants.Candle.green);
-      }
-      else
-      {
-        setColorsLeft(Constants.Candle.blue);
-      }
-    }
-    else
-    {
-      setColorsRight(Constants.Candle.red);
-      setColorsLeft(Constants.Candle.red);
-    }
+    //if(DriverStation.isDisabled())
+    //{
+      // if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
+      // {
+      //   candle.SetLowLeft(Constants.Candle.blue);
+      //   candle.SetMidLeft(Constants.Candle.blue);
+      //   candle.SetHighLeft(Constants.Candle.blue);
+      //   candle.SetLowRight(Constants.Candle.blue);
+      //   candle.SetMidRight(Constants.Candle.blue);
+      //   candle.SetHighRight(Constants.Candle.blue);
+      // }
+      // else
+      // {
+      //   candle.SetLowLeft(Constants.Candle.red);
+      //   candle.SetMidLeft(Constants.Candle.red);
+      //   candle.SetHighLeft(Constants.Candle.red);
+      //   candle.SetLowRight(Constants.Candle.red);
+      //   candle.SetMidRight(Constants.Candle.red);
+      //   candle.SetHighRight(Constants.Candle.red);    
+      // }
+    // }
+    // else if(IsDriveModeSmart())
+    // {
+    //   if(LimelightHelpers.getTV(Constants.Limelight.LEFT))
+    //   {
+    //     setColorsRight(Constants.Candle.green);
+    //   }
+    //   else
+    //   {
+    //     setColorsRight(Constants.Candle.blue);
+    //   }
+    //   if(LimelightHelpers.getTV(Constants.Limelight.RIGHT))
+    //   {
+    //     setColorsLeft(Constants.Candle.green);
+    //   }
+    //   else
+    //   {
+    //     setColorsLeft(Constants.Candle.blue);
+    //   }
+    // }
+    // else
+    // {
+    //   setColorsRight(Constants.Candle.red);
+    //   setColorsLeft(Constants.Candle.red);
+    // }
   }
   public void setColorsRight(RGBWColor color)
   {
-    switch(scoreHeight) 
-    {
-      case 0:
-        if(IsDriveModeSmart())
-        {
-          candle.SetLowRight(Constants.Candle.white);
-          candle.SetMidRight(Constants.Candle.black);
-          candle.SetHighRight(Constants.Candle.black);
-        }
-        else
-        {
-          candle.SetLowRight(Constants.Candle.white);
-          candle.SetMidRight(Constants.Candle.red);
-          candle.SetHighRight(Constants.Candle.red);
-        }
-        break;
-      case 1:
-        candle.SetLowRight(color);
-        candle.SetMidRight(Constants.Candle.black);
-        candle.SetHighRight(Constants.Candle.black);
-        break;
-      case 2:
-        candle.SetLowRight(color);
-        candle.SetMidRight(color);
-        candle.SetHighRight(Constants.Candle.black);
-        break;
-      case 3:
-        candle.SetLowRight(color);
-        candle.SetMidRight(color);
-        candle.SetHighRight(color);
-        break;
-    }
-  }
-  public void setColorsLeft(RGBWColor color)
-  {
-    switch(scoreHeight) 
-    {
-      case 0:
-        if(IsDriveModeSmart())
-        {
-          candle.SetLowLeft(Constants.Candle.white);
-          candle.SetMidLeft(Constants.Candle.black);
-          candle.SetHighLeft(Constants.Candle.black);
-        }
-        else  
-        {
-          candle.SetLowLeft(Constants.Candle.white);
-          candle.SetMidLeft(Constants.Candle.red);
-          candle.SetHighLeft(Constants.Candle.red);
-        }
-        break;
-      case 1:
-        candle.SetLowLeft(color);
-        candle.SetMidLeft(Constants.Candle.black);
-        candle.SetHighLeft(Constants.Candle.black);
-        break;
-      case 2:
-        candle.SetLowLeft(color);
-        candle.SetMidLeft(color);
-        candle.SetHighLeft(Constants.Candle.black);
-        break;
-      case 3:
-        candle.SetLowLeft(color);
-        candle.SetMidLeft(color);
-        candle.SetHighLeft(color);
-        break;
-    }
+  //   switch(scoreHeight) 
+  //   {
+  //     case 0:
+  //       if(IsDriveModeSmart())
+  //       {
+  //         candle.SetLowRight(Constants.Candle.white);
+  //         candle.SetMidRight(Constants.Candle.black);
+  //         candle.SetHighRight(Constants.Candle.black);
+  //       }
+  //       else
+  //       {
+  //         candle.SetLowRight(Constants.Candle.white);
+  //         candle.SetMidRight(Constants.Candle.red);
+  //         candle.SetHighRight(Constants.Candle.red);
+  //       }
+  //       break;
+  //     case 1:
+  //       candle.SetLowRight(color);
+  //       candle.SetMidRight(Constants.Candle.black);
+  //       candle.SetHighRight(Constants.Candle.black);
+  //       break;
+  //     case 2:
+  //       candle.SetLowRight(color);
+  //       candle.SetMidRight(color);
+  //       candle.SetHighRight(Constants.Candle.black);
+  //       break;
+  //     case 3:
+  //       candle.SetLowRight(color);
+  //       candle.SetMidRight(color);
+  //       candle.SetHighRight(color);
+  //       break;
+  //   }
+  // }
+  // public void setColorsLeft(RGBWColor color)
+  // {
+  //   switch(scoreHeight) 
+  //   {
+  //     case 0:
+  //       if(IsDriveModeSmart())
+  //       {
+  //         candle.SetLowLeft(Constants.Candle.white);
+  //         candle.SetMidLeft(Constants.Candle.black);
+  //         candle.SetHighLeft(Constants.Candle.black);
+  //       }
+  //       else  
+  //       {
+  //         candle.SetLowLeft(Constants.Candle.white);
+  //         candle.SetMidLeft(Constants.Candle.red);
+  //         candle.SetHighLeft(Constants.Candle.red);
+  //       }
+  //       break;
+  //     case 1:
+  //       candle.SetLowLeft(color);
+  //       candle.SetMidLeft(Constants.Candle.black);
+  //       candle.SetHighLeft(Constants.Candle.black);
+  //       break;
+  //     case 2:
+  //       candle.SetLowLeft(color);
+  //       candle.SetMidLeft(color);
+  //       candle.SetHighLeft(Constants.Candle.black);
+  //       break;
+  //     case 3:
+  //       candle.SetLowLeft(color);
+  //       candle.SetMidLeft(color);
+  //       candle.SetHighLeft(color);
+  //       break;
+  //   }
   }
 }

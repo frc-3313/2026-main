@@ -9,7 +9,7 @@ package frc.robot.constants;
   public final class shooterConstants
   {
       //SHOOTER
-      public static final int Shooter = 30;
+      public static final int Shooter = 40;
       public static final int ShooterTwo = 31;
       public static final int Indexer = 32;
 
@@ -18,10 +18,10 @@ package frc.robot.constants;
       public static final double kI = 0.00001;
       public static final double kD = 0.1;
 
-      public static final double CRUISE_VELOCITY = 2000;  // Units per 100ms
-      public static final double ACCELERATION = 480;     // Units per 100ms²
+      public static final double CRUISE_VELOCITY = 8000;  // Units per 100ms
+      public static final double ACCELERATION = 200;     // Units per 100ms²
 
-      public static final double ShooterSpeed = 6000;
+      public static final double ShooterSpeed = -8000;
       public static final double ShooterSpeedLow = 1000;
       public static final double IndexerSpeed = 500;
 

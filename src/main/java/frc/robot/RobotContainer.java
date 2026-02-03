@@ -34,7 +34,6 @@ import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.IntakeArm;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.StateMachine;
-import frc.robot.subsystems.test;
 import frc.robot.constants.*;
 
 public class RobotContainer {
@@ -50,7 +49,7 @@ public class RobotContainer {
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage); // Use open-loop control for drive motors
     private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
     private final SwerveRequest.PointWheelsAt point = new SwerveRequest.PointWheelsAt();
-    private final test m_test = new test();
+    //private final test m_test = new test();
     private final CANdleSystem candle = new CANdleSystem(); 
     private final StateMachine stateMachine = new StateMachine(candle);
     private final IntakeArm m_intakeArm = new IntakeArm(stateMachine);
@@ -70,8 +69,8 @@ public class RobotContainer {
         autoChooser = AutoBuilder.buildAutoChooser();
      SmartDashboard.putData("Auto Chooser", autoChooser);
      boolean isCompetition = true;
-     NamedCommands.registerCommand("CoralCMD", new ShooterCMD(m_Shooter, m_Agitator, stateMachine, MaxAngularRate));
-    NamedCommands.registerCommand("AutoIntakeCMD", new IntakeCMD(m_intake, m_intakeArm, stateMachine));
+     //NamedCommands.registerCommand("CoralCMD", new ShooterCMD(m_Shooter, m_Agitator, stateMachine, MaxAngularRate));
+     NamedCommands.registerCommand("AutoIntakeCMD", new IntakeCMD(m_intake, m_intakeArm, stateMachine));
      NamedCommands.registerCommand("AutoClimbCMD", new ClimbCMDPID(m_Climb, m_intakeArm, stateMachine, MaxAngularRate));
     }
 
@@ -108,12 +107,11 @@ public class RobotContainer {
 
         // Reset the field-centric heading on left bumper press.
         joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
-        operatorController.x().whileTrue(new testCMD(m_test, 8000));
         drivetrain.registerTelemetry(logger::telemeterize);
         operatorController.leftStick().onTrue(new ClimbCMDPID(m_Climb, m_intakeArm, stateMachine,  climbConstants.climbDown));
         operatorController.rightStick().onTrue(new ClimbCMDPID(m_Climb, m_intakeArm, stateMachine, climbConstants.climbUp));
-        operatorController.rightTrigger().whileTrue(new ShooterCMD(m_Shooter, m_Agitator, stateMachine, shooterConstants.ShooterSpeed));
-        operatorController.leftTrigger().whileTrue(new ShooterCMD(m_Shooter, m_Agitator, stateMachine, shooterConstants.ShooterSpeedLow));
+        operatorController.rightTrigger(.5).whileTrue(new ShooterCMD(m_Shooter,  stateMachine, shooterConstants.ShooterSpeed));
+        operatorController.leftTrigger(.5).whileTrue(new ShooterCMD(m_Shooter,  stateMachine, shooterConstants.ShooterSpeedLow));
         operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, stateMachine));
         operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_intakeArm, stateMachine));
             
@@ -123,5 +121,8 @@ public class RobotContainer {
     public Command getAutonomousCommand() {
         // Simple drive forward auton
          return autoChooser.getSelected();
+        // return new Command() {
+            
+         
     }
 }

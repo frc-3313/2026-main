@@ -18,29 +18,24 @@ public class ShooterCMD extends Command
 
   public Timer timer;
   Shooter shooter;
-  Agitator agitator;
+  //Agitator agitator;
 
   boolean climberHasStarted;
   private StateMachine stateMachine;
   private double speed;
-  public ShooterCMD(Shooter shooter, Agitator agitator, StateMachine stateMachine, double speed) {
+  public ShooterCMD(Shooter shooter, StateMachine stateMachine, double speed) {
     this.stateMachine = stateMachine;
-    this.agitator = agitator;
+    //this.agitator = agitator;
     this.shooter = shooter;
     this.speed = speed;
 
-    addRequirements(shooter, agitator);
+    addRequirements(shooter);
   }
 
   // Called when the command is initially scheduled.
   @Override
   public void initialize()
   {
-    timer = new Timer();
-    timer.start();
-    climberHasStarted = false;
-
-
    
      shooter.RunShooter(speed);
     
@@ -51,9 +46,10 @@ public class ShooterCMD extends Command
   @Override
   public void execute() 
   {
+    System.out.println(("shoot command running"));
     if(shooter.ShooterAtSpeed(speed)){
       shooter.RunIndexer(shooterConstants.IndexerSpeed);
-      agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
+      //agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
     }
       
     
@@ -65,7 +61,7 @@ public class ShooterCMD extends Command
   {
     shooter.StopShooter();
     shooter.StopIndexer();
-    agitator.StopAgitator();
+    //agitator.StopAgitator();
   }
 
   // Returns true when the command should end.
