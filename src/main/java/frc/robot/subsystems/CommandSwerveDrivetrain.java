@@ -10,12 +10,24 @@ import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import com.ctre.phoenix6.swerve.SwerveModule.ModuleRequest;
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.config.PIDConstants;
+import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import com.pathplanner.lib.util.DriveFeedforwards;
+import com.pathplanner.lib.util.swerve.SwerveSetpoint;
+import com.pathplanner.lib.util.swerve.SwerveSetpointGenerator;
 
 import edu.wpi.first.math.Matrix;
+import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Notifier;
@@ -37,7 +49,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
     private double m_lastSimTime;
-
+    private final SwerveSetpointGenerator setpointGenerator;
+    private SwerveSetpoint previousSetpoint;
+    private final SwerveRequest.ApplyRobotSpeeds m_pathApplyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
+    private final ModuleRequest moduleRequest = new ModuleRequest();
     /* Blue alliance sees forward as 0 degrees (toward red alliance wall) */
     private static final Rotation2d kBlueAlliancePerspectiveRotation = Rotation2d.kZero;
     /* Red alliance sees forward as 180 degrees (toward blue alliance wall) */
@@ -65,6 +80,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             this
         )
     );
+
 
     /* SysId routine for characterizing steer. This is used to find PID gains for the steer motors. */
     private final SysIdRoutine m_sysIdRoutineSteer = new SysIdRoutine(
@@ -108,7 +124,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             this
         )
     );
-
+    
     /* The SysId routine to test */
     private SysIdRoutine m_sysIdRoutineToApply = m_sysIdRoutineTranslation;
 
@@ -130,6 +146,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if (Utils.isSimulation()) {
             startSimThread();
         }
+        configureAutoBuilder();
     }
 
     /**
@@ -154,6 +171,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if (Utils.isSimulation()) {
             startSimThread();
         }
+        configureAutoBuilder();
     }
 
     /**
@@ -176,6 +194,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
      * @param modules                   Constants for each specific module
      */
     public CommandSwerveDrivetrain(
+        
         SwerveDrivetrainConstants drivetrainConstants,
         double odometryUpdateFrequency,
         Matrix<N3, N1> odometryStandardDeviation,
@@ -186,8 +205,165 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if (Utils.isSimulation()) {
             startSimThread();
         }
+        configureAutoBuilder();
+        RobotConfig config;
+        try{
+          config = RobotConfig.fromGUISettings();
+        } catch (Exception e) {
+          // Handle exception as needed
+          e.printStackTrace();
+        setpointGenerator = new SwerveSetpointGenerator(
+            config, // The robot configuration. This is the same config used for generating trajectories and running path following commands.
+            Units.rotationsToRadians(10.0) // The max rotation velocity of a swerve module in radians per second. This should probably be stored in your Constants file
+        );
+
+        // Initialize the previous setpoint to the robot's current speeds & module states
+        ChassisSpeeds currentSpeeds = getState().Speeds; // Method to get current robot-relative chassis speeds
+        SwerveModuleState[] currentStates = getState().ModuleStates; // Method to get the current swerve module states
+        previousSetpoint = new SwerveSetpoint(currentSpeeds, currentStates, DriveFeedforwards.zeros(config.numModules));
+        
     }
 
+    /**
+     * This method will take in desired robot-relative chassis speeds,
+     * generate a swerve setpoint, then set the target state for each module
+     *
+     * @param speeds The desired robot-relative speeds
+     */
+    public void driveRobotRelative(ChassisSpeeds speeds) {
+        // Note: it is important to not discretize speeds before or after
+        // using the setpoint generator, as it will discretize them for you
+        previousSetpoint = setpointGenerator.generateSetpoint(
+            previousSetpoint, // The previous setpoint
+            speeds, // The desired target speeds
+            0.02 // The loop time of the robot code, in seconds
+        );
+        getModules()[0].apply(moduleRequest.withState(previousSetpoint.moduleStates()[0])); // Method that will drive the robot given target module states
+         getModules()[1].apply(moduleRequest.withState(previousSetpoint.moduleStates()[1])); // Method that will drive the robot given target module states
+         getModules()[2].apply(moduleRequest.withState(previousSetpoint.moduleStates()[2])); // Method that will drive the robot given target module states
+         getModules()[3].apply(moduleRequest.withState(previousSetpoint.moduleStates()[3])); // Method that will drive the robot given target module states
+
+    }
+    private void configureAutoBuilder() {
+  try {
+    var config = RobotConfig.fromGUISettings();
+    AutoBuilder.configure(
+        () -> getState().Pose,   // Supplier of current robot pose
+        this::resetPose,         // Consumer for seeding pose against auto
+        () -> getState().Speeds, // Supplier of current robot speeds
+        // Consumer of ChassisSpeeds and feedforwards to drive the robot
+        (speeds, feedforwards) -> setControl(
+            m_pathApplyRobotSpeeds.withSpeeds(speeds)
+                .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
+                .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons())
+        ),
+        new PPHolonomicDriveController(
+            // PID constants for translation
+            new PIDConstants(10, 0, 0),
+            // PID constants for rotation
+            new PIDConstants(7, 0, 0)
+        ),
+        config,
+        // Assume the path needs to be flipped for Red vs Blue, this is normally the case
+        () -> DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red,
+        this // Subsystem for requirements
+        );
+    } catch (Exception ex) {
+        DriverStation.reportError("Failed to load PathPlanner config and configure AutoBuilder", ex.getStackTrace());
+    }
+  }
+
+    private SlewRateLimiter x_speedLimiter = new SlewRateLimiter(6.0);
+    private SlewRateLimiter y_speedLimiter = new SlewRateLimiter(6.0);
+    private SlewRateLimiter rot_speedLimiter = new SlewRateLimiter(6.0);
+
+    public void zeroGyro()
+    {
+        var swerveState = super.getState();
+        var pose = swerveState.Pose;
+        Pose2d newPose;
+        if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
+        {   
+           newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(0));
+        }
+        else
+        {
+            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(Math.PI));
+
+        }
+        this.resetPose(newPose);
+    }
+    public void zeroGyroAuto()
+    {
+
+        var swerveState = super.getState();
+        var pose = swerveState.Pose;
+        Pose2d newPose;
+        if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
+        {   
+            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(Math.PI));
+        }
+        else
+        {
+            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(0));
+
+        }
+        this.resetPose(newPose);
+        
+    }
+
+public double getDriveX(double input)
+  {
+    if (input > .1)
+    {    
+        double speed = (input - .1 )/.9;
+        speed = speed * Math.abs(speed);
+        return x_speedLimiter.calculate(speed);
+    }
+    else if (input < -.1)
+    {    
+        double speed = (input + .1 )/.9;
+        speed = speed * Math.abs(speed);
+        return x_speedLimiter.calculate(speed);
+    }
+    else
+        return x_speedLimiter.calculate(0);
+  }
+  public double getDriveY(double input)
+  {
+    if (input > .1)
+    {    
+        double speed = (input - .1 )/.9;
+        speed = speed * Math.abs(speed);
+        return y_speedLimiter.calculate(speed);
+    }
+    else if (input < -.1)
+    {    
+        double speed = (input + .1 )/.9;
+        speed = speed * Math.abs(speed);
+        return y_speedLimiter.calculate(speed);
+    }
+    else
+        return y_speedLimiter.calculate(0);
+}
+ 
+  public double getDriveRot(double input)
+  {
+    if (input > .1)
+    {    
+        double speed = (input - .1 )/.9;
+        speed = speed * Math.abs(speed);
+        return rot_speedLimiter.calculate(speed);
+    }
+    else if (input < -.1)
+    {    
+        double speed = (input + .1 )/.9;
+        speed = speed * Math.abs(speed);
+        return rot_speedLimiter.calculate(speed);
+    }
+    else
+        return rot_speedLimiter.calculate(0);
+}
     /**
      * Returns a command that applies the specified control request to this swerve drivetrain.
      *
@@ -267,6 +443,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public void addVisionMeasurement(Pose2d visionRobotPoseMeters, double timestampSeconds) {
         super.addVisionMeasurement(visionRobotPoseMeters, Utils.fpgaToCurrentTime(timestampSeconds));
     }
+    
 
     /**
      * Adds a vision measurement to the Kalman Filter. This will correct the odometry pose estimate

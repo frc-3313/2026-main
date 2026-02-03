@@ -5,26 +5,25 @@
 package frc.robot.constants;
 
 //import com.pathplanner.lib.util.PIDConstants;
-
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.DigitalInput;
  
   public final class shooterConstants
   {
       //SHOOTER
-      public static final int Shooter = 23;
+      public static final int Shooter = 40;
+      public static final int ShooterTwo = 31;
+      public static final int Indexer = 32;
+
       //PID & Motion Magic Constants
       public static final double kP = 4.8;
       public static final double kI = 0.00001;
       public static final double kD = 0.1;
 
-      public static final double CRUISE_VELOCITY = 2000;  // Units per 100ms
-      public static final double ACCELERATION = 480;     // Units per 100ms²
+      public static final double CRUISE_VELOCITY = 8000;  // Units per 100ms
+      public static final double ACCELERATION = 200;     // Units per 100ms²
 
-      public static final double blueReefX = 4.797; //meters
-      public static final double blueReefY = 4.386; //meters
-      public static final double scoreRadius = 1.6256; //meters
-      public static final double angleoffset = 5; //degrees
+      public static final double ShooterSpeed = -8000;
+      public static final double ShooterSpeedLow = 1000;
+      public static final double IndexerSpeed = 500;
 
       //Soft Limits
       public static final double MIN_HEIGHT = 0.0;

@@ -6,17 +6,20 @@ package frc.robot.constants;
 
 //import com.pathplanner.lib.util.PIDConstants;
  
-public final class AgitatorConstants
-{
-    //AGITATOR
-    public static final int =;
-    //PID & Motion Magic Constants
-    public static final double kP = 4.8;
-    public static final double kI = 0.00001;
-    public static final double kD = 0.1;
-    //ID for Motors
-    public static final int agitatorMotor_ID = 8;
-    //Velocity and Acceleration
-    public static final double CRUISE_VELOCITY = 2;
-    public static final double ACCELERATION = 1;
-}
+  public final class AgitatorConstants
+  {
+      //CLIMB
+      public static final int agitatorMotor_ID = 33;
+
+      //PID & Motion Magic Constants
+      public static final double kP = 4.8;
+      public static final double kI = 0.00001;
+      public static final double kD = 0.1;
+
+      public static final double CRUISE_VELOCITY = 2000;  // Units per 100ms
+      public static final double ACCELERATION = 480;     // Units per 100ms²
+
+      public static final double AgitatorSpeed = 500;
+      
+  }
+ 
