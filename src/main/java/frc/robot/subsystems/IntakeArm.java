@@ -7,9 +7,12 @@ package frc.robot.subsystems;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionVoltage;
+import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import com.ctre.phoenix6.hardware.CANcoder;
 import frc.robot.constants.Constants;
 import frc.robot.constants.intakeArmConstants;
 import edu.wpi.first.wpilibj.DutyCycleEncoder;
@@ -18,17 +21,22 @@ public class IntakeArm extends SubsystemBase {
 
   private final TalonFX masterMotor = new TalonFX(intakeArmConstants.IntakeArm, Constants.CANIVORE);
   private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
-
+  
   private double newTargetPosition = 0;
   private final StateMachine stateMachine;
-  private DutyCycleEncoder thruBore;
+    private final CANcoder cancoder = new CANcoder(intakeArmConstants.CanCoder, Constants.CANIVORE);
   private final PositionVoltage m_request = new PositionVoltage(0).withSlot(0);
   public IntakeArm(StateMachine _stateMachine) 
   {
     //26//45//147
     stateMachine = _stateMachine;
     TalonFXConfiguration masterConfig = new TalonFXConfiguration();
-    thruBore = new DutyCycleEncoder(2,360,320);
+    masterConfig.Feedback.FeedbackRemoteSensorID = cancoder.getDeviceID();
+    masterConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.RemoteCANcoder;
+     var toApply = new CANcoderConfiguration();
+
+    /* User can change the configs if they want, or leave it empty for factory-default */
+    cancoder.getConfigurator().apply(toApply);
     // Configure PID values
     masterConfig.Slot0.kP = intakeArmConstants.kP;
     masterConfig.Slot0.kI = intakeArmConstants.kI;
@@ -75,8 +83,8 @@ public class IntakeArm extends SubsystemBase {
 
   public boolean atSetpoint()
   {
-    if(thruBore.get() > newTargetPosition - .1 &&
-    thruBore.get() < newTargetPosition + .1 )
+    if(cancoder.getAbsolutePosition().getValueAsDouble() > newTargetPosition - .1 &&
+    cancoder.getAbsolutePosition().getValueAsDouble() < newTargetPosition + .1 )
       return true;
     else 
       return false;
@@ -91,7 +99,7 @@ public class IntakeArm extends SubsystemBase {
   }
   public double getEncoder()
   {
-    return thruBore.get();
+    return cancoder.getAbsolutePosition().getValueAsDouble();
   }
   @Override
   public void simulationPeriodic() {
