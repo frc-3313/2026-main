@@ -27,6 +27,7 @@ public class Shooter extends SubsystemBase
   private final TalonFX indexerMotor = new TalonFX(shooterConstants.Indexer, Constants.CANIVORE);
   private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
   private final MotionMagicVelocityDutyCycle motionMagic2 = new MotionMagicVelocityDutyCycle(0);
+  private double shootersetspeed = 0;
   private StateMachine stateMachine;
 
 
@@ -45,11 +46,11 @@ public class Shooter extends SubsystemBase
       
 //mhaettet
     var motorConfigs = new MotorOutputConfigs();
-    motorConfigs.NeutralMode = NeutralModeValue.Brake;
+    motorConfigs.NeutralMode = NeutralModeValue.Coast;
     shooterMotor.getConfigurator().apply(TalonFXConfiguration);
-    shooterMotor.setNeutralMode(NeutralModeValue.Brake);
+    shooterMotor.setNeutralMode(NeutralModeValue.Coast);
     shooterMotorTwo.getConfigurator().apply(motorConfigs);
-    shooterMotorTwo.setNeutralMode(NeutralModeValue.Brake);
+    shooterMotorTwo.setNeutralMode(NeutralModeValue.Coast);
     shooterMotorTwo.setControl(new Follower(shooterConstants.Shooter, MotorAlignmentValue.Opposed));
     indexerMotor.getConfigurator().apply(TalonFXConfiguration);
     indexerMotor.setNeutralMode(NeutralModeValue.Brake);
@@ -59,8 +60,7 @@ public class Shooter extends SubsystemBase
   public void RunShooter(double speed)
   {
     shooterMotor.setControl(motionMagic2.withVelocity(speed).withSlot(0));
-    
-    //intakeMotor.set(speed);
+    shootersetspeed = speed;
    
   }
   public void StopShooter()
@@ -77,8 +77,8 @@ public class Shooter extends SubsystemBase
   }
   public void StopIndexer()
   {
-    var targetPos = indexerMotor.getPosition().getValueAsDouble();
-    indexerMotor.setControl(motionMagic.withPosition(targetPos-.2).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
+     var targetPos = indexerMotor.getPosition().getValueAsDouble();
+     indexerMotor.setControl(motionMagic.withPosition(targetPos-.2).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
 
   }
 public boolean ShooterAtSpeed(double targetSpeed)
@@ -97,15 +97,15 @@ public boolean ShooterAtSpeed(double targetSpeed)
     {
       SmartDashboard.putBoolean("Shooter running", false);
     }
-    if(indexerMotor.getVelocity().getValueAsDouble() > 10)
-    {
-      SmartDashboard.putBoolean("Indexer running", true);
-    }
-    else
-    {
-      SmartDashboard.putBoolean("Indexer running", false);
-    }
-    
+     if(indexerMotor.getVelocity().getValueAsDouble() > 10)
+     {
+       SmartDashboard.putBoolean("Indexer running", true);
+     }
+     else
+     {
+       SmartDashboard.putBoolean("Indexer running", false);
+     }
+   SmartDashboard.putNumber("shooterset",shootersetspeed); 
   }
 
 }

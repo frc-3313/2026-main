@@ -5,6 +5,7 @@
 
 package frc.robot.subsystems;
 
+import frc.robot.constants.AgitatorConstants;
 import frc.robot.constants.*;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;

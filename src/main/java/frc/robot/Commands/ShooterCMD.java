@@ -42,13 +42,13 @@ CommandSwerveDrivetrain drivetrain;
   private StateMachine stateMachine;
   private final SwerveRequest.FieldCentricFacingAngle snapDrive = new FieldCentricFacingAngle();
   private double speed;
-  public ShooterCMD(Shooter shooter, Agitator agitator, StateMachine stateMachine, double speed) {
+  public ShooterCMD(Shooter shooter, StateMachine stateMachine, double speed) {
     this.stateMachine = stateMachine;
-    this.agitator = agitator;
+    //this.agitator = agitator;
     this.shooter = shooter;
     this.speed = speed;
 
-    addRequirements(shooter, agitator);
+    addRequirements(shooter);
   }
 
   // Called when the command is initially scheduled.
@@ -82,7 +82,7 @@ CommandSwerveDrivetrain drivetrain;
   {
     if(shooter.ShooterAtSpeed(speed)){
       shooter.RunIndexer(shooterConstants.IndexerSpeed);
-      agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
+      //agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
     }
       
     
@@ -94,7 +94,7 @@ CommandSwerveDrivetrain drivetrain;
   {
     shooter.StopShooter();
     shooter.StopIndexer();
-    agitator.StopAgitator();
+    //agitator.StopAgitator();
   }
 
   // Returns true when the command should end.

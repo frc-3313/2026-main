@@ -10,7 +10,7 @@
         "Name": "FLCANCoder",
         "Model": "CANCoder",
         "CANbus": "996EFC8B4A314E5320202047363415FF",
-        "CANbusFriendly": "Default Name",
+        "CANbusFriendly": "canivore1",
         "SelectedMotorType": null
       },
       "SteerMotor": {
@@ -18,7 +18,7 @@
         "Name": "FLS",
         "Model": "Talon FX vers. F",
         "CANbus": "996EFC8B4A314E5320202047363415FF",
-        "CANbusFriendly": "Default Name",
+        "CANbusFriendly": "canivore1",
         "SelectedMotorType": {
           "Name": "WCP Kraken x44",
           "FreeSpeedRps": 125.5,
@@ -31,7 +31,7 @@
         "Name": "FLD",
         "Model": "Talon FX vers. C",
         "CANbus": "996EFC8B4A314E5320202047363415FF",
-        "CANbusFriendly": "Default Name",
+        "CANbusFriendly": "canivore1",
         "SelectedMotorType": {
           "Name": "WCP Kraken x60",
           "FreeSpeedRps": 96.7,
@@ -59,7 +59,7 @@
         "Name": "FRCANCoder",
         "Model": "CANCoder",
         "CANbus": "996EFC8B4A314E5320202047363415FF",
-        "CANbusFriendly": "Default Name",
+        "CANbusFriendly": "canivore1",
         "SelectedMotorType": null
       },
       "SteerMotor": {
@@ -67,7 +67,7 @@
         "Name": "FRS",
         "Model": "Talon FX vers. F",
         "CANbus": "996EFC8B4A314E5320202047363415FF",
-        "CANbusFriendly": "Default Name",
+        "CANbusFriendly": "canivore1",
         "SelectedMotorType": {
           "Name": "WCP Kraken x44",
           "FreeSpeedRps": 125.5,
@@ -80,7 +80,7 @@
         "Name": "FRD",
         "Model": "Talon FX vers. C",
         "CANbus": "996EFC8B4A314E5320202047363415FF",
-        "CANbusFriendly": "Default Name",
+        "CANbusFriendly": "canivore1",
         "SelectedMotorType": {
           "Name": "WCP Kraken x60",
           "FreeSpeedRps": 96.7,
@@ -108,7 +108,7 @@
         "Name": "BRCANCoder ",
         "Model": "CANCoder",
         "CANbus": "996EFC8B4A314E5320202047363415FF",
-        "CANbusFriendly": "Default Name",
+        "CANbusFriendly": "canivore1",
         "SelectedMotorType": null
       },
       "SteerMotor": {
@@ -116,7 +116,7 @@
         "Name": "BLS",
         "Model": "Talon FX vers. F",
         "CANbus": "996EFC8B4A314E5320202047363415FF",
-        "CANbusFriendly": "Default Name",
+        "CANbusFriendly": "canivore1",
         "SelectedMotorType": {
           "Name": "WCP Kraken x44",
           "FreeSpeedRps": 125.5,
@@ -129,7 +129,7 @@
         "Name": "BLD",
         "Model": "Talon FX vers. C",
         "CANbus": "996EFC8B4A314E5320202047363415FF",
-        "CANbusFriendly": "Default Name",
+        "CANbusFriendly": "canivore1",
         "SelectedMotorType": {
           "Name": "WCP Kraken x60",
           "FreeSpeedRps": 96.7,
@@ -157,7 +157,7 @@
         "Name": "BLCANCoder",
         "Model": "CANCoder",
         "CANbus": "996EFC8B4A314E5320202047363415FF",
-        "CANbusFriendly": "Default Name",
+        "CANbusFriendly": "canivore1",
         "SelectedMotorType": null
       },
       "SteerMotor": {
@@ -165,7 +165,7 @@
         "Name": "BRS",
         "Model": "Talon FX vers. F",
         "CANbus": "996EFC8B4A314E5320202047363415FF",
-        "CANbusFriendly": "Default Name",
+        "CANbusFriendly": "canivore1",
         "SelectedMotorType": {
           "Name": "WCP Kraken x44",
           "FreeSpeedRps": 125.5,
@@ -178,7 +178,7 @@
         "Name": "BRD",
         "Model": "Talon FX vers. C",
         "CANbus": "996EFC8B4A314E5320202047363415FF",
-        "CANbusFriendly": "Default Name",
+        "CANbusFriendly": "canivore1",
         "SelectedMotorType": {
           "Name": "WCP Kraken x60",
           "FreeSpeedRps": 96.7,
@@ -205,7 +205,7 @@
       "Name": "Pigeon 2 vers. S (Device ID 0)",
       "Model": "Pigeon 2 vers. S",
       "CANbus": "996EFC8B4A314E5320202047363415FF",
-      "CANbusFriendly": "Default Name",
+      "CANbusFriendly": "canivore1",
       "SelectedMotorType": null
     },
     "IsValidGyroCANbus": true,

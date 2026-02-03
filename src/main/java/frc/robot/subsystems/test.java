@@ -19,7 +19,7 @@ public class test extends SubsystemBase
 {
 
   //Intake Motor Setup
-  private final TalonFX intakeMotor = new TalonFX(40);
+  private final TalonFX intakeMotor = new TalonFX(56);
   private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
   private final MotionMagicVelocityDutyCycle motionMagic2 = new MotionMagicVelocityDutyCycle(0);
       public static final double kP = 4.8;
