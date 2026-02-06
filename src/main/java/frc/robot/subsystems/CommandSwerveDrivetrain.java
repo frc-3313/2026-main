@@ -49,7 +49,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
     private double m_lastSimTime;
-    private final SwerveSetpointGenerator setpointGenerator;
+    private SwerveSetpointGenerator setpointGenerator;
     private SwerveSetpoint previousSetpoint;
     private final SwerveRequest.ApplyRobotSpeeds m_pathApplyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
     private final ModuleRequest moduleRequest = new ModuleRequest();
@@ -147,6 +147,23 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             startSimThread();
         }
         configureAutoBuilder();
+        RobotConfig config;
+        try{
+          config = RobotConfig.fromGUISettings();
+          setpointGenerator = new SwerveSetpointGenerator(
+            config, // The robot configuration. This is the same config used for generating trajectories and running path following commands.
+            Units.rotationsToRadians(10.0));
+        // The max rotation velocity of a swerve module in radians per second. This should probably be stored in your Constants file
+        
+
+        // Initialize the previous setpoint to the robot's current speeds & module states
+        ChassisSpeeds currentSpeeds = getState().Speeds; // Method to get current robot-relative chassis speeds
+        SwerveModuleState[] currentStates = getState().ModuleStates; // Method to get the current swerve module states
+        previousSetpoint = new SwerveSetpoint(currentSpeeds, currentStates, DriveFeedforwards.zeros(config.numModules));;
+        } catch (Exception e) {
+          // Handle exception as needed
+          e.printStackTrace();
+        }
     }
 
     /**
@@ -172,6 +189,23 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             startSimThread();
         }
         configureAutoBuilder();
+        RobotConfig config;
+        try{
+          config = RobotConfig.fromGUISettings();
+          setpointGenerator = new SwerveSetpointGenerator(
+            config, // The robot configuration. This is the same config used for generating trajectories and running path following commands.
+            Units.rotationsToRadians(10.0));
+        // The max rotation velocity of a swerve module in radians per second. This should probably be stored in your Constants file
+        
+
+        // Initialize the previous setpoint to the robot's current speeds & module states
+        ChassisSpeeds currentSpeeds = getState().Speeds; // Method to get current robot-relative chassis speeds
+        SwerveModuleState[] currentStates = getState().ModuleStates; // Method to get the current swerve module states
+        previousSetpoint = new SwerveSetpoint(currentSpeeds, currentStates, DriveFeedforwards.zeros(config.numModules));;
+        } catch (Exception e) {
+          // Handle exception as needed
+          e.printStackTrace();
+        }
     }
 
     /**
@@ -200,29 +234,32 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         Matrix<N3, N1> odometryStandardDeviation,
         Matrix<N3, N1> visionStandardDeviation,
         SwerveModuleConstants<?, ?, ?>... modules
+
     ) {
         super(drivetrainConstants, odometryUpdateFrequency, odometryStandardDeviation, visionStandardDeviation, modules);
         if (Utils.isSimulation()) {
             startSimThread();
         }
         configureAutoBuilder();
-        RobotConfig config;
+         RobotConfig config;
         try{
           config = RobotConfig.fromGUISettings();
-        } catch (Exception e) {
-          // Handle exception as needed
-          e.printStackTrace();
-        setpointGenerator = new SwerveSetpointGenerator(
+          setpointGenerator = new SwerveSetpointGenerator(
             config, // The robot configuration. This is the same config used for generating trajectories and running path following commands.
-            Units.rotationsToRadians(10.0) // The max rotation velocity of a swerve module in radians per second. This should probably be stored in your Constants file
-        );
+            Units.rotationsToRadians(10.0));
+        // The max rotation velocity of a swerve module in radians per second. This should probably be stored in your Constants file
+        
 
         // Initialize the previous setpoint to the robot's current speeds & module states
         ChassisSpeeds currentSpeeds = getState().Speeds; // Method to get current robot-relative chassis speeds
         SwerveModuleState[] currentStates = getState().ModuleStates; // Method to get the current swerve module states
-        previousSetpoint = new SwerveSetpoint(currentSpeeds, currentStates, DriveFeedforwards.zeros(config.numModules));
+        previousSetpoint = new SwerveSetpoint(currentSpeeds, currentStates, DriveFeedforwards.zeros(config.numModules));;
+        } catch (Exception e) {
+          // Handle exception as needed
+          e.printStackTrace();
+        }
         
-    }
+        }
 
     /**
      * This method will take in desired robot-relative chassis speeds,

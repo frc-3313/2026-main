@@ -10,6 +10,7 @@ package frc.robot.constants;
   {
       //SHOOTER
       public static final int IntakeArm = 36;
+      public static final int CanCoder = 40;
       //PID & Motion Magic Constants
       public static final double kP = 4.8;
       public static final double kI = 0.00001;
@@ -20,6 +21,7 @@ package frc.robot.constants;
 
       public static final double heightMAX = 20;
       public static final double heightMIN = 10;
+
 
   }
  
