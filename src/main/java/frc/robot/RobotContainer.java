@@ -81,13 +81,14 @@ public class RobotContainer {
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
     private final CommandXboxController operatorController = new CommandXboxController(1);
     public RobotContainer() {
-        configureBindings();
-        autoChooser = AutoBuilder.buildAutoChooser();
-     SmartDashboard.putData("Auto Chooser", autoChooser);
-     boolean isCompetition = true;
      //NamedCommands.registerCommand("CoralCMD", new ShooterCMD(m_Shooter, m_Agitator, stateMachine, MaxAngularRate));
      NamedCommands.registerCommand("AutoIntakeCMD", new IntakeCMD(m_intake, m_intakeArm, stateMachine));
      NamedCommands.registerCommand("AutoClimbCMD", new ClimbCMDPID(m_Climb, m_intakeArm, stateMachine, MaxAngularRate));
+     configureBindings();
+     autoChooser = AutoBuilder.buildAutoChooser();
+     SmartDashboard.putData("Auto Chooser", autoChooser);
+     boolean isCompetition = true;
+
 
      // Create a list of waypoints from poses. Each pose represents one waypoint.
 // The rotation component of the pose should be the direction of travel. Do not use holonomic rotation.
