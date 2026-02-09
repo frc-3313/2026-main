@@ -11,7 +11,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicVelocityDutyCycle;
-import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -22,7 +21,6 @@ public class Agitator extends SubsystemBase
 
   //Intake Motor Setup
   private final TalonFX agitatorMotor = new TalonFX(AgitatorConstants.agitatorMotor_ID, Constants.CANIVORE);
-  private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
   private final MotionMagicVelocityDutyCycle motionMagic2 = new MotionMagicVelocityDutyCycle(0);
   private StateMachine stateMachine;
 
@@ -57,8 +55,7 @@ public class Agitator extends SubsystemBase
   }
   public void StopAgitator()
   {
-    var targetPos = agitatorMotor.getPosition().getValueAsDouble();
-    agitatorMotor.setControl(motionMagic.withPosition(targetPos-.2).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
+    agitatorMotor.setControl(motionMagic2.withVelocity(0).withSlot(0));
 
   }
 

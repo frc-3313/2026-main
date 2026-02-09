@@ -22,11 +22,16 @@ public class Shooter extends SubsystemBase
 {
 
   //Intake Motor Setup
-  private final TalonFX shooterMotor = new TalonFX(shooterConstants.Shooter, Constants.CANIVORE);
-  private final TalonFX shooterMotorTwo = new TalonFX(shooterConstants.ShooterTwo, Constants.CANIVORE);
-  private final TalonFX indexerMotor = new TalonFX(shooterConstants.Indexer, Constants.CANIVORE);
-  private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
-  private final MotionMagicVelocityDutyCycle motionMagic2 = new MotionMagicVelocityDutyCycle(0);
+  private final TalonFX shooterMotor = new TalonFX(shooterConstants.ShooterLeft, Constants.CANIVORE);
+  private final TalonFX shooterMotorTwo = new TalonFX(shooterConstants.ShooterRight, Constants.CANIVORE);
+  private final TalonFX indexerMotorTop = new TalonFX(shooterConstants.IndexerTop, Constants.CANIVORE);
+  private final TalonFX indexerMotorBottom = new TalonFX(shooterConstants.IndexerBotom, Constants.CANIVORE);
+
+  private final MotionMagicVelocityDutyCycle shooterMotionMagic = new MotionMagicVelocityDutyCycle(0);
+  private final MotionMagicVelocityDutyCycle indexerMotionMagic = new MotionMagicVelocityDutyCycle(0);
+  private final MotionMagicVelocityDutyCycle indexerMotionMagic2 = new MotionMagicVelocityDutyCycle(0);
+
+
   private double shootersetspeed = 0;
   private StateMachine stateMachine;
 
@@ -34,54 +39,76 @@ public class Shooter extends SubsystemBase
   public Shooter(StateMachine stateMachine) 
   {
     this.stateMachine = stateMachine;
-    var TalonFXConfiguration = new TalonFXConfiguration();
+    var ShooterConfiguration = new TalonFXConfiguration();
     // Configure PID values
-    TalonFXConfiguration.Slot0.kP = shooterConstants.kP;
-    TalonFXConfiguration.Slot0.kI = shooterConstants.kI;
-    TalonFXConfiguration.Slot0.kD = shooterConstants.kD;
+    ShooterConfiguration.Slot0.kP = shooterConstants.ShooterkP;
+    ShooterConfiguration.Slot0.kI = shooterConstants.ShooterkI;
+    ShooterConfiguration.Slot0.kD = shooterConstants.ShooterkD;
     
     // Configure Motion Magic settings
-    TalonFXConfiguration.MotionMagic.MotionMagicCruiseVelocity = shooterConstants.CRUISE_VELOCITY;
-    TalonFXConfiguration.MotionMagic.MotionMagicAcceleration = shooterConstants.ACCELERATION;
+    ShooterConfiguration.MotionMagic.MotionMagicCruiseVelocity = shooterConstants.ShooterCRUISE_VELOCITY;
+    ShooterConfiguration.MotionMagic.MotionMagicAcceleration = shooterConstants.ShooterACCELERATION;
+    ShooterConfiguration.MotionMagic.MotionMagicJerk = shooterConstants.ShooterJerk;
       
-//mhaettet
-    var motorConfigs = new MotorOutputConfigs();
-    motorConfigs.NeutralMode = NeutralModeValue.Coast;
-    shooterMotor.getConfigurator().apply(TalonFXConfiguration);
+    shooterMotor.getConfigurator().apply(ShooterConfiguration);
     shooterMotor.setNeutralMode(NeutralModeValue.Coast);
-    shooterMotorTwo.getConfigurator().apply(motorConfigs);
+    shooterMotorTwo.getConfigurator().apply(ShooterConfiguration);
     shooterMotorTwo.setNeutralMode(NeutralModeValue.Coast);
-    shooterMotorTwo.setControl(new Follower(shooterConstants.Shooter, MotorAlignmentValue.Opposed));
-    indexerMotor.getConfigurator().apply(TalonFXConfiguration);
-    indexerMotor.setNeutralMode(NeutralModeValue.Brake);
+    shooterMotorTwo.setControl(new Follower(shooterConstants.ShooterRight, MotorAlignmentValue.Opposed));
 
+    var TopIndexerConfiguration = new TalonFXConfiguration();
+    // Configure PID values
+    TopIndexerConfiguration.Slot0.kP = shooterConstants.IndexerTopkP;
+    TopIndexerConfiguration.Slot0.kI = shooterConstants.IndexerTopkI;
+    TopIndexerConfiguration.Slot0.kD = shooterConstants.IndexerTopkD;
+    
+    // Configure Motion Magic settings
+    TopIndexerConfiguration.MotionMagic.MotionMagicCruiseVelocity = shooterConstants.IndexerTopCRUISE_VELOCITY;
+    TopIndexerConfiguration.MotionMagic.MotionMagicAcceleration = shooterConstants.IndexerTopACCELERATION;
+    TopIndexerConfiguration.MotionMagic.MotionMagicJerk = shooterConstants.IndexerTopJerk;
+    indexerMotorTop.getConfigurator().apply(TopIndexerConfiguration);
+    indexerMotorTop.setNeutralMode(NeutralModeValue.Brake);
+    var BottomIndexerConfiguration = new TalonFXConfiguration();
+    // Configure PID values
+    BottomIndexerConfiguration.Slot0.kP = shooterConstants.IndexerBottomkP;
+    BottomIndexerConfiguration.Slot0.kI = shooterConstants.IndexerBottomkI;
+    BottomIndexerConfiguration.Slot0.kD = shooterConstants.IndexerBottomkD;
+    
+    // Configure Motion Magic settings
+    BottomIndexerConfiguration.MotionMagic.MotionMagicCruiseVelocity = shooterConstants.IndexerBottomCRUISE_VELOCITY;
+    BottomIndexerConfiguration.MotionMagic.MotionMagicAcceleration = shooterConstants.IndexerBottomACCELERATION;
+    BottomIndexerConfiguration.MotionMagic.MotionMagicJerk = shooterConstants.IndexerBottomJerk;
+    indexerMotorBottom.getConfigurator().apply(BottomIndexerConfiguration);
+    indexerMotorBottom.setNeutralMode(NeutralModeValue.Brake);
   }
 
   public void RunShooter(double speed)
   {
-    shooterMotor.setControl(motionMagic2.withVelocity(speed).withSlot(0));
+    shooterMotor.setControl(shooterMotionMagic.withVelocity(speed).withSlot(0));
     shootersetspeed = speed;
    
   }
   public void StopShooter()
   {
-    var targetPos = shooterMotor.getPosition().getValueAsDouble();
-    shooterMotor.setControl(motionMagic.withPosition(targetPos-.2).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
+    shooterMotor.setControl(shooterMotionMagic.withVelocity(0).withSlot(0));
 
   }
 
-   public void RunIndexer(double speed)
+   public void RunIndexer(double TopSpeed, double BottomSpeed)
   {
-    indexerMotor.setControl(motionMagic2.withVelocity(speed).withSlot(0));
+    indexerMotorTop.setControl(indexerMotionMagic.withVelocity(TopSpeed).withSlot(0));
+    indexerMotorBottom.setControl(indexerMotionMagic.withVelocity(BottomSpeed).withSlot(0));
+
    
   }
   public void StopIndexer()
   {
-     var targetPos = indexerMotor.getPosition().getValueAsDouble();
-     indexerMotor.setControl(motionMagic.withPosition(targetPos-.2).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
+    indexerMotorTop.setControl(indexerMotionMagic.withVelocity(0).withSlot(0));
+    indexerMotorBottom.setControl(indexerMotionMagic2.withVelocity(0).withSlot(0));
+
 
   }
-public boolean ShooterAtSpeed(double targetSpeed)
+  public boolean ShooterAtSpeed(double targetSpeed)
   {
     return Math.abs(shooterMotor.getVelocity().getValueAsDouble() - targetSpeed) < 100; // Allow 100 RPM tolerance
   }
@@ -89,23 +116,9 @@ public boolean ShooterAtSpeed(double targetSpeed)
   public void periodic() 
   {
     
-    if(shooterMotor.getVelocity().getValueAsDouble() > 10)
-    {
-      SmartDashboard.putBoolean("Shooter running", true);
-    }
-    else
-    {
-      SmartDashboard.putBoolean("Shooter running", false);
-    }
-     if(indexerMotor.getVelocity().getValueAsDouble() > 10)
-     {
-       SmartDashboard.putBoolean("Indexer running", true);
-     }
-     else
-     {
-       SmartDashboard.putBoolean("Indexer running", false);
-     }
-   SmartDashboard.putNumber("shooterset",shootersetspeed); 
+     SmartDashboard.putNumber("shooterset",shootersetspeed); 
+     SmartDashboard.putNumber("shooterspeed",shooterMotor.getVelocity().getValueAsDouble()); 
+
   }
 
 }

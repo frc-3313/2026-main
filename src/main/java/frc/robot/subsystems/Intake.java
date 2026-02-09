@@ -12,7 +12,6 @@ import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicVelocityDutyCycle;
-import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -23,9 +22,8 @@ public class Intake extends SubsystemBase
 {
 
   //Intake Motor Setup
-  private final TalonFX intakeMotor = new TalonFX(intakeConstants.intake, Constants.CANIVORE);
-  private final TalonFX intakeMotorTwo = new TalonFX(intakeConstants.intakeTwo, Constants.CANIVORE);
-  private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
+  private final TalonFX intakeMotorLeft = new TalonFX(intakeConstants.intakeLeft, Constants.CANIVORE);
+  private final TalonFX intakeMotorRight = new TalonFX(intakeConstants.intakeRight, Constants.CANIVORE);
   private final MotionMagicVelocityDutyCycle motionMagic2 = new MotionMagicVelocityDutyCycle(0);
   private StateMachine stateMachine;
 
@@ -46,24 +44,23 @@ public class Intake extends SubsystemBase
 
     var motorConfigs = new MotorOutputConfigs();
     motorConfigs.NeutralMode = NeutralModeValue.Brake;
-    intakeMotor.getConfigurator().apply(TalonFXConfiguration);
-    intakeMotor.setNeutralMode(NeutralModeValue.Brake);
-    intakeMotorTwo.getConfigurator().apply(motorConfigs);
-    intakeMotorTwo.setNeutralMode(NeutralModeValue.Brake);
-    intakeMotorTwo.setControl(new Follower(intakeConstants.intakeTwo, MotorAlignmentValue.Opposed));
+    intakeMotorLeft.getConfigurator().apply(TalonFXConfiguration);
+    intakeMotorLeft.setNeutralMode(NeutralModeValue.Brake);
+    intakeMotorRight.getConfigurator().apply(motorConfigs);
+    intakeMotorRight.setNeutralMode(NeutralModeValue.Brake);
+    intakeMotorRight.setControl(new Follower(intakeConstants.intakeLeft, MotorAlignmentValue.Opposed));
   }
 
   public void RunIntake(double speed)
   {
-    intakeMotor.setControl(motionMagic2.withVelocity(speed).withSlot(0));
+    intakeMotorLeft.setControl(motionMagic2.withVelocity(speed).withSlot(0));
     
     //intakeMotor.set(speed);
    
   }
   public void StopIntake()
   {
-    var targetPos = intakeMotor.getPosition().getValueAsDouble();
-    intakeMotor.setControl(motionMagic.withPosition(targetPos-.2).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
+    intakeMotorLeft.setControl(motionMagic2.withVelocity(0).withSlot(0));
 
   }
 
@@ -71,7 +68,7 @@ public class Intake extends SubsystemBase
   public void periodic() 
   {
     
-    if(intakeMotor.getVelocity().getValueAsDouble() > 10)
+    if(intakeMotorLeft.getVelocity().getValueAsDouble() > 10)
     {
       SmartDashboard.putBoolean("Intake running", true);
     }

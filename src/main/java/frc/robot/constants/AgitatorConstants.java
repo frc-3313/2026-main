@@ -9,17 +9,17 @@ package frc.robot.constants;
   public final class AgitatorConstants
   {
       //CLIMB
-      public static final int agitatorMotor_ID = 33;
+      public static final int agitatorMotor_ID = 35;
 
       //PID & Motion Magic Constants
       public static final double kP = 4.8;
       public static final double kI = 0.00001;
       public static final double kD = 0.1;
 
-      public static final double CRUISE_VELOCITY = 2000;  // Units per 100ms
-      public static final double ACCELERATION = 480;     // Units per 100ms²
+      public static final double CRUISE_VELOCITY = 30;  // Units per 100ms
+      public static final double ACCELERATION = 30;     // Units per 100ms²
 
-      public static final double AgitatorSpeed = 500;
+      public static final double AgitatorSpeed = 30;
       
   }
  

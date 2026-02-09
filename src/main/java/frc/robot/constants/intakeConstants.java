@@ -9,15 +9,15 @@ package frc.robot.constants;
   public final class intakeConstants
   {
       //INTAKE
-      public static final int intake = 34;
-      public static final int intakeTwo = 35;
+      public static final int intakeLeft = 36;
+      public static final int intakeRight = 37;
       //PID & Motion Magic Constants
       public static final double kP = 4.8;
       public static final double kI = 0.00001;
       public static final double kD = 0.1;
 
-      public static final double CRUISE_VELOCITY = 2000;  // Units per 100ms
-      public static final double ACCELERATION = 480;     // Units per 100ms²
+      public static final double CRUISE_VELOCITY = 100;  // Units per 100ms
+      public static final double ACCELERATION = 100;     // Units per 100ms²
 
      
 

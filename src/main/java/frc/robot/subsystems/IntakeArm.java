@@ -15,7 +15,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.ctre.phoenix6.hardware.CANcoder;
 import frc.robot.constants.Constants;
 import frc.robot.constants.intakeArmConstants;
-import edu.wpi.first.wpilibj.DutyCycleEncoder;
 
 public class IntakeArm extends SubsystemBase {
 

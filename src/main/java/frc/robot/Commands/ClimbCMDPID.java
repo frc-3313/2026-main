@@ -4,56 +4,34 @@
 
 package frc.robot.Commands;
 
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.constants.Constants;
 import frc.robot.subsystems.Climb;
-import frc.robot.subsystems.IntakeArm;
-import frc.robot.constants.intakeArmConstants;
 import frc.robot.subsystems.StateMachine;
-import frc.robot.constants.climbConstants;
 
 public class ClimbCMDPID extends Command 
 {
-
-  public Timer timer;
   Climb climber;
-  IntakeArm intake;
-  double targetPosition;
-  private final PIDController pidController;
-  private double kp = .1;
-  private double kd = .00;
+  double targetPositionLeft, targetPositionRight;
+
 
   boolean climberHasStarted;
   private StateMachine stateMachine;
-  public ClimbCMDPID(Climb climber, IntakeArm intake, StateMachine stateMachine, double targetPosition) {
+  public ClimbCMDPID(Climb climber, StateMachine stateMachine, double targetPositionLeft, double targetPositionRight) {
     this.stateMachine = stateMachine;
-    this.intake = intake;
     this.climber = climber;
-    this.targetPosition = targetPosition;
-    this.pidController = new PIDController(kp, 0.0, kd);
+    this.targetPositionLeft = targetPositionLeft;
+    this.targetPositionRight = targetPositionRight;
 
-    addRequirements(climber, intake);
+    addRequirements(climber);
   }
 
   // Called when the command is initially scheduled.
   @Override
   public void initialize()
   {
-    timer = new Timer();
-    timer.start();
-    climberHasStarted = false;
-
-
-   
-       if(intake.getEncoder() == intakeArmConstants.heightMAX)
-      {
-        climber.setHeight(targetPosition);
+        climber.setRightHeight(targetPositionRight);
+        climber.setLeftHeight(targetPositionLeft);
         climberHasStarted = true;
-       }
-    
     
   }
 
@@ -61,8 +39,6 @@ public class ClimbCMDPID extends Command
   @Override
   public void execute() 
   {
-    
-      
     
   }
 

@@ -9,15 +9,15 @@ package frc.robot.constants;
   public final class intakeArmConstants
   {
       //SHOOTER
-      public static final int IntakeArm = 36;
-      public static final int CanCoder = 40;
+      public static final int IntakeArm = 38;
+      public static final int CanCoder = 39;
       //PID & Motion Magic Constants
       public static final double kP = 4.8;
       public static final double kI = 0.00001;
       public static final double kD = 0.1;
 
-      public static final double CRUISE_VELOCITY = 2000;  // Units per 100ms
-      public static final double ACCELERATION = 480;     // Units per 100ms²
+      public static final double CRUISE_VELOCITY = 10;  // Units per 100ms
+      public static final double ACCELERATION = 10;     // Units per 100ms²
 
       public static final double heightMAX = 20;
       public static final double heightMIN = 10;
