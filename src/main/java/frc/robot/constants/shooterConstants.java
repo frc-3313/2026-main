@@ -13,6 +13,7 @@ package frc.robot.constants;
       public static final int ShooterRight = 32;
       public static final int IndexerBotom = 33;
       public static final int IndexerTop = 34;
+      
 
       //PID & Motion Magic Constants
       public static final double ShooterkP = 4.8;
