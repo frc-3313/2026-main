@@ -8,7 +8,7 @@ package frc.robot.constants;
  
   public final class intakeArmConstants
   {
-      //SHOOTER
+      //INTAKE
       public static final int IntakeArm = 38;
       public static final int CanCoder = 39;
       //PID & Motion Magic Constants
