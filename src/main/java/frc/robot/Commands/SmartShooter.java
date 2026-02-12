@@ -28,7 +28,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.StateMachine;
 import frc.robot.constants.shooterConstants;
 
-public class ShooterCMDSmart extends Command 
+public class SmartShooter extends Command 
 {
 
   public Timer timer;
@@ -56,7 +56,7 @@ public class ShooterCMDSmart extends Command
   private final SwerveRequest.FieldCentricFacingAngle snapDrive = new FieldCentricFacingAngle();
   private double speed;
   private final SwerveRequest.FieldCentric drive;
-  public ShooterCMDSmart(Shooter shooter, Agitator agitator, StateMachine stateMachine, double speed,
+  public SmartShooter(Shooter shooter, Agitator agitator, StateMachine stateMachine, double speed,
    CommandSwerveDrivetrain drivetrain, CommandXboxController driveController, double MaxSpeed, double MaxAngularRate) {
     this.stateMachine = stateMachine;
     this.agitator = agitator;
