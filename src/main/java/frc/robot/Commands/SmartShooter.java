@@ -121,7 +121,7 @@ drive = new SwerveRequest.FieldCentric()
   
   {
     if(shooter.ShooterAtSpeed(speed)){
-      shooter.RunIndexer(shooterConstants.IndexerSpeedTop, shooterConstants.IndexerSpeedBottom);
+      shooter.RunIndexer(shooterConstants.IndexerSpeedTop);
       agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
     }
       
