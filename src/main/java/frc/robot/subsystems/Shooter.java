@@ -25,11 +25,9 @@ public class Shooter extends SubsystemBase
   private final TalonFX shooterMotor = new TalonFX(shooterConstants.ShooterLeft, Constants.CANIVORE);
   private final TalonFX shooterMotorTwo = new TalonFX(shooterConstants.ShooterRight, Constants.CANIVORE);
   private final TalonFX indexerMotorTop = new TalonFX(shooterConstants.IndexerTop, Constants.CANIVORE);
-  private final TalonFX indexerMotorBottom = new TalonFX(shooterConstants.IndexerBotom, Constants.CANIVORE);
 
   private final MotionMagicVelocityDutyCycle shooterMotionMagic = new MotionMagicVelocityDutyCycle(0);
   private final MotionMagicVelocityDutyCycle indexerMotionMagic = new MotionMagicVelocityDutyCycle(0);
-  private final MotionMagicVelocityDutyCycle indexerMotionMagic2 = new MotionMagicVelocityDutyCycle(0);
 
 
   private double shootersetspeed = 0;
@@ -68,18 +66,6 @@ public class Shooter extends SubsystemBase
     TopIndexerConfiguration.MotionMagic.MotionMagicJerk = shooterConstants.IndexerTopJerk;
     indexerMotorTop.getConfigurator().apply(TopIndexerConfiguration);
     indexerMotorTop.setNeutralMode(NeutralModeValue.Brake);
-    var BottomIndexerConfiguration = new TalonFXConfiguration();
-    // Configure PID values
-    BottomIndexerConfiguration.Slot0.kP = shooterConstants.IndexerBottomkP;
-    BottomIndexerConfiguration.Slot0.kI = shooterConstants.IndexerBottomkI;
-    BottomIndexerConfiguration.Slot0.kD = shooterConstants.IndexerBottomkD;
-    
-    // Configure Motion Magic settings
-    BottomIndexerConfiguration.MotionMagic.MotionMagicCruiseVelocity = shooterConstants.IndexerBottomCRUISE_VELOCITY;
-    BottomIndexerConfiguration.MotionMagic.MotionMagicAcceleration = shooterConstants.IndexerBottomACCELERATION;
-    BottomIndexerConfiguration.MotionMagic.MotionMagicJerk = shooterConstants.IndexerBottomJerk;
-    indexerMotorBottom.getConfigurator().apply(BottomIndexerConfiguration);
-    indexerMotorBottom.setNeutralMode(NeutralModeValue.Brake);
   }
 
   public void RunShooter(double speed)
@@ -94,17 +80,15 @@ public class Shooter extends SubsystemBase
 
   }
 
-   public void RunIndexer(double TopSpeed, double BottomSpeed)
+   public void RunIndexer(double TopSpeed)
   {
     indexerMotorTop.setControl(indexerMotionMagic.withVelocity(TopSpeed).withSlot(0));
-    indexerMotorBottom.setControl(indexerMotionMagic.withVelocity(BottomSpeed).withSlot(0));
 
    
   }
   public void StopIndexer()
   {
     indexerMotorTop.setControl(indexerMotionMagic.withVelocity(0).withSlot(0));
-    indexerMotorBottom.setControl(indexerMotionMagic2.withVelocity(0).withSlot(0));
 
 
   }
