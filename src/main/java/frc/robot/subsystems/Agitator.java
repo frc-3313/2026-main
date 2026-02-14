@@ -20,7 +20,7 @@ public class Agitator extends SubsystemBase
 {
 
   //Intake Motor Setup
-  private final TalonFX agitatorMotor = new TalonFX(AgitatorConstants.agitatorMotor_ID, Constants.CANIVORE);
+  private final TalonFX agitatorMotor = new TalonFX(AgitatorConstants.agitatorMotor_ID);
   private final MotionMagicVelocityDutyCycle motionMagic2 = new MotionMagicVelocityDutyCycle(0);
   private StateMachine stateMachine;
 

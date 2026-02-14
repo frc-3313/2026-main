@@ -22,9 +22,9 @@ public class Shooter extends SubsystemBase
 {
 
   //Intake Motor Setup
-  private final TalonFX shooterMotor = new TalonFX(shooterConstants.ShooterLeft, Constants.CANIVORE);
-  private final TalonFX shooterMotorTwo = new TalonFX(shooterConstants.ShooterRight, Constants.CANIVORE);
-  private final TalonFX indexerMotorTop = new TalonFX(shooterConstants.IndexerTop, Constants.CANIVORE);
+  private final TalonFX shooterMotor = new TalonFX(shooterConstants.ShooterLeft);
+  private final TalonFX shooterMotorTwo = new TalonFX(shooterConstants.ShooterRight);
+  private final TalonFX indexerMotorTop = new TalonFX(shooterConstants.IndexerTop);
 
   private final MotionMagicVelocityDutyCycle shooterMotionMagic = new MotionMagicVelocityDutyCycle(0);
   private final MotionMagicVelocityDutyCycle indexerMotionMagic = new MotionMagicVelocityDutyCycle(0);
