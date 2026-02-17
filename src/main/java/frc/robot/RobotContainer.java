@@ -11,6 +11,7 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -32,13 +33,14 @@ import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.IntakeArm;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.StateMachine;
+import frc.robot.vision.VisionContainer;
 import frc.robot.constants.*;
 
 public class RobotContainer {
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
     private final SendableChooser<Command> autoChooser;
-
+    private static VisionContainer visionContainer;
     
     
     /* Setting up bindings for necessary control of the swerve drive platform */
@@ -60,7 +62,7 @@ public class RobotContainer {
 
     private final CommandXboxController driveController = new CommandXboxController(0);
 
-    public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
+    public static CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
     private final CommandXboxController operatorController = new CommandXboxController(1);
     public RobotContainer() {
      //NamedCommands.registerCommand("CoralCMD", new ShooterCMD(m_Shooter, m_Agitator, stateMachine, MaxAngularRate));
@@ -116,6 +118,9 @@ public class RobotContainer {
         operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_intakeArm, stateMachine));
         operatorController.start().onTrue(new ClimbCMDOpenLoop(m_Climb, stateMachine, operatorController));
 
+        m_Climb.LeftAtBottom().onTrue(m_Climb.SetLeftBottom());
+        m_Climb.RightAtBottom().onTrue(m_Climb.SetRightBottom());
+
         
     }
 
@@ -125,5 +130,9 @@ public class RobotContainer {
         // return new Command() {
             
          
+    }
+
+    public static CommandSwerveDrivetrain getDrivetrain() {
+        return drivetrain;
     }
 }

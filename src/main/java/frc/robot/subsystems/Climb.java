@@ -14,7 +14,10 @@ import com.ctre.phoenix6.controls.MotionMagicVelocityDutyCycle;
 
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.constants.*;
 
 public class Climb extends SubsystemBase {
@@ -76,7 +79,32 @@ public class Climb extends SubsystemBase {
     LeftClimbMotor.setNeutralMode(NeutralModeValue.Brake);
     LeftClimbMotor.setPosition(0);
   }
-
+  public Trigger LeftAtBottom() {
+      return new Trigger(LeftLimitSwitch::get).debounce(0.08);     // true = pressed
+      // If your switch is Normally Closed → invert:
+      // return new Trigger(() -> !bottomLimitSwitch.get());
+  }
+  public Trigger RightAtBottom() {
+      return new Trigger(RightLimitSwitch::get).debounce(0.08);   // true = pressed
+      // If your switch is Normally Closed → invert:
+      // return new Trigger(() -> !bottomLimitSwitch.get());
+  }
+  public Command SetRightBottom() {
+        return Commands.runOnce(() -> setBottomRight(), this);
+  }
+  public Command SetLeftBottom() {
+        return Commands.runOnce(() -> setBottomLeft(), this);
+  }
+  public void setBottomLeft()
+  {
+      LeftClimbMotor.setControl(MotionMagicVelocityLeft.withVelocity(0).withSlot(0));
+      LeftClimbMotor.setPosition(0);
+  }
+    public void setBottomRight()
+  {
+      RightClimbMotor.setControl(MotionMagicVelocityRight.withVelocity(0).withSlot(0));
+      RightClimbMotor.setPosition(0);
+  }
   public void setRightHeight(double targetPos)
   {
     if(targetPos > climbConstants.RightMAX_HEIGHT)
@@ -166,29 +194,15 @@ public class Climb extends SubsystemBase {
       return false;
   }
   @Override
-  public void periodic() {
-    if (LeftLimitSwitch.get())
-    {
-      if (LeftClimbMotor.getVelocity().getValueAsDouble() < 0)
-      {
-        LeftClimbMotor.setControl(MotionMagicVelocityLeft.withVelocity(0).withSlot(0));
-      }
-      LeftClimbMotor.setPosition(0);
-    }
-    if (RightLimitSwitch.get())
-    {
-      if (RightClimbMotor.getVelocity().getValueAsDouble() < 0)
-      {
-        RightClimbMotor.setControl(MotionMagicVelocityLeft.withVelocity(0).withSlot(0));
-      }
-      RightClimbMotor.setPosition(0);
-    }
+  public void periodic() 
+  {
+    
     SmartDashboard.putNumber("Right CLimb set", newTargetPositionRight);
     SmartDashboard.putNumber("Right Climb Pos", getCurrentRightPosition());
     SmartDashboard.putNumber("Left CLimb set", newTargetPositionLeft);
     SmartDashboard.putNumber("Left Climb Pos", getCurrentLeftPosition());
     SmartDashboard.putBoolean("Right Climb Limit", LeftLimitSwitch.get());
-    SmartDashboard.putBoolean("Right Climb Limit", LeftLimitSwitch.get());
+    SmartDashboard.putBoolean("Right Climb Limit", RightLimitSwitch.get());
 
   }
 

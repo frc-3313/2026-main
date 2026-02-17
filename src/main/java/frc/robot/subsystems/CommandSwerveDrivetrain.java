@@ -514,46 +514,39 @@ public double getDriveX(double input)
         super.addVisionMeasurement(visionRobotPoseMeters, Utils.fpgaToCurrentTime(timestampSeconds), visionMeasurementStdDevs);
     }
 
-     public void updateVisionOdometry()
-  {
-    boolean doRejectUpdate = false;
-
-    //SmartDashboard.putBoolean("Limelight 2", LimelightHelpers.getTV(Constants.Limelight.LEFT));
-    LimelightHelpers.SetRobotOrientation(Constants.Limelight.LEFT, getState().Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
-    LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(Constants.Limelight.LEFT);
-    if (mt2 != null)
+    public void updateVisionOdometry()
     {
-        if(Math.abs(getPigeon2().getAngularVelocityZWorld().getValueAsDouble()) > 720) // if our angular velocity is greater than 720 degrees per second, ignore vision updates
-        {
-            doRejectUpdate = true;
-        }
-        if(mt2.tagCount == 0)
-        {
-            doRejectUpdate = true;
-        }
-        if(!doRejectUpdate)
-        {
-            boolean tv = LimelightHelpers.getTV(Constants.Limelight.LEFT);
-            double tx = LimelightHelpers.getTX(Constants.Limelight.LEFT);
-            int tid = (int)LimelightHelpers.getFiducialID(Constants.Limelight.LEFT); // Target ID (AprilTag)
-            Pose2d pose = mt2.pose;
-            // Check if a valid target is detected
-            if (tv) 
-            {
 
-                // Get the target's known pose
-                Optional<Pose3d> targetPose = fieldLayout.getTagPose(tid);
-                if (targetPose.isPresent())
-                {
-                    pose = new Pose2d(pose.getX(), pose.getY(), targetPose.get().getRotation().toRotation2d().minus(Rotation2d.fromDegrees(tx)));
-                }
+        // Step 1: Tell Limelight your CURRENT robot orientation (from gyro)
+        // This is REQUIRED for MegaTag2 to work properly
+        Rotation2d currentRobotRotation = getState().Pose.getRotation();
+        // Or better: use your actual gyro directly for lowest latency
+        // Rotation2d currentRobotRotation = m_gyro.getRotation2d();
 
+        LimelightHelpers.SetRobotOrientation(
+            Constants.Limelight.LEFT,
+            currentRobotRotation.getDegrees(),
+            0.0, 0.0, 0.0, 0.0, 0.0   // roll/pitch/yaw rates if you have them (optional)
+        );
+
+        // Step 2: Get the MegaTag2 pose estimate (blue alliance origin)
+        LimelightHelpers.PoseEstimate mt2Estimate =
+            LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(Constants.Limelight.LEFT);
+
+        if (mt2Estimate != null && mt2Estimate.tagCount >= 1) {  // or >=2 for higher trust
+            // Optional: Reject if rotating too fast (common filter)
+            if (Math.abs(getState().Speeds.omegaRadiansPerSecond) > 360) {  // deg/s threshold example
+                return;
             }
-            setVisionMeasurementStdDevs(VecBuilder.fill(.7,.7,9999999));
-            addVisionMeasurement(
-                mt2.pose,
-                mt2.timestampSeconds);
-        }
+
+            // Optional: Higher trust if multiple tags
+            double trustMultiplier = (mt2Estimate.tagCount >= 2) ? 1.0 : 4.0;
+
+            // Add to pose estimator (fuses position + rotation/yaw)
+            super.addVisionMeasurement(
+                mt2Estimate.pose,
+                mt2Estimate.timestampSeconds);           // or low on yaw if you want vision yaw
+            
     }
   }
 
