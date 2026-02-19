@@ -26,7 +26,7 @@ public class Shooter extends SubsystemBase
   private final TalonFX shooterMotorTwo = new TalonFX(shooterConstants.ShooterRight);
   private final TalonFX indexerMotorTop = new TalonFX(shooterConstants.IndexerTop);
 
-  private final MotionMagicVelocityDutyCycle shooterMotionMagic = new MotionMagicVelocityDutyCycle(1);
+  private final MotionMagicVelocityDutyCycle shooterMotionMagic = new MotionMagicVelocityDutyCycle(0);
   private final MotionMagicVelocityDutyCycle indexerMotionMagic = new MotionMagicVelocityDutyCycle(0);
 
 
@@ -70,7 +70,7 @@ public class Shooter extends SubsystemBase
 
   public void RunShooter(double speed)
   {
-    shooterMotor.setControl(shooterMotionMagic.withVelocity(speed).withSlot(0));
+    shooterMotor.setControl(shooterMotionMagic.withVelocity(speed).withSlot(0).withIgnoreHardwareLimits(true).withIgnoreSoftwareLimits(true));
     shootersetspeed = speed;
    
   }

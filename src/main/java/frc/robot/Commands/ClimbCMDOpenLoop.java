@@ -28,8 +28,8 @@ public class ClimbCMDOpenLoop extends Command
   @Override
   public void initialize()
   {
-        climber.setRightSpeed(opCrontroller.getRightY()*10);
-        climber.setLeftSpeed(opCrontroller.getLeftY()*10);
+        climber.setLeftHeight(climber.getCurrentLeftPosition()+(10*opCrontroller.getLeftY()));
+        climber.setRightHeight(climber.getCurrentRightPosition()+(10*opCrontroller.getRightY()));
         climberHasStarted = true;
     
   }
@@ -44,9 +44,8 @@ public class ClimbCMDOpenLoop extends Command
     // }
     // else
     // {
-        if(opCrontroller.getRightY() < .1 || opCrontroller.getRightY()< -.1)
-
-      climber.setLeftSpeed(opCrontroller.getRightY()*10);  
+        if(opCrontroller.getRightY() > .5 || opCrontroller.getRightY()< -.5)
+        climber.setRightHeight(climber.getCurrentRightPosition()+(10*opCrontroller.getRightY()));
     // }
      //if(climber.RightAtBottom().getAsBoolean())
     // {
@@ -54,8 +53,8 @@ public class ClimbCMDOpenLoop extends Command
     // }
     // else
     // {
-    if(opCrontroller.getLeftY() < .1 || opCrontroller.getLeftY()< -.1)
-      climber.setLeftSpeed(opCrontroller.getLeftY()*10);  
+    if(opCrontroller.getLeftY() > .5 || opCrontroller.getLeftY()< -.5)
+        climber.setLeftHeight(climber.getCurrentLeftPosition()+(10*opCrontroller.getLeftY()));
     // }
 }
 

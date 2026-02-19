@@ -16,12 +16,12 @@ package frc.robot.constants;
 
 
       //PID & Motion Magic Constants
-      public static final double ShooterkP = 0;
-      public static final double ShooterkI = 0;
-      public static final double ShooterkD = 0;
+      public static final double ShooterkP = 50;
+      public static final double ShooterkI = 0.00001;
+      public static final double ShooterkD = 0.1;
 
       public static final double ShooterCRUISE_VELOCITY = 8000;  // Units per 100ms
-      public static final double ShooterACCELERATION = 400;
+      public static final double ShooterACCELERATION = 1000;
       public static final double PassSpeed = 4000;
            // Units per 100ms²
       //public static final double ShooterJerk = 1;

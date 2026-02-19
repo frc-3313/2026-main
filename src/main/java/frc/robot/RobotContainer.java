@@ -110,8 +110,8 @@ public class RobotContainer {
         drivetrain.registerTelemetry(logger::telemeterize);
         operatorController.leftStick().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
         operatorController.rightStick().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
-        operatorController.rightTrigger(.5).whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.ShooterCRUISE_VELOCITY));
-        operatorController.leftTrigger(.5).whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.PassSpeed));
+        operatorController.rightTrigger(.2).whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.ShooterCRUISE_VELOCITY));
+        operatorController.leftTrigger(.2).whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.PassSpeed));
         operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, stateMachine));
         operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_intakeArm, stateMachine));
         operatorController.y().whileTrue(new ClimbCMDOpenLoop(m_Climb, stateMachine, operatorController));
