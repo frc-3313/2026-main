@@ -28,8 +28,8 @@ public class ClimbCMDOpenLoop extends Command
   @Override
   public void initialize()
   {
-        climber.setRightSpeed(opCrontroller.getRightY()*100);
-        climber.setLeftSpeed(opCrontroller.getLeftY()*100);
+        climber.setRightSpeed(opCrontroller.getRightY()*10);
+        climber.setLeftSpeed(opCrontroller.getLeftY()*10);
         climberHasStarted = true;
     
   }
@@ -38,8 +38,26 @@ public class ClimbCMDOpenLoop extends Command
   @Override
   public void execute() 
   {
-        climber.setRightSpeed(opCrontroller.getRightY()*100);
-        climber.setLeftSpeed(opCrontroller.getLeftY()*100);  }
+    // if(climber.LeftAtBottom().getAsBoolean())
+    // {
+    //     climber.setLeftSpeed(0);  
+    // }
+    // else
+    // {
+        if(opCrontroller.getRightY() < .1 || opCrontroller.getRightY()< -.1)
+
+      climber.setLeftSpeed(opCrontroller.getRightY()*10);  
+    // }
+     //if(climber.RightAtBottom().getAsBoolean())
+    // {
+    //     climber.setRightSpeed(0);  
+    // }
+    // else
+    // {
+    if(opCrontroller.getLeftY() < .1 || opCrontroller.getLeftY()< -.1)
+      climber.setLeftSpeed(opCrontroller.getLeftY()*10);  
+    // }
+}
 
   // Called once the command ends or is interrupted.
   @Override

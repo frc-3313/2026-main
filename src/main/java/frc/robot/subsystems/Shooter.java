@@ -26,7 +26,7 @@ public class Shooter extends SubsystemBase
   private final TalonFX shooterMotorTwo = new TalonFX(shooterConstants.ShooterRight);
   private final TalonFX indexerMotorTop = new TalonFX(shooterConstants.IndexerTop);
 
-  private final MotionMagicVelocityDutyCycle shooterMotionMagic = new MotionMagicVelocityDutyCycle(0);
+  private final MotionMagicVelocityDutyCycle shooterMotionMagic = new MotionMagicVelocityDutyCycle(1);
   private final MotionMagicVelocityDutyCycle indexerMotionMagic = new MotionMagicVelocityDutyCycle(0);
 
 
@@ -46,13 +46,13 @@ public class Shooter extends SubsystemBase
     // Configure Motion Magic settings
     ShooterConfiguration.MotionMagic.MotionMagicCruiseVelocity = shooterConstants.ShooterCRUISE_VELOCITY;
     ShooterConfiguration.MotionMagic.MotionMagicAcceleration = shooterConstants.ShooterACCELERATION;
-    ShooterConfiguration.MotionMagic.MotionMagicJerk = shooterConstants.ShooterJerk;
+   // ShooterConfiguration.MotionMagic.MotionMagicJerk = shooterConstants.ShooterJerk;
       
     shooterMotor.getConfigurator().apply(ShooterConfiguration);
     shooterMotor.setNeutralMode(NeutralModeValue.Coast);
     shooterMotorTwo.getConfigurator().apply(ShooterConfiguration);
     shooterMotorTwo.setNeutralMode(NeutralModeValue.Coast);
-    shooterMotorTwo.setControl(new Follower(shooterConstants.ShooterRight, MotorAlignmentValue.Opposed));
+    shooterMotorTwo.setControl(new Follower(shooterConstants.ShooterLeft, MotorAlignmentValue.Opposed));
 
     var TopIndexerConfiguration = new TalonFXConfiguration();
     // Configure PID values
