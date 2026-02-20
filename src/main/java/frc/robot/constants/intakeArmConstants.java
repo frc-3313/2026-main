@@ -12,17 +12,17 @@ package frc.robot.constants;
       public static final int IntakeArm = 38;
       public static final int CanCoder = 39;
       //PID & Motion Magic Constants
-      public static final double kP = 4.8;
+      public static final double kP = 150;
       public static final double kI = 0.00001;
       public static final double kD = 0.1;
 
       public static final double CRUISE_VELOCITY = 10;  // Units per 100ms
       public static final double ACCELERATION = 10;     // Units per 100ms²
 
-      //public static final double heightMAX = 0.56598; 
-      //public static final double heightMIN = 0.318604;
-      public static final double heightMAX = 0.46598; 
-      public static final double heightMIN = 0.418604;
+      public static final double heightMAX = 0.318604; 
+      public static final double heightMIN = 0.56598;
+      //public static final double heightMAX = 0.46598; 
+      //public static final double heightMIN = 0.418604;
 
   }
  
