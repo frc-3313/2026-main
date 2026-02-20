@@ -16,7 +16,6 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Commands.ClimbCMDOpenLoop;
 import frc.robot.Commands.ClimbCMDPID;
 import frc.robot.Commands.IntakeCMD;
@@ -108,8 +107,8 @@ public class RobotContainer {
         driveController.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         driveController.x().onTrue(new StopEverything(m_intake, m_intakeArm, m_Agitator, m_Climb, drivetrain, m_Shooter, stateMachine));
         drivetrain.registerTelemetry(logger::telemeterize);
-        operatorController.leftStick().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
-        operatorController.rightStick().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
+        //operatorController.leftStick().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
+        //operatorController.rightStick().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
         operatorController.rightTrigger(.5).whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine));
         operatorController.leftTrigger(.5).whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine));
         operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, stateMachine));
