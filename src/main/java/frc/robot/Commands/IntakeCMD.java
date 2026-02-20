@@ -36,11 +36,12 @@ public class IntakeCMD extends Command
   @Override
   public void execute()
   {
-    
-      if((intakeArm.atSetpoint()))
-      {
-        intake.RunIntake(-25);
-      }
+       intakeArm.setHeight(intakeArmConstants.heightMIN);
+
+      // if((intakeArm.atSetpoint()))
+      // {
+      //   intake.RunIntake(-25);
+      // }
     }
   
 

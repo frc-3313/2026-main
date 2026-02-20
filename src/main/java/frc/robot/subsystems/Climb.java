@@ -50,42 +50,56 @@ public class Climb extends SubsystemBase {
     RightConfig.MotionMagic.MotionMagicAcceleration = climbConstants.RightACCELERATION;
     
     // 🚨 Configure Soft Limits
-    RightConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-    RightConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = climbConstants.RightMAX_HEIGHT;
-    RightConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
-    RightConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = climbConstants.RightMIN_HEIGHT;
+    // RightConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
+    // RightConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = climbConstants.RightMAX_HEIGHT;
+    // RightConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
+    // RightConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = climbConstants.RightMIN_HEIGHT;
     
     RightClimbMotor.getConfigurator().apply(RightConfig);
     RightClimbMotor.setNeutralMode(NeutralModeValue.Brake);
-    RightClimbMotor.setPosition(0);
+    if(RightLimitSwitch.get())
+    {
+      RightClimbMotor.setPosition(0);
+    }
+    else
+    {
+      RightClimbMotor.setPosition(1000);
+    }
     TalonFXConfiguration LeftConfig = new TalonFXConfiguration();
     
     // Configure PID values
-    LeftConfig.Slot0.kP = climbConstants.RightkP;
-    LeftConfig.Slot0.kI = climbConstants.RightkI;
-    LeftConfig.Slot0.kD = climbConstants.RightkD;
-    
+    LeftConfig.Slot0.kP = climbConstants.LeftkP;
+    LeftConfig.Slot0.kI = climbConstants.LeftkI;
+    LeftConfig.Slot0.kD = climbConstants.LeftkD;
+
     // Configure Motion Magic settings
-    LeftConfig.MotionMagic.MotionMagicCruiseVelocity = climbConstants.RightCRUISE_VELOCITY;
-    LeftConfig.MotionMagic.MotionMagicAcceleration = climbConstants.RightACCELERATION;
+    LeftConfig.MotionMagic.MotionMagicCruiseVelocity = climbConstants.LeftCRUISE_VELOCITY;
+    LeftConfig.MotionMagic.MotionMagicAcceleration = climbConstants.LeftACCELERATION;
     
     // 🚨 Configure Soft Limits
-    LeftConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-    LeftConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = climbConstants.RightMAX_HEIGHT;
-    LeftConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
-    LeftConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = climbConstants.RightMIN_HEIGHT;
+    // LeftConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
+    // LeftConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = climbConstants.RightMAX_HEIGHT;
+    // LeftConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
+    // LeftConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = climbConstants.RightMIN_HEIGHT;
     
-    LeftClimbMotor.getConfigurator().apply(RightConfig);
+    LeftClimbMotor.getConfigurator().apply(LeftConfig);
     LeftClimbMotor.setNeutralMode(NeutralModeValue.Brake);
-    LeftClimbMotor.setPosition(0);
+    if(LeftLimitSwitch.get())
+    {
+      LeftClimbMotor.setPosition(0);
+    }
+    else
+    {
+      LeftClimbMotor.setPosition(1000);
+    }
   }
   public Trigger LeftAtBottom() {
-      return new Trigger(LeftLimitSwitch::get).debounce(0.08);     // true = pressed
+      return new Trigger(LeftLimitSwitch::get);     // true = pressed
       // If your switch is Normally Closed → invert:
       // return new Trigger(() -> !bottomLimitSwitch.get());
   }
   public Trigger RightAtBottom() {
-      return new Trigger(RightLimitSwitch::get).debounce(0.08);   // true = pressed
+      return new Trigger(RightLimitSwitch::get);   // true = pressed
       // If your switch is Normally Closed → invert:
       // return new Trigger(() -> !bottomLimitSwitch.get());
   }
@@ -97,12 +111,12 @@ public class Climb extends SubsystemBase {
   }
   public void setBottomLeft()
   {
-      LeftClimbMotor.setControl(MotionMagicVelocityLeft.withVelocity(0).withSlot(0));
+      //LeftClimbMotor.setControl(MotionMagicVelocityLeft.withVelocity(0).withSlot(0));
       LeftClimbMotor.setPosition(0);
   }
     public void setBottomRight()
   {
-      RightClimbMotor.setControl(MotionMagicVelocityRight.withVelocity(0).withSlot(0));
+      //RightClimbMotor.setControl(MotionMagicVelocityRight.withVelocity(0).withSlot(0));
       RightClimbMotor.setPosition(0);
   }
   public void setRightHeight(double targetPos)
@@ -141,32 +155,35 @@ public class Climb extends SubsystemBase {
   }
   public void setRightSpeed(double speed)
   {
-    if(speed < 0 && RightLimitSwitch.get())
-    {
-      RightClimbMotor.setControl(MotionMagicVelocityRight.withVelocity(0).withSlot(0));
-    }
-    else
-    {
-      RightClimbMotor.setControl(MotionMagicVelocityRight.withVelocity(speed).withSlot(0));
-    }
+    // if(speed < 0 && RightLimitSwitch.get())
+    // {
+    //   RightClimbMotor.setControl(MotionMagicVelocityRight.withVelocity(0).withSlot(0));
+    // }
+    // else
+    // {
+    
+    newTargetPositionRight = speed;
+    RightClimbMotor.setControl(motionMagicPosRight.withPosition(newTargetPositionRight).withSlot(0).withIgnoreSoftwareLimits(true).withOverrideBrakeDurNeutral(true));
+    //}
 
   }
   public void setLeftSpeed(double speed)
   {
-    if(speed < 0 && LeftLimitSwitch.get())
-    {
-      LeftClimbMotor.setControl(MotionMagicVelocityLeft.withVelocity(0).withSlot(0));
-    }
-    else
-    {
-      LeftClimbMotor.setControl(MotionMagicVelocityLeft.withVelocity(speed).withSlot(0));
-    }
+    // if(speed < 0 && LeftLimitSwitch.get())
+    // {
+    //   LeftClimbMotor.setControl(MotionMagicVelocityLeft.withVelocity(0).withSlot(0));
+    // }
+    // else
+    // {
+    newTargetPositionLeft = speed;
+    LeftClimbMotor.setControl(motionMagicPosLeft.withPosition(newTargetPositionLeft).withSlot(0).withIgnoreSoftwareLimits(true).withOverrideBrakeDurNeutral(true));
+    // }
 
   }
   public void stop()
   {
-    RightClimbMotor.setControl(MotionMagicVelocityRight.withVelocity(0).withSlot(0));
-    LeftClimbMotor.setControl(MotionMagicVelocityLeft.withVelocity(0).withSlot(0));
+    RightClimbMotor.setControl(motionMagicPosRight.withPosition(RightClimbMotor.getPosition().getValue()).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
+    LeftClimbMotor.setControl(motionMagicPosLeft.withPosition(LeftClimbMotor.getPosition().getValue()).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
   }
 
   public boolean atSetpoint()
@@ -201,7 +218,7 @@ public class Climb extends SubsystemBase {
     SmartDashboard.putNumber("Right Climb Pos", getCurrentRightPosition());
     SmartDashboard.putNumber("Left CLimb set", newTargetPositionLeft);
     SmartDashboard.putNumber("Left Climb Pos", getCurrentLeftPosition());
-    SmartDashboard.putBoolean("Right Climb Limit", LeftLimitSwitch.get());
+    SmartDashboard.putBoolean("Left Climb Limit", LeftLimitSwitch.get());
     SmartDashboard.putBoolean("Right Climb Limit", RightLimitSwitch.get());
 
   }

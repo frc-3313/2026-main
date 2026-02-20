@@ -21,10 +21,11 @@ public class ShooterCMD extends Command
   Agitator agitator;
   private StateMachine stateMachine;
   private double speed;
-  public ShooterCMD(Shooter shooter, Agitator agitator, StateMachine stateMachine) {
+  public ShooterCMD(Shooter shooter, Agitator agitator, StateMachine stateMachine, double speed) {
     this.stateMachine = stateMachine;
     this.agitator = agitator;
     this.shooter = shooter;
+    this.speed = speed;
 
     addRequirements(shooter, agitator);
   }
@@ -44,8 +45,9 @@ public class ShooterCMD extends Command
   {
      
     if(shooter.ShooterAtSpeed(speed)){
-      shooter.RunIndexer(shooterConstants.IndexerSpeedTop);
-      agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
+      //shooter.RunIndexer(shooterConstants.IndexerSpeedTop);
+      //agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
+      agitator.RunAgitator(10);
     }
   }
 

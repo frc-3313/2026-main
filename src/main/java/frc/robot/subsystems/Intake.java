@@ -43,11 +43,11 @@ public class Intake extends SubsystemBase
       
 
     var motorConfigs = new MotorOutputConfigs();
-    motorConfigs.NeutralMode = NeutralModeValue.Brake;
+    motorConfigs.NeutralMode = NeutralModeValue.Coast;
     intakeMotorLeft.getConfigurator().apply(TalonFXConfiguration);
-    intakeMotorLeft.setNeutralMode(NeutralModeValue.Brake);
+    intakeMotorLeft.setNeutralMode(NeutralModeValue.Coast);
     intakeMotorRight.getConfigurator().apply(motorConfigs);
-    intakeMotorRight.setNeutralMode(NeutralModeValue.Brake);
+    intakeMotorRight.setNeutralMode(NeutralModeValue.Coast);
     intakeMotorRight.setControl(new Follower(intakeConstants.intakeLeft, MotorAlignmentValue.Opposed));
   }
 

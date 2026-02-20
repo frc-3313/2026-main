@@ -46,13 +46,13 @@ public class Shooter extends SubsystemBase
     // Configure Motion Magic settings
     ShooterConfiguration.MotionMagic.MotionMagicCruiseVelocity = shooterConstants.ShooterCRUISE_VELOCITY;
     ShooterConfiguration.MotionMagic.MotionMagicAcceleration = shooterConstants.ShooterACCELERATION;
-    ShooterConfiguration.MotionMagic.MotionMagicJerk = shooterConstants.ShooterJerk;
+   // ShooterConfiguration.MotionMagic.MotionMagicJerk = shooterConstants.ShooterJerk;
       
     shooterMotor.getConfigurator().apply(ShooterConfiguration);
     shooterMotor.setNeutralMode(NeutralModeValue.Coast);
     shooterMotorTwo.getConfigurator().apply(ShooterConfiguration);
     shooterMotorTwo.setNeutralMode(NeutralModeValue.Coast);
-    shooterMotorTwo.setControl(new Follower(shooterConstants.ShooterRight, MotorAlignmentValue.Opposed));
+    shooterMotorTwo.setControl(new Follower(shooterConstants.ShooterLeft, MotorAlignmentValue.Opposed));
 
     var TopIndexerConfiguration = new TalonFXConfiguration();
     // Configure PID values
@@ -70,7 +70,7 @@ public class Shooter extends SubsystemBase
 
   public void RunShooter(double speed)
   {
-    shooterMotor.setControl(shooterMotionMagic.withVelocity(speed).withSlot(0));
+    shooterMotor.setControl(shooterMotionMagic.withVelocity(speed).withSlot(0).withIgnoreHardwareLimits(true).withIgnoreSoftwareLimits(true));
     shootersetspeed = speed;
    
   }
