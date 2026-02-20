@@ -82,7 +82,7 @@ drive = new SwerveRequest.FieldCentric()
     timer = new Timer();
     timer.start();
    
-    shooter.RunShooter(speed);
+    shooter.runShooter(speed);
     
     
   }
@@ -120,8 +120,8 @@ drive = new SwerveRequest.FieldCentric()
   }
   
   {
-    if(shooter.ShooterAtSpeed(speed)){
-      shooter.RunIndexer(shooterConstants.IndexerSpeedTop);
+    if(shooter.shooterAtSpeed()){
+      shooter.runIndexer(shooterConstants.IndexerSpeedTop);
       agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
     }
       
@@ -132,8 +132,8 @@ drive = new SwerveRequest.FieldCentric()
   @Override
   public void end(boolean interrupted)
   {
-    shooter.StopShooter();
-    shooter.StopIndexer();
+    shooter.stopShooter();
+    shooter.stopIndexer();
     //agitator.StopAgitator();
   }
 

@@ -35,7 +35,7 @@ public class ShooterCMD extends Command
   public void initialize()
   {
    
-    shooter.RunShooter(speed);
+    shooter.runShooter(speed);
     
   }
 
@@ -44,7 +44,7 @@ public class ShooterCMD extends Command
   public void execute() 
   {
      
-    if(shooter.ShooterAtSpeed(speed)){
+    if(shooter.shooterAtSpeed()){
       //shooter.RunIndexer(shooterConstants.IndexerSpeedTop);
       //agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
       agitator.RunAgitator(10);
@@ -55,8 +55,8 @@ public class ShooterCMD extends Command
   @Override
   public void end(boolean interrupted)
   {
-    shooter.StopShooter();
-    shooter.StopIndexer();
+    shooter.stopShooter();
+    shooter.stopIndexer();
     agitator.StopAgitator();
   }
 

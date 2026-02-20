@@ -43,8 +43,8 @@ public class StopEverything extends Command
    intakeArm.stop();
    agitator.StopAgitator();
    climb.stop();
-   shooter.StopIndexer();
-   shooter.StopShooter();
+   shooter.stopIndexer();
+   shooter.stopShooter();
   }
 
   @Override

@@ -53,7 +53,7 @@ public class RobotContainer {
     private final Climb m_Climb = new Climb(stateMachine);
     private final Telemetry logger = new Telemetry(MaxSpeed);
     private final Intake m_intake = new Intake(stateMachine);
-    private final Shooter m_Shooter = new Shooter(stateMachine);
+    private final Shooter m_Shooter = new Shooter();
     private final Agitator m_Agitator = new Agitator(stateMachine);
     
 

@@ -20,9 +20,9 @@ package frc.robot.constants;
       public static final double ShooterkI = 0.00001;
       public static final double ShooterkD = 0.1;
 
-      public static final double ShooterCRUISE_VELOCITY = 8000;  // Units per 100ms
+      public static final double ShooterCRUISE_VELOCITY = 1000;  // Units per 100ms
       public static final double ShooterACCELERATION = 1000;
-      public static final double PassSpeed = 4000;
+      public static final double PassSpeed = 500;
            // Units per 100ms²
       //public static final double ShooterJerk = 1;
 
@@ -35,18 +35,9 @@ package frc.robot.constants;
       public static final double IndexerTopACCELERATION = 10;     // Units per 100ms²
       public static final double IndexerTopJerk = 1;
 
-                  //PID & Motion Magic Constants
-      public static final double IndexerBottomkP = 4.8;
-      public static final double IndexerBottomkI = 0.00001;
-      public static final double IndexerBottomkD = 0.1;
-
-      public static final double IndexerBottomCRUISE_VELOCITY = 10;  // Units per 100ms
-      public static final double IndexerBottomACCELERATION = 10;     // Units per 100ms²
-      public static final double IndexerBottomJerk = 1;
       //public static final double ShooterShooterSpeed = -8000;
     //   public static final double ShooterShooterSpeedLow = 1000;
       public static final double IndexerSpeedTop = 10;
-      public static final double IndexerSpeedBottom = 10;
 
   }
  
