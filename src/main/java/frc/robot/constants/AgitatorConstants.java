@@ -16,10 +16,10 @@ package frc.robot.constants;
       public static final double kI = 0.00001;
       public static final double kD = 0.1;
 
-      public static final double CRUISE_VELOCITY = 30;  // Units per 100ms
-      public static final double ACCELERATION = 30;     // Units per 100ms²
+      public static final double CRUISE_VELOCITY = 1;  // Units per 100ms
+      public static final double ACCELERATION = 1;     // Units per 100ms²
 
-      public static final double AgitatorSpeed = 30;
+      public static final double AgitatorSpeed = 1;
       
   }
  

@@ -92,6 +92,7 @@ public class Shooter extends SubsystemBase {
     }
 
     public void stopIndexer() {
+      indexerMotorTop.set(.03);
         indexerMotorTop.setControl(indexerVelocity.withVelocity(0));
         targetIndexerRPM = 0;
     }

@@ -31,12 +31,12 @@ package frc.robot.constants;
       public static final double IndexerTopkI = 0.00001;
       public static final double IndexerTopkD = 0.1;
 
-      public static final double IndexerTopCRUISE_VELOCITY = 50;  // Units per 100ms
-      public static final double IndexerTopACCELERATION = 50;     // Units per 100ms²
-      public static final double IndexerTopJerk = 10;
+      public static final double IndexerTopCRUISE_VELOCITY = 1;  // Units per 100ms
+      public static final double IndexerTopACCELERATION = 1;     // Units per 100ms²
+      public static final double IndexerTopJerk = 1;
 
       //public static final double ShooterShooterSpeed = -8000;
     //   public static final double ShooterShooterSpeedLow = 1000;
-      public static final double IndexerSpeedTop = 300;
+      public static final double IndexerSpeedTop = 1;
   }
  
