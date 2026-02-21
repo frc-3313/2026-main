@@ -11,7 +11,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
-import com.ctre.phoenix6.controls.MotionMagicVelocityDutyCycle;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -24,7 +23,6 @@ public class Intake extends SubsystemBase
   //Intake Motor Setup
   private final TalonFX intakeMotorLeft = new TalonFX(intakeConstants.intakeLeft, Constants.CANIVORE);
   private final TalonFX intakeMotorRight = new TalonFX(intakeConstants.intakeRight, Constants.CANIVORE);
-  private final MotionMagicVelocityDutyCycle motionMagic2 = new MotionMagicVelocityDutyCycle(0);
   private StateMachine stateMachine;
 
 
@@ -38,8 +36,6 @@ public class Intake extends SubsystemBase
     TalonFXConfiguration.Slot0.kD = intakeConstants.kD;
     
     // Configure Motion Magic settings
-    TalonFXConfiguration.MotionMagic.MotionMagicCruiseVelocity = intakeConstants.CRUISE_VELOCITY;
-    TalonFXConfiguration.MotionMagic.MotionMagicAcceleration = intakeConstants.ACCELERATION;
       
 
     var motorConfigs = new MotorOutputConfigs();
@@ -53,12 +49,14 @@ public class Intake extends SubsystemBase
 
   public void RunIntake(double speed)
   {
-    intakeMotorLeft.setControl(motionMagic2.withVelocity(speed).withSlot(0));
-       
+    intakeMotorLeft.set(.3);
+    
+    //intakeMotor.set(speed);
+   
   }
   public void StopIntake()
   {
-    intakeMotorLeft.setControl(motionMagic2.withVelocity(0).withSlot(0));
+    intakeMotorLeft.set(.3);
 
   }
 
