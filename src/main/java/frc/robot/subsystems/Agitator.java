@@ -48,7 +48,7 @@ public class Agitator extends SubsystemBase
 
   public void RunAgitator(double speed)
   {
-    agitatorMotor.setControl(motionMagic2.withVelocity(speed).withSlot(0));
+    agitatorMotor.set(0.03);
 
     //intakeMotor.set(speed);
    
