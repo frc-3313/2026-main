@@ -55,7 +55,7 @@ public class Agitator extends SubsystemBase
   }
   public void StopAgitator()
   {
-    agitatorMotor.setControl(motionMagic2.withVelocity(0).withSlot(0));
+    agitatorMotor.set(0);
 
   }
 
