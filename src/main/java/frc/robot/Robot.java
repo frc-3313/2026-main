@@ -10,6 +10,8 @@ import com.ctre.phoenix6.SignalLogger;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.TimedRobot;
+import edu.wpi.first.wpilibj.shuffleboard.EventImportance;
+import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
@@ -28,20 +30,49 @@ public class Robot extends TimedRobot {
     public Robot() {
         m_robotContainer = new RobotContainer();
         DataLogManager.start();
-    DriverStation.startDataLog(DataLogManager.getLog());
-    DriverStation.silenceJoystickConnectionWarning(true);
-    SignalLogger.setPath("/media/sda1/");
-    SignalLogger.start();
-    m_robotContainer.drivetrain.zeroGyroAuto();
+        DriverStation.startDataLog(DataLogManager.getLog());
+        DriverStation.silenceJoystickConnectionWarning(true);
+        SignalLogger.setPath("/media/sda1/");
+        SignalLogger.start();
+        m_robotContainer.drivetrain.zeroGyroAuto();
     }
 
+    @Override
+    public void robotInit() {
+        // ... your other init code (subsystem creation, RobotContainer, etc.) ...
+
+        // Register Shuffleboard event markers for command lifecycle
+        CommandScheduler.getInstance()
+            .onCommandInitialize(
+                command ->
+                    Shuffleboard.addEventMarker(
+                        "Command initialized: " + command.getName(),
+                        EventImportance.kNormal));
+
+        CommandScheduler.getInstance()
+            .onCommandInterrupt(
+                command ->
+                    Shuffleboard.addEventMarker(
+                        "Command interrupted: " + command.getName(),
+                        EventImportance.kNormal));
+
+        CommandScheduler.getInstance()
+            .onCommandFinish(
+                command ->
+                    Shuffleboard.addEventMarker(
+                        "Command finished: " + command.getName(),
+                        EventImportance.kNormal));
+
+        // Optional: also add the scheduler itself to Shuffleboard/SmartDashboard for live view
+        Shuffleboard.getTab("Commands").add("Scheduler", CommandScheduler.getInstance());
+        // or SmartDashboard.putData("Command Scheduler", CommandScheduler.getInstance());
+    }
     @Override
     public void robotPeriodic() {
         m_timeAndJoystickReplay.update();
         CommandScheduler.getInstance().run(); 
          SmartDashboard.putData(CommandScheduler.getInstance());
-    LimelightHelpers.setLEDMode_ForceOn(Constants.Limelight.LEFT);
-    LimelightHelpers.setLEDMode_ForceOn(Constants.Limelight.RIGHT);
+
     }
 
     @Override
@@ -59,7 +90,7 @@ public class Robot extends TimedRobot {
 
         if (m_autonomousCommand != null) {
          
-   CommandScheduler.getInstance().schedule(m_autonomousCommand);
+            CommandScheduler.getInstance().schedule(m_autonomousCommand);
         }
     }
 

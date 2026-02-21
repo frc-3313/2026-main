@@ -105,8 +105,8 @@ public class RobotContainer {
 
         // Reset the field-centric heading on left bumper press.
         driveController.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
-        driveController.x().onTrue(new StopEverything(m_intake, m_intakeArm, m_Agitator, m_Climb, drivetrain, m_Shooter, stateMachine));
         drivetrain.registerTelemetry(logger::telemeterize);
+
         operatorController.leftStick().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
         operatorController.rightStick().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
         operatorController.rightTrigger(.5).whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.ShooterCRUISE_VELOCITY));
@@ -114,6 +114,8 @@ public class RobotContainer {
         operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, stateMachine));
         operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_intakeArm, stateMachine));
         operatorController.y().whileTrue(new ClimbCMDOpenLoop(m_Climb, stateMachine, operatorController));
+        operatorController.x().onTrue(new StopEverything(m_intake, m_intakeArm, m_Agitator, m_Climb, drivetrain, m_Shooter, stateMachine));
+
 
         m_Climb.LeftAtBottom().onTrue(m_Climb.SetLeftBottom());
         m_Climb.RightAtBottom().onTrue(m_Climb.SetRightBottom());

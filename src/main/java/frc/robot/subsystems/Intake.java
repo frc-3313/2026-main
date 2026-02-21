@@ -54,9 +54,7 @@ public class Intake extends SubsystemBase
   public void RunIntake(double speed)
   {
     intakeMotorLeft.setControl(motionMagic2.withVelocity(speed).withSlot(0));
-    
-    //intakeMotor.set(speed);
-   
+       
   }
   public void StopIntake()
   {

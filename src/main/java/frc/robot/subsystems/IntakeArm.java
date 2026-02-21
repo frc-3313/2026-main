@@ -59,7 +59,14 @@ public class IntakeArm extends SubsystemBase {
 
   public void setHeight(double targetPos)
   {
-    System.out.println("in set height " + targetPos);
+    if(targetPos > intakeArmConstants.heightMAX)
+    {
+      targetPos = intakeArmConstants.heightMAX;
+    }
+    else if(targetPos < intakeArmConstants.heightMIN)
+    {
+      targetPos = intakeArmConstants.heightMIN;
+    }
     newTargetPosition = targetPos;
     masterMotor.setControl(motionMagic.withPosition(newTargetPosition).withSlot(0).withIgnoreHardwareLimits(true).withOverrideBrakeDurNeutral(true));
   }

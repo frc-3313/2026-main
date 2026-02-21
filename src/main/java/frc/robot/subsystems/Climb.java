@@ -163,7 +163,7 @@ public class Climb extends SubsystemBase {
     // {
     
     newTargetPositionRight = speed;
-    RightClimbMotor.setControl(motionMagicPosRight.withPosition(newTargetPositionRight).withSlot(0).withIgnoreSoftwareLimits(true).withOverrideBrakeDurNeutral(true));
+    RightClimbMotor.setControl(MotionMagicVelocityRight.withVelocity(newTargetPositionRight).withSlot(0).withIgnoreSoftwareLimits(true).withOverrideBrakeDurNeutral(true));
     //}
 
   }
@@ -176,7 +176,7 @@ public class Climb extends SubsystemBase {
     // else
     // {
     newTargetPositionLeft = speed;
-    LeftClimbMotor.setControl(motionMagicPosLeft.withPosition(newTargetPositionLeft).withSlot(0).withIgnoreSoftwareLimits(true).withOverrideBrakeDurNeutral(true));
+    LeftClimbMotor.setControl(MotionMagicVelocityLeft.withVelocity(newTargetPositionLeft).withSlot(0).withIgnoreSoftwareLimits(true).withOverrideBrakeDurNeutral(true));
     // }
 
   }

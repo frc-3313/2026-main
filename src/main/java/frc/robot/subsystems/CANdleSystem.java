@@ -15,7 +15,7 @@ import frc.robot.constants.Constants;
 
 public class CANdleSystem extends SubsystemBase{
 
-    private static final CANdle candle = new CANdle(50, Constants.CANIVORE);
+   // private static final CANdle candle = new CANdle(50, Constants.CANIVORE);
 
 
     public static final int candleLed = 8;
@@ -32,7 +32,7 @@ public class CANdleSystem extends SubsystemBase{
         /* disable status LED when being controlled */
         cfg.CANdleFeatures.StatusLedWhenActive = StatusLedWhenActiveValue.Disabled;
 
-        candle.getConfigurator().apply(cfg);
+        //candle.getConfigurator().apply(cfg);
 
     }
 
