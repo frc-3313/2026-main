@@ -73,11 +73,11 @@ public class Shooter extends SubsystemBase {
     // SHOOTER CONTROL
     public void runShooter(double rpm) {
         targetRPM = rpm;
-        shooterMotor.setControl(shooterVelocity.withVelocity(rpmToRps(rpm)));
+        shooterMotor.set(1);
     }
 
     public void stopShooter() {
-        shooterMotor.setControl(shooterVelocity.withVelocity(0));
+        shooterMotor.set(0);
         targetRPM = 0;
     }
 
@@ -88,7 +88,7 @@ public class Shooter extends SubsystemBase {
     // INDEXER CONTROL
     public void runIndexer(double rpm) {
         targetIndexerRPM = rpm;
-        indexerMotorTop.set(0.03);
+        indexerMotorTop.set(0.06);
     }
 
     public void stopIndexer() {
