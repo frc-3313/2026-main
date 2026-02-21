@@ -56,7 +56,7 @@ public class Intake extends SubsystemBase
   }
   public void StopIntake()
   {
-    intakeMotorLeft.set(.3);
+    intakeMotorLeft.set(0);
 
   }
 

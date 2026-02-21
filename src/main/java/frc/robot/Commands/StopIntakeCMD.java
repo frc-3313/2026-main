@@ -29,7 +29,7 @@ public class StopIntakeCMD extends Command
   @Override
   public void initialize() 
   {
-     intake.RunIntake(0);
+     intake.StopIntake();
   }
 
   @Override

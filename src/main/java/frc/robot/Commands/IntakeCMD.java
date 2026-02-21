@@ -36,18 +36,16 @@ public class IntakeCMD extends Command
   @Override
   public void execute()
   {
-
-       if((intakeArm.atSetpoint()))
-      {
-        intake.RunIntake(-25);
-      }
+    if(intakeArm.atSetpoint())
+    {
+      intake.RunIntake(.03);
     }
+  }
   
 
   @Override
   public void end(boolean interrupted) 
   {
-     intake.RunIntake(-25);
   }
 
   // Returns true when the command should end.

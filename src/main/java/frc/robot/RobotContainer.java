@@ -19,6 +19,8 @@ import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import frc.robot.Commands.ClimbCMDOpenLoop;
 import frc.robot.Commands.ClimbCMDPID;
 import frc.robot.Commands.IntakeCMD;
+import frc.robot.Commands.IntakeOpenLoop;
+import frc.robot.Commands.IntakeUpCMD;
 import frc.robot.Commands.ShooterCMD;
 import frc.robot.Commands.StopEverything;
 import frc.robot.Commands.StopIntakeCMD;
@@ -107,16 +109,18 @@ public class RobotContainer {
         driveController.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         drivetrain.registerTelemetry(logger::telemeterize);
 
-        operatorController.leftStick().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
-        operatorController.rightStick().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
-        operatorController.rightTrigger(.5).whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.ShooterCRUISE_VELOCITY));
-        operatorController.leftTrigger(.5).whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.PassSpeed));
+        operatorController.povDown().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
+        operatorController.povUp().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
+        operatorController.rightBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.ShooterCRUISE_VELOCITY));
+        operatorController.leftBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.PassSpeed));
         operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, stateMachine));
         operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_intakeArm, stateMachine));
-        operatorController.y().whileTrue(new ClimbCMDOpenLoop(m_Climb, stateMachine, operatorController));
+        operatorController.start().whileTrue(new ClimbCMDOpenLoop(m_Climb, stateMachine, operatorController));
         operatorController.x().onTrue(new StopEverything(m_intake, m_intakeArm, m_Agitator, m_Climb, drivetrain, m_Shooter, stateMachine));
-
-
+        operatorController.b()
+            .negate()
+            .and(operatorController.start().negate())
+            .onTrue(new IntakeOpenLoop(m_intakeArm, stateMachine, operatorController));        operatorController.y().onTrue(new IntakeUpCMD(m_intakeArm, stateMachine));
         m_Climb.LeftAtBottom().onTrue(m_Climb.SetLeftBottom());
         m_Climb.RightAtBottom().onTrue(m_Climb.SetRightBottom());
     }
