@@ -34,10 +34,7 @@ public class Agitator extends SubsystemBase
     TalonFXConfiguration.Slot0.kI = AgitatorConstants.kI;
     TalonFXConfiguration.Slot0.kD = AgitatorConstants.kD;
     
-    // Configure Motion Magic settings
-    TalonFXConfiguration.MotionMagic.MotionMagicCruiseVelocity = AgitatorConstants.CRUISE_VELOCITY;
-    TalonFXConfiguration.MotionMagic.MotionMagicAcceleration = AgitatorConstants.ACCELERATION;
-      
+    
 
     var motorConfigs = new MotorOutputConfigs();
     motorConfigs.NeutralMode = NeutralModeValue.Brake;
