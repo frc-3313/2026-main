@@ -20,9 +20,9 @@ package frc.robot.constants;
       public static final double ShooterkI = 0.00001;
       public static final double ShooterkD = 0.1;
 
-      public static final double ShooterCRUISE_VELOCITY = 1000;  // Units per 100ms
-      public static final double ShooterACCELERATION = 1000;
-      public static final double PassSpeed = 500;
+      public static final double ShooterCRUISE_VELOCITY = -6000;  // Units per 100ms
+      public static final double ShooterACCELERATION = 100;
+      public static final double PassSpeed = -3000;
            // Units per 100ms²
       //public static final double ShooterJerk = 1;
 
@@ -31,13 +31,12 @@ package frc.robot.constants;
       public static final double IndexerTopkI = 0.00001;
       public static final double IndexerTopkD = 0.1;
 
-      public static final double IndexerTopCRUISE_VELOCITY = 10;  // Units per 100ms
-      public static final double IndexerTopACCELERATION = 10;     // Units per 100ms²
-      public static final double IndexerTopJerk = 1;
+      public static final double IndexerTopCRUISE_VELOCITY = 50;  // Units per 100ms
+      public static final double IndexerTopACCELERATION = 50;     // Units per 100ms²
+      public static final double IndexerTopJerk = 10;
 
       //public static final double ShooterShooterSpeed = -8000;
     //   public static final double ShooterShooterSpeedLow = 1000;
-      public static final double IndexerSpeedTop = 10;
-
+      public static final double IndexerSpeedTop = 300;
   }
  

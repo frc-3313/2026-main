@@ -35,8 +35,9 @@ public class ShooterCMD extends Command
   public void initialize()
   {
    
-    shooter.runShooter(speed);
-    
+    //shooter.runShooter(speed);
+    shooter.runIndexer(shooterConstants.IndexerSpeedTop);
+
   }
 
   // Called every time the scheduler runs while the command is scheduled.
@@ -44,17 +45,19 @@ public class ShooterCMD extends Command
   public void execute() 
   {
      
-    if(shooter.shooterAtSpeed()){
+    //if(shooter.shooterAtSpeed()){
       //shooter.RunIndexer(shooterConstants.IndexerSpeedTop);
       //agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
-      agitator.RunAgitator(10);
-    }
+      //agitator.RunAgitator(10);
+      shooter.runIndexer(shooterConstants.IndexerSpeedTop);
+    //}
   }
 
   // Called once the command ends or is interrupted.
   @Override
   public void end(boolean interrupted)
   {
+    System.out.println("ShooterCMD ended, interrupted: " + interrupted);
     shooter.stopShooter();
     shooter.stopIndexer();
     agitator.StopAgitator();
