@@ -49,7 +49,7 @@ public class Intake extends SubsystemBase
 
   public void RunIntake(double speed)
   {
-    intakeMotorLeft.set(.3);
+    intakeMotorLeft.set(0.6);
     
     //intakeMotor.set(speed);
    

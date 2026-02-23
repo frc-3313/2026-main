@@ -16,19 +16,22 @@ public class IntakeUpCMD extends Command
   
   public Timer timer;
   public IntakeArm intakeArm;
+  public Intake intake;
   public Boolean endBoolean;
   public StateMachine stateMachine;
 
-  public IntakeUpCMD(IntakeArm intakeArm, StateMachine stateMachine) {
+  public IntakeUpCMD(IntakeArm intakeArm, Intake intake, StateMachine stateMachine) {
     this.intakeArm = intakeArm;
+    this.intake = intake;
     this.stateMachine = stateMachine;
-    addRequirements(intakeArm);
+    addRequirements(intakeArm, intake);
   }
 
   @Override
   public void initialize() 
   {
    intakeArm.setHeight(intakeArmConstants.heightMIN);
+   intake.StopIntake();
   }
 
   @Override
