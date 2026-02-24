@@ -73,22 +73,22 @@ public class Shooter extends SubsystemBase {
     // SHOOTER CONTROL
     public void runShooter(double rpm) {
         targetRPM = rpm;
-        shooterMotor.setControl(shooterVelocity.withVelocity(rpmToRps(rpm)));
+        shooterMotor.set(-1);
     }
 
     public void stopShooter() {
-        shooterMotor.setControl(shooterVelocity.withVelocity(0));
+        shooterMotor.set(0);
         targetRPM = 0;
     }
 
     public boolean shooterAtSpeed() {
-        return Math.abs(shooterMotor.getVelocity().getValueAsDouble() - rpmToRps(targetRPM)) < (100.0 / 60.0);
+        return Math.abs(shooterMotor.getVelocity().getValueAsDouble() - rpmToRps(targetRPM/60)) < (5.0);
     }
 
     // INDEXER CONTROL
     public void runIndexer(double rpm) {
         targetIndexerRPM = rpm;
-        indexerMotorTop.set(0.03);
+        indexerMotorTop.set(rpm);
     }
 
     public void stopIndexer() {
@@ -131,6 +131,7 @@ public class Shooter extends SubsystemBase {
 
         // DASHBOARD READOUTS
         SmartDashboard.putNumber("Shooter RPM", shooterMotor.getVelocity().getValueAsDouble() * 60.0);
+        SmartDashboard.putNumber("shooter set", targetRPM);
         SmartDashboard.putNumber("Indexer RPM", indexerMotorTop.getVelocity().getValueAsDouble() * 60.0);
     }
 }
