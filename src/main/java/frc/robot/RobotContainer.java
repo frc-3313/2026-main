@@ -22,6 +22,7 @@ import frc.robot.Commands.IntakeCMD;
 import frc.robot.Commands.ShooterCMD;
 import frc.robot.Commands.StopEverything;
 import frc.robot.Commands.StopIntakeCMD;
+import frc.robot.Commands.ZeroGyro;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Agitator;
 import frc.robot.subsystems.CANdleSystem;
@@ -95,6 +96,8 @@ public class RobotContainer {
         driveController.b().whileTrue(drivetrain.applyRequest(() ->
             point.withModuleDirection(new Rotation2d(-driveController.getLeftY(), -driveController.getLeftX()))
         ));
+        driveController.start().onTrue(new ZeroGyro(drivetrain));
+
 
         // Run SysId routines when holding back/start and X/Y.
         // Note that each routine should be run exactly once in a single log.
