@@ -88,7 +88,7 @@ public class Shooter extends SubsystemBase {
     // INDEXER CONTROL
     public void runIndexer(double rpm) {
         targetIndexerRPM = rpm;
-        indexerMotorTop.set(0.1);
+        indexerMotorTop.set(rpm);
     }
 
     public void stopIndexer() {

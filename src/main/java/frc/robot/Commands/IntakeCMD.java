@@ -6,6 +6,7 @@ package frc.robot.Commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.IntakeArm;
+import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.StateMachine;
 import edu.wpi.first.wpilibj.Timer;
@@ -17,13 +18,15 @@ public class IntakeCMD extends Command
   public Timer timer;
   public Intake intake;
   public IntakeArm intakeArm;
+  public Shooter shooter;
   public Boolean endBoolean;
   public StateMachine stateMachine;
 
-  public IntakeCMD(Intake intake, IntakeArm intakeArm, StateMachine stateMachine) {
+  public IntakeCMD(Intake intake, IntakeArm intakeArm, Shooter shooter, StateMachine stateMachine) {
     this.intake = intake;
     this.intakeArm = intakeArm;
     this.stateMachine = stateMachine;
+    this.shooter = shooter;
     addRequirements(intake, intakeArm);
   }
 
@@ -39,6 +42,7 @@ public class IntakeCMD extends Command
     if(intakeArm.atSetpoint())
     {
       intake.RunIntake(.03);
+      shooter.runIndexer(-.1);
     }
   }
   
