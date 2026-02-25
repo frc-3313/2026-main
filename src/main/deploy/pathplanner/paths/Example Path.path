@@ -8,20 +8,20 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.0,
-        "y": 6.0
+        "x": 3.2764044943820223,
+        "y": 5.125438202247192
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 3.0,
-        "y": 6.0
+        "x": 4.622,
+        "y": 4.035
       },
       "prevControl": {
-        "x": 2.0,
-        "y": 6.0
+        "x": 3.2869775280898867,
+        "y": 5.156011235955055
       },
       "nextControl": null,
       "isLocked": false,
