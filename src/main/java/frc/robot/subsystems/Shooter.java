@@ -7,6 +7,8 @@ import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+
+import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.constants.*;;
 
@@ -21,6 +23,7 @@ public class Shooter extends SubsystemBase {
 
     private double targetRPM = 0;
     private double targetIndexerRPM = 0;
+    private final DigitalInput ShooterBeamBreak = new DigitalInput(2);
 
     public Shooter() {
 
@@ -84,7 +87,9 @@ public class Shooter extends SubsystemBase {
     public boolean shooterAtSpeed() {
         return Math.abs(shooterMotor.getVelocity().getValueAsDouble() - rpmToRps(targetRPM/60)) < (5.0);
     }
-
+    public boolean Sensor(){
+  return ShooterBeamBreak.get();
+}
     // INDEXER CONTROL
     public void runIndexer(double rpm) {
         targetIndexerRPM = rpm;
