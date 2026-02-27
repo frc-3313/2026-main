@@ -83,8 +83,8 @@ public class IntakeArm extends SubsystemBase {
 
   public boolean atSetpoint()
   {
-    if(cancoder.getAbsolutePosition().getValueAsDouble() > newTargetPosition - .001 &&
-    cancoder.getAbsolutePosition().getValueAsDouble() < newTargetPosition + .001 )
+    if(cancoder.getAbsolutePosition().getValueAsDouble() > newTargetPosition - .004 &&
+    cancoder.getAbsolutePosition().getValueAsDouble() < newTargetPosition + .004 )
       return true;
     else 
       return false;
