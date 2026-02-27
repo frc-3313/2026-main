@@ -1,0 +1,49 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "path",
+          "data": {
+            "pathName": "ShootingPos RD"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "AutoShooterCMD"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "RD1"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "RD2"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "AutoIntakeCMD"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Intake RD"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": null,
+  "choreoAuto": false
+}
