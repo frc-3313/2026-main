@@ -5,12 +5,6 @@
     "data": {
       "commands": [
         {
-          "type": "path",
-          "data": {
-            "pathName": "ShootingPos BA"
-          }
-        },
-        {
           "type": "named",
           "data": {
             "name": "AutoShooterCMD"

@@ -7,6 +7,7 @@ package frc.robot.Commands;
 
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.constants.AgitatorConstants;
 import frc.robot.subsystems.Shooter;
@@ -27,6 +28,7 @@ public class AutoShootCMD extends Command
     this.agitator = agitator;
     this.shooter = shooter;
     this.speed = speed;
+    this.timer = new Timer();
 
     addRequirements(shooter, agitator);
   }
@@ -37,6 +39,7 @@ public class AutoShootCMD extends Command
   {
    
     shooter.runShooter(speed);
+    timer.start();
     //shooter.runIndexer(shooterConstants.IndexerSpeedTop);
 
   }
@@ -50,11 +53,11 @@ public class AutoShootCMD extends Command
       agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
       shooter.runIndexer(shooterConstants.IndexerSpeedTop);
     }
-  if(shooter.Sensor()){
-    timer = new Timer();
+  if(!shooter.Sensor()){
+    timer.reset();
     timer.start();
   }
-    
+    SmartDashboard.putNumber("timer", timer.get());
   }
   
 

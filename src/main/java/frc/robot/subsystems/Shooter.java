@@ -101,6 +101,10 @@ public class Shooter extends SubsystemBase {
         targetIndexerRPM = 0;
     }
 
+    public double getShooterSpeed()
+    {
+        return shooterMotor.getVelocity().getValueAsDouble() * 60.0;
+    }
     @Override
     public void periodic() {
 
@@ -138,5 +142,7 @@ public class Shooter extends SubsystemBase {
         SmartDashboard.putNumber("Shooter RPM", shooterMotor.getVelocity().getValueAsDouble() * 60.0);
         SmartDashboard.putNumber("shooter set", targetRPM);
         SmartDashboard.putNumber("Indexer RPM", indexerMotorTop.getVelocity().getValueAsDouble() * 60.0);
+        SmartDashboard.putBoolean("shooter seneor", ShooterBeamBreak.get());
     }
+
 }
