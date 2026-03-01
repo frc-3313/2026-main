@@ -89,19 +89,20 @@ public class Robot extends TimedRobot {
     @Override
     public void autonomousInit() {
         m_autonomousCommand = m_robotContainer.getAutonomousCommand();
-        if (m_autonomousCommand != null) 
-        {
-        SequentialCommandGroup autoCommand;
-        if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
-        {                
-            autoCommand =  m_robotContainer.drivetrain.updateVisionCommand().andThen(new WaitCommand(.2)).andThen(m_autonomousCommand);
-        }
-        else
-        {
-            autoCommand = m_robotContainer.drivetrain.updateVisionCommand().andThen(new WaitCommand(.2)).andThen(m_autonomousCommand);
-        }
-        autoCommand.schedule();
-        }
+        m_autonomousCommand.schedule();
+        // if (m_autonomousCommand != null) 
+        // {
+        // SequentialCommandGroup autoCommand;
+        // if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
+        // {                
+        //     autoCommand =  m_robotContainer.drivetrain.updateVisionCommand().andThen(new WaitCommand(.2)).andThen(m_autonomousCommand);
+        // }
+        // else
+        // {
+        //     autoCommand = m_robotContainer.drivetrain.updateVisionCommand().andThen(new WaitCommand(.2)).andThen(m_autonomousCommand);
+        // }
+        //     autoCommand.schedule();
+        // }
     }
 
     @Override

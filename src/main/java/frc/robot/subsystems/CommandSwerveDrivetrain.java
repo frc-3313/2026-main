@@ -466,6 +466,7 @@ public double getDriveX(double input)
         }
         field2d.setRobotPose(getState().Pose);
         SmartDashboard.putData("field", field2d);
+        SmartDashboard.putBoolean("alliance is blue", DriverStation.getAlliance().orElse(Alliance.Blue)  == Alliance.Red);
     }
 
     private void startSimThread() {
