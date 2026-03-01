@@ -11,6 +11,7 @@ import edu.wpi.first.math.VecBuilder;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import com.ctre.phoenix6.swerve.SwerveRequest.ApplyFieldSpeeds;
 import com.ctre.phoenix6.swerve.SwerveModule.ModuleRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
@@ -60,6 +61,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private SwerveSetpointGenerator setpointGenerator;
     private SwerveSetpoint previousSetpoint;
     private final SwerveRequest.ApplyRobotSpeeds m_pathApplyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
+    private final SwerveRequest.ApplyFieldSpeeds m_pathApplyFieldSpeeds = new SwerveRequest.ApplyFieldSpeeds();
     private final ModuleRequest moduleRequest = new ModuleRequest();
     /* Blue alliance sees forward as 0 degrees (toward red alliance wall) */
     private static final Rotation2d kBlueAlliancePerspectiveRotation = Rotation2d.kZero;
@@ -299,11 +301,13 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         this::resetPose,         // Consumer for seeding pose against auto
         () -> getState().Speeds, // Supplier of current robot speeds
         // Consumer of ChassisSpeeds and feedforwards to drive the robot
-        (speeds, feedforwards) -> setControl(
-            m_pathApplyRobotSpeeds.withSpeeds(speeds)
-                .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
-                .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons())
-        ),
+  (speeds, feedforwards) -> setControl(
+    m_pathApplyFieldSpeeds.withSpeeds(speeds)
+        // .withVelocityX(speeds.vxMetersPerSecond)  // field vx
+        // .withVelocityY(speeds.vyMetersPerSecond)  // field vy
+        // .withRotationalRate(speeds.omegaRadiansPerSecond)
+        // Feedforwards may need adjustment; test if CTRE supports them here
+),
         new PPHolonomicDriveController(
             // PID constants for translation
             new PIDConstants(10, 0, 0),
