@@ -47,7 +47,7 @@ public final class Constants
   public static final class Limelight
   {
 
-    public static final String LEFT = "limelight-mech";
+    public static final String LEFT = "limelight-left";
     public static final String RIGHT = "limelight-right";
 
   }
