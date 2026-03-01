@@ -348,11 +348,11 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         Pose2d newPose;
         if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
         {   
-            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(Math.PI));
+            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(0));
         }
         else
         {
-            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(0));
+            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(Math.PI));
 
         }
         this.resetPose(newPose);
@@ -559,6 +559,7 @@ public double getDriveX(double input)
                 mt2.timestampSeconds);
         }
     }
+    
   }
   
 
@@ -571,5 +572,47 @@ public double getDriveX(double input)
     @Override
     public Optional<Pose2d> samplePoseAt(double timestampSeconds) {
         return super.samplePoseAt(Utils.fpgaToCurrentTime(timestampSeconds));
+    }
+    public Command updateVisionCommand() { return this.runOnce(() -> this.updateVisionOdometryAuto()); }
+  public void updateVisionOdometryAuto()
+  {
+    zeroGyroAuto();
+    boolean doRejectUpdate = false;
+    //SmartDashboard.putBoolean("Limelight 2", LimelightHelpers.getTV(Constants.Limelight.LEFT));
+    LimelightHelpers.SetRobotOrientation(Constants.Limelight.LEFT, getState().Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
+    LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(Constants.Limelight.LEFT);
+    if(mt2 != null)
+    {
+        if(Math.abs(getPigeon2().getAngularVelocityZWorld().getValueAsDouble()) > 720) // if our angular velocity is greater than 720 degrees per second, ignore vision updates
+        {
+            doRejectUpdate = true;
+        }
+        if(mt2.tagCount == 0)
+        {
+            doRejectUpdate = true;
+        }
+        if(!doRejectUpdate)
+        {
+            boolean tv = LimelightHelpers.getTV(Constants.Limelight.LEFT);
+            double tx = LimelightHelpers.getTX(Constants.Limelight.LEFT);
+            int tid = (int)LimelightHelpers.getFiducialID(Constants.Limelight.LEFT); // Target ID (AprilTag)
+            Pose2d pose = mt2.pose;
+    // Check if a valid target is detected
+            if (tv) 
+            {
+
+                // Get the target's known pose
+                Optional<Pose3d> targetPose = fieldLayout.getTagPose(tid);
+                if(targetPose.isPresent())
+                pose = new Pose2d(pose.getX(), pose.getY(), targetPose.get().getRotation().toRotation2d().minus(Rotation2d.fromDegrees(tx)));
+            
+            }
+            setVisionMeasurementStdDevs(VecBuilder.fill(.7,.7,9999999));
+            addVisionMeasurement(
+                mt2.pose,
+                mt2.timestampSeconds);
+            }
+        }
+
     }
 }
