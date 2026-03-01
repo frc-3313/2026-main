@@ -19,8 +19,8 @@ package frc.robot.constants;
       public static final double CRUISE_VELOCITY = 1;  // Units per 100ms
       public static final double ACCELERATION = 1;     // Units per 100ms²
 
-      public static final double heightMIN = 0.31; 
-      public static final double heightMAX = 0.584;
+      public static final double heightMIN = 0.33; 
+      public static final double heightMAX = 0.579;
       //public static final double heightMAX = 0.46598; 
       //public static final double heightMIN = 0.418604;
 
