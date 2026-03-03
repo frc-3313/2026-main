@@ -7,10 +7,13 @@ import java.util.function.Supplier;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
+import com.ctre.phoenix6.controls.TorqueCurrentFOC;
+
 import edu.wpi.first.math.VecBuilder;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import com.ctre.phoenix6.swerve.SwerveRequest.ApplyFieldSpeeds;
 import com.ctre.phoenix6.swerve.SwerveModule.ModuleRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
@@ -60,6 +63,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private SwerveSetpointGenerator setpointGenerator;
     private SwerveSetpoint previousSetpoint;
     private final SwerveRequest.ApplyRobotSpeeds m_pathApplyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
+    private final SwerveRequest.ApplyFieldSpeeds m_pathApplyFieldSpeeds = new SwerveRequest.ApplyFieldSpeeds();
     private final ModuleRequest moduleRequest = new ModuleRequest();
     /* Blue alliance sees forward as 0 degrees (toward red alliance wall) */
     private static final Rotation2d kBlueAlliancePerspectiveRotation = Rotation2d.kZero;
@@ -292,33 +296,33 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     }
     private void configureAutoBuilder() {
-  try {
-    var config = RobotConfig.fromGUISettings();
-    AutoBuilder.configure(
-        () -> getState().Pose,   // Supplier of current robot pose
-        this::resetPose,         // Consumer for seeding pose against auto
-        () -> getState().Speeds, // Supplier of current robot speeds
-        // Consumer of ChassisSpeeds and feedforwards to drive the robot
-        (speeds, feedforwards) -> setControl(
-            m_pathApplyRobotSpeeds.withSpeeds(speeds)
-                .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
-                .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons())
-        ),
-        new PPHolonomicDriveController(
-            // PID constants for translation
-            new PIDConstants(10, 0, 0),
-            // PID constants for rotation
-            new PIDConstants(7, 0, 0)
-        ),
-        config,
-        // Assume the path needs to be flipped for Red vs Blue, this is normally the case
-        () -> DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red,
-        this // Subsystem for requirements
-        );
-    } catch (Exception ex) {
-        DriverStation.reportError("Failed to load PathPlanner config and configure AutoBuilder", ex.getStackTrace());
+        try {
+            var config = RobotConfig.fromGUISettings();
+            AutoBuilder.configure(
+                () -> getState().Pose,   // Supplier of current robot pose
+                this::resetPose,         // Consumer for seeding pose against auto
+                () -> getState().Speeds, // Supplier of current robot speeds
+                // Consumer of ChassisSpeeds and feedforwards to drive the robot
+                (speeds, feedforwards) -> setControl(
+                    m_pathApplyRobotSpeeds.withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
+                        .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
+                        .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons())
+                ),
+                new PPHolonomicDriveController(
+                    // PID constants for translation
+                    new PIDConstants(10, 0, 0),
+                    // PID constants for rotation
+                    new PIDConstants(7, 0, 0)
+                ),
+                config,
+                // Assume the path needs to be flipped for Red vs Blue, this is normally the case
+                () -> DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red,
+                this // Subsystem for requirements
+            );
+        } catch (Exception ex) {
+            DriverStation.reportError("Failed to load PathPlanner config and configure AutoBuilder", ex.getStackTrace());
+        }
     }
-  }
 
     private SlewRateLimiter x_speedLimiter = new SlewRateLimiter(6.0);
     private SlewRateLimiter y_speedLimiter = new SlewRateLimiter(6.0);
@@ -340,21 +344,13 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         }
         this.resetPose(newPose);
     }
-    public void zeroGyroAuto()
+    public void zeroGyroAuto(double heading)
     {
 
         var swerveState = super.getState();
         var pose = swerveState.Pose;
-        Pose2d newPose;
-        if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
-        {   
-            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(0));
-        }
-        else
-        {
-            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(Math.PI));
-
-        }
+        Pose2d newPose; 
+        newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(heading));
         this.resetPose(newPose);
         
     }
@@ -577,7 +573,6 @@ public double getDriveX(double input)
     public Command updateVisionCommand() { return this.runOnce(() -> this.updateVisionOdometryAuto()); }
   public void updateVisionOdometryAuto()
   {
-    zeroGyroAuto();
     boolean doRejectUpdate = false;
     //SmartDashboard.putBoolean("Limelight 2", LimelightHelpers.getTV(Constants.Limelight.LEFT));
     LimelightHelpers.SetRobotOrientation(Constants.Limelight.LEFT, getState().Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
