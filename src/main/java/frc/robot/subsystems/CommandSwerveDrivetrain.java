@@ -351,6 +351,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         var pose = swerveState.Pose;
         Pose2d newPose; 
         newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(heading));
+        getPigeon2().setYaw(heading);
         this.resetPose(newPose);
         
     }
