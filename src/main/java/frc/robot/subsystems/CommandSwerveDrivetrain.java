@@ -14,6 +14,7 @@ import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.SwerveRequest.ApplyFieldSpeeds;
+import com.ctre.phoenix6.swerve.jni.SwerveJNI;
 import com.ctre.phoenix6.swerve.SwerveModule.ModuleRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
@@ -335,13 +336,11 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         Pose2d newPose;
         if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
         {   
-           newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(0));
-           getPigeon2().setYaw(0);
+           newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(Math.PI));
         }
         else
         {
-            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(Math.PI));
-            getPigeon2().setYaw(180);
+            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(0));
         }
         
         this.resetPose(newPose);
@@ -353,11 +352,14 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         var pose = swerveState.Pose;
         Pose2d newPose; 
         newPose = new Pose2d(pose.getX(), pose.getY(), Rotation2d.fromDegrees(heading));
-        getPigeon2().setYaw(heading);
         this.resetPose(newPose);
         
     }
-
+    @Override
+    public void resetPose(Pose2d pose) {
+        SwerveJNI.JNI_ResetPose(m_drivetrainId, pose.getX(), pose.getY(), pose.getRotation().getRadians());
+        getPigeon2().setYaw(pose.getRotation().getDegrees());
+    }
 public double getDriveX(double input)
   {
     if (input > .1)
