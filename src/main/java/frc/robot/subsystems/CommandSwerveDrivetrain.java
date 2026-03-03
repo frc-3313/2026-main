@@ -336,12 +336,14 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
         {   
            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(0));
+           getPigeon2().setYaw(0);
         }
         else
         {
             newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(Math.PI));
-
+            getPigeon2().setYaw(180);
         }
+        
         this.resetPose(newPose);
     }
     public void zeroGyroAuto(double heading)
@@ -350,7 +352,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         var swerveState = super.getState();
         var pose = swerveState.Pose;
         Pose2d newPose; 
-        newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(heading));
+        newPose = new Pose2d(pose.getX(), pose.getY(), Rotation2d.fromDegrees(heading));
         getPigeon2().setYaw(heading);
         this.resetPose(newPose);
         
@@ -449,21 +451,23 @@ public double getDriveX(double input)
          * Otherwise, only check and apply the operator perspective if the DS is disabled.
          * This ensures driving behavior doesn't change until an explicit disable event occurs during testing.
          */
-        if (!m_hasAppliedOperatorPerspective || DriverStation.isDisabled()) {
-            DriverStation.getAlliance().ifPresent(allianceColor -> {
-                setOperatorPerspectiveForward(
-                    allianceColor == Alliance.Red
-                        ? kRedAlliancePerspectiveRotation
-                        : kBlueAlliancePerspectiveRotation
-                );
-                m_hasAppliedOperatorPerspective = true;
-            });
-        updateVisionOdometry();
+        // if (!m_hasAppliedOperatorPerspective || DriverStation.isDisabled()) {
+        //     DriverStation.getAlliance().ifPresent(allianceColor -> {
+        //         setOperatorPerspectiveForward(
+        //             allianceColor == Alliance.Red
+        //                 ? kRedAlliancePerspectiveRotation
+        //                 : kBlueAlliancePerspectiveRotation
+        //         );
+        //         m_hasAppliedOperatorPerspective = true;
+        //     });
+         updateVisionOdometry();
 
-        }
+        //}
         field2d.setRobotPose(getState().Pose);
         SmartDashboard.putData("field", field2d);
         SmartDashboard.putBoolean("alliance is blue", DriverStation.getAlliance().orElse(Alliance.Blue)  == Alliance.Red);
+        SmartDashboard.putNumber("yaw", getPigeon2().getYaw().getValueAsDouble());
+        SmartDashboard.putNumber("pose set", getState().Pose.getRotation().getDegrees());
     }
 
     private void startSimThread() {
