@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.0799444444444446,
-        "y": 3.752822222222222
+        "x": 3.0,
+        "y": 3.753
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.055720399429386,
-        "y": 4.261426533523538
+        "x": 2.9757759549849414,
+        "y": 4.2616043113013165
       },
       "isLocked": false,
       "linkedName": null
@@ -41,14 +41,14 @@
     "unlimited": false
   },
   "goalEndState": {
-    "velocity": 0,
-    "rotation": 180.0
+    "velocity": 0.0,
+    "rotation": 0.0
   },
   "reversed": false,
   "folder": null,
   "idealStartingState": {
     "velocity": 0.0,
-    "rotation": 180.0
+    "rotation": 0.0
   },
   "useDefaultConstraints": false
 }
