@@ -337,10 +337,14 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
         {   
            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(0));
+            getPigeon2().setYaw(0);
+
         }
         else
         {
             newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(Math.PI));
+            getPigeon2().setYaw(180);
+
         }
         
         this.resetPose(newPose);
@@ -353,13 +357,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         Pose2d newPose; 
         newPose = new Pose2d(pose.getX(), pose.getY(), Rotation2d.fromDegrees(heading));
         this.resetPose(newPose);
+        getPigeon2().setYaw(heading);
         
     }
-    @Override
-    public void resetPose(Pose2d pose) {
-        SwerveJNI.JNI_ResetPose(m_drivetrainId, pose.getX(), pose.getY(), pose.getRotation().getRadians());
-        getPigeon2().setYaw(pose.getRotation().getDegrees());
-    }
+
 public double getDriveX(double input)
   {
     if (input > .1)
