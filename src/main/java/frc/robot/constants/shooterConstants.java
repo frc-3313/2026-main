@@ -37,6 +37,6 @@ package frc.robot.constants;
 
       //public static final double ShooterShooterSpeed = -8000;
     //   public static final double ShooterShooterSpeedLow = 1000;
-      public static final double IndexerSpeedTop = .1;
+      public static final double IndexerSpeedTop = .2;
   }
  

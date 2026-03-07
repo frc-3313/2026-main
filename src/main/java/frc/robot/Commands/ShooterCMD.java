@@ -45,7 +45,7 @@ public class ShooterCMD extends Command
   public void execute() 
   {
      
-   if(Math.abs(shooter.getShooterSpeed()) > 5400){
+   if(Math.abs(shooter.getShooterSpeed()) > 5200){
       agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
       shooter.runIndexer(shooterConstants.IndexerSpeedTop);
     }
