@@ -43,7 +43,7 @@ public class Agitator extends SubsystemBase
 
   public void RunAgitator(double speed)
   {
-    agitatorMotor.set(-0.1);
+    agitatorMotor.set(-0.3);
 
     //intakeMotor.set(speed);
    
