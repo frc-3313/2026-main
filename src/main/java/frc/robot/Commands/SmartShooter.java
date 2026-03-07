@@ -14,13 +14,13 @@ import com.ctre.phoenix6.swerve.SwerveRequest.FieldCentricFacingAngle;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.LimelightHelpers;
 import frc.robot.constants.AgitatorConstants;
+import frc.robot.constants.Constants.VisionConstants;
 import frc.robot.constants.Constants;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Agitator;
@@ -92,8 +92,8 @@ drive = new SwerveRequest.FieldCentric()
   public void execute() 
   {
      Pose2d curPose = drivetrain.getState().Pose;
- double tx = LimelightHelpers.getTX(Constants.Limelight.LEFT); // Horizontal offset
-    boolean targetVisible = LimelightHelpers.getTV(Constants.Limelight.LEFT);// Target visibility
+ double tx = LimelightHelpers.getTX(VisionConstants.LEFT); // Horizontal offset
+    boolean targetVisible = LimelightHelpers.getTV(VisionConstants.LEFT);// Target visibility
     Translation2d translation = new Translation2d();  // Adjust as necessary
     if (targetVisible) 
     {

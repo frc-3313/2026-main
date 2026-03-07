@@ -298,30 +298,28 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     }
     private void configureAutoBuilder() {
         try {
-            var config = RobotConfig.fromGUISettings();
+            RobotConfig config = RobotConfig.fromGUISettings();
+
             AutoBuilder.configure(
-                () -> getState().Pose,   // Supplier of current robot pose
-                this::resetPose,         // Consumer for seeding pose against auto
-                () -> getState().Speeds, // Supplier of current robot speeds
-                // Consumer of ChassisSpeeds and feedforwards to drive the robot
-                (speeds, feedforwards) -> setControl(
-                    m_pathApplyRobotSpeeds.withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
-                        .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
-                        .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons())
+                () -> getState().Pose,                  // Supplier<Pose2d>: current robot pose
+                this::resetPose,                        // Consumer<Pose2d>: reset odometry
+                () -> getState().Speeds,                // Supplier<ChassisSpeeds>: robot-relative speeds
+                (speeds, feedforwards) -> setControl(   // Consumer: apply ChassisSpeeds to modules
+                    new SwerveRequest.ApplyRobotSpeeds().withSpeeds(speeds)
                 ),
                 new PPHolonomicDriveController(
-                    // PID constants for translation
-                    new PIDConstants(10, 0, 0),
-                    // PID constants for rotation
-                    new PIDConstants(7, 0, 0)
+                    new PIDConstants(5.0, 0, 0),        // Translation PID - tune as needed
+                    new PIDConstants(5.0, 0, 0)         // Rotation PID - tune as needed
                 ),
                 config,
-                // Assume the path needs to be flipped for Red vs Blue, this is normally the case
-                () -> DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red,
-                this // Subsystem for requirements
+                () -> DriverStation.getAlliance()        // Flip paths for red alliance
+                        .filter(a -> a == Alliance.Red)
+                        .isPresent(),
+                this
             );
-        } catch (Exception ex) {
-            DriverStation.reportError("Failed to load PathPlanner config and configure AutoBuilder", ex.getStackTrace());
+        } catch (Exception e) {
+            System.err.println("[PathPlanner] Failed to load RobotConfig: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -349,20 +347,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         
         this.resetPose(newPose);
     }
-    public void zeroGyroAuto(double heading)
-    {
 
-        // var swerveState = super.getState();
-        // var pose = swerveState.Pose;
-        // Pose2d newPose; 
-        // newPose = new Pose2d(pose.getX(), pose.getY(), Rotation2d.fromDegrees(heading));
-        // AutoBuilder.resetOdom(newPose);
-
-        // this.resetPose(newPose);
-        //getPigeon2().setYaw(heading);
-
-        
-    }
 
 public double getDriveX(double input)
   {
@@ -466,8 +451,6 @@ public double getDriveX(double input)
                 );
                 m_hasAppliedOperatorPerspective = true;
             });
-         updateVisionOdometry();
-
         }
         field2d.setRobotPose(getState().Pose);
         SmartDashboard.putData("field", field2d);
@@ -524,52 +507,7 @@ public double getDriveX(double input)
         Matrix<N3, N1> visionMeasurementStdDevs
     ) {
         super.addVisionMeasurement(visionRobotPoseMeters, Utils.fpgaToCurrentTime(timestampSeconds), visionMeasurementStdDevs);
-    }
-
-     public void updateVisionOdometry()
-  {
-    boolean doRejectUpdate = false;
-
-    //SmartDashboard.putBoolean("Limelight 2", LimelightHelpers.getTV(Constants.Limelight.LEFT));
-    LimelightHelpers.SetRobotOrientation(Constants.Limelight.LEFT, getState().Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
-    LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(Constants.Limelight.LEFT);
-    if (mt2 != null)
-    {
-        if(Math.abs(getPigeon2().getAngularVelocityZWorld().getValueAsDouble()) > 720) // if our angular velocity is greater than 720 degrees per second, ignore vision updates
-        {
-            doRejectUpdate = true;
-        }
-        if(mt2.tagCount == 0)
-        {
-            doRejectUpdate = true;
-        }
-        if(!doRejectUpdate)
-        {
-            boolean tv = LimelightHelpers.getTV(Constants.Limelight.LEFT);
-            double tx = LimelightHelpers.getTX(Constants.Limelight.LEFT);
-            int tid = (int)LimelightHelpers.getFiducialID(Constants.Limelight.LEFT); // Target ID (AprilTag)
-            Pose2d pose = mt2.pose;
-            // Check if a valid target is detected
-            if (tv) 
-            {
-
-                // Get the target's known pose
-                Optional<Pose3d> targetPose = fieldLayout.getTagPose(tid);
-                if (targetPose.isPresent())
-                {
-                    pose = new Pose2d(pose.getX(), pose.getY(), targetPose.get().getRotation().toRotation2d().minus(Rotation2d.fromDegrees(tx)));
-                }
-
-            }
-            setVisionMeasurementStdDevs(VecBuilder.fill(.7,.7,9999999));
-            addVisionMeasurement(
-                mt2.pose,
-                mt2.timestampSeconds);
-        }
-    }
-    
-  }
-  
+    }  
 
     /**
      * Return the pose at a given timestamp, if the buffer is not empty.
@@ -580,46 +518,5 @@ public double getDriveX(double input)
     @Override
     public Optional<Pose2d> samplePoseAt(double timestampSeconds) {
         return super.samplePoseAt(Utils.fpgaToCurrentTime(timestampSeconds));
-    }
-    public Command updateVisionCommand() { return this.runOnce(() -> this.updateVisionOdometryAuto()); }
-  public void updateVisionOdometryAuto()
-  {
-    boolean doRejectUpdate = false;
-    //SmartDashboard.putBoolean("Limelight 2", LimelightHelpers.getTV(Constants.Limelight.LEFT));
-    LimelightHelpers.SetRobotOrientation(Constants.Limelight.LEFT, getState().Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
-    LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(Constants.Limelight.LEFT);
-    if(mt2 != null)
-    {
-        if(Math.abs(getPigeon2().getAngularVelocityZWorld().getValueAsDouble()) > 720) // if our angular velocity is greater than 720 degrees per second, ignore vision updates
-        {
-            doRejectUpdate = true;
-        }
-        if(mt2.tagCount == 0)
-        {
-            doRejectUpdate = true;
-        }
-        if(!doRejectUpdate)
-        {
-            boolean tv = LimelightHelpers.getTV(Constants.Limelight.LEFT);
-            double tx = LimelightHelpers.getTX(Constants.Limelight.LEFT);
-            int tid = (int)LimelightHelpers.getFiducialID(Constants.Limelight.LEFT); // Target ID (AprilTag)
-            Pose2d pose = mt2.pose;
-    // Check if a valid target is detected
-            if (tv) 
-            {
-
-                // Get the target's known pose
-                Optional<Pose3d> targetPose = fieldLayout.getTagPose(tid);
-                if(targetPose.isPresent())
-                pose = new Pose2d(pose.getX(), pose.getY(), targetPose.get().getRotation().toRotation2d().minus(Rotation2d.fromDegrees(tx)));
-            
-            }
-            setVisionMeasurementStdDevs(VecBuilder.fill(.7,.7,9999999));
-            addVisionMeasurement(
-                mt2.pose,
-                mt2.timestampSeconds);
-            }
-        }
-
     }
 }

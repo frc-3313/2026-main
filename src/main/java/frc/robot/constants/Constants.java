@@ -6,6 +6,14 @@ package frc.robot.constants;
 
 import com.ctre.phoenix6.signals.RGBWColor;
 
+import edu.wpi.first.math.VecBuilder;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation3d;
+import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.math.Vector;
+
+
 //import com.pathplanner.lib.util.PIDConstants;
 
 import edu.wpi.first.math.util.Units;
@@ -44,13 +52,6 @@ public final class Constants
     public static final double TURN_CONSTANT    = 6;
   }
   
-  public static final class Limelight
-  {
-
-    public static final String LEFT = "limelight-left";
-    public static final String RIGHT = "limelight-right";
-
-  }
   public static final class Candle
   {
     public static final RGBWColor black = new RGBWColor(0, 0, 0);
@@ -62,5 +63,28 @@ public final class Constants
     public static final RGBWColor red = new RGBWColor(255, 0, 0);
     public static final RGBWColor orange = new RGBWColor(227, 110, 7);
   }
+      public static final class VisionConstants {
+
+        public static final String LIMELIGHT_NAME = "limelight-swerve";
+
+
+        public static final Transform3d ROBOT_TO_CAMERA = new Transform3d(new Translation3d(0.3683, -0.1016, 0.0889), new Rotation3d(Math.toRadians(180), Math.toRadians(45), 0));
+
+        public static final Vector<N3> SINGLE_TAG_STD_DEVS = VecBuilder.fill(1.0, 1.0, 2.0);
+        public static final Vector<N3> MULTI_TAG_STD_DEVS = VecBuilder.fill(0.5, 0.5, 1.0); 
+
+
+        public static final int TARGET_TAG_ID = 4;
+        public static final double FOLLOW_DISTANCE_METERS = 1.5;
+        public static final double FOLLOW_SPEED = 0.5;
+
+        public static final double FOLLOW_KP_TRANSLATION = 0.2;
+        public static final double FOLLOW_KP_ROTATION = 0.02;
+
+        public static final double DISTANCE_TOLERANCE = 0.1;
+        public static final double ANGLE_TOLERANCE = 2.0;
+        public static final String LEFT = "limelight-left";
+        public static final String RIGHT = "limelight-right";
+    }
   
 }

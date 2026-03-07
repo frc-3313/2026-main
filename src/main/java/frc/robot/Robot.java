@@ -38,8 +38,8 @@ public class Robot extends TimedRobot {
         DriverStation.silenceJoystickConnectionWarning(true);
         SignalLogger.setPath("/media/sda1/");
         SignalLogger.start();
-        double heading = (DriverStation.getAlliance().get() == Alliance.Red) ? 180.0 : 0.0;
-        m_robotContainer.drivetrain.zeroGyroAuto(heading);    }
+
+    }
 
     @Override
     public void robotInit() {
@@ -90,8 +90,6 @@ public class Robot extends TimedRobot {
 
     @Override
     public void autonomousInit() {
-        double heading = (DriverStation.getAlliance().get() == Alliance.Red) ? 0 : 180.0;
-        m_robotContainer.drivetrain.zeroGyroAuto(heading);
         m_autonomousCommand = m_robotContainer.getAutonomousCommand();
         
         m_autonomousCommand.schedule();
