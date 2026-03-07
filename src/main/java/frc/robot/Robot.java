@@ -6,6 +6,7 @@ package frc.robot;
 
 import com.ctre.phoenix6.HootAutoReplay;
 import com.ctre.phoenix6.SignalLogger;
+import com.pathplanner.lib.auto.AutoBuilder;
 
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -89,9 +90,10 @@ public class Robot extends TimedRobot {
 
     @Override
     public void autonomousInit() {
-        double heading = (DriverStation.getAlliance().get() == Alliance.Red) ? 180.0 : 0.0;
+        double heading = (DriverStation.getAlliance().get() == Alliance.Red) ? 0 : 180.0;
         m_robotContainer.drivetrain.zeroGyroAuto(heading);
         m_autonomousCommand = m_robotContainer.getAutonomousCommand();
+        
         m_autonomousCommand.schedule();
         // if (m_autonomousCommand != null) 
         // {

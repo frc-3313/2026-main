@@ -14,6 +14,7 @@ import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.SwerveRequest.ApplyFieldSpeeds;
+import com.ctre.phoenix6.swerve.jni.SwerveJNI;
 import com.ctre.phoenix6.swerve.SwerveModule.ModuleRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
@@ -335,23 +336,31 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         Pose2d newPose;
         if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
         {   
-           newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(0));
+           newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(Math.PI));
+            //getPigeon2().setYaw(180);
+
         }
         else
         {
-            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(Math.PI));
+            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(0));
+            //getPigeon2().setYaw(0);
 
         }
+        
         this.resetPose(newPose);
     }
     public void zeroGyroAuto(double heading)
     {
 
-        var swerveState = super.getState();
-        var pose = swerveState.Pose;
-        Pose2d newPose; 
-        newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(heading));
-        this.resetPose(newPose);
+        // var swerveState = super.getState();
+        // var pose = swerveState.Pose;
+        // Pose2d newPose; 
+        // newPose = new Pose2d(pose.getX(), pose.getY(), Rotation2d.fromDegrees(heading));
+        // AutoBuilder.resetOdom(newPose);
+
+        // this.resetPose(newPose);
+        //getPigeon2().setYaw(heading);
+
         
     }
 
@@ -457,12 +466,14 @@ public double getDriveX(double input)
                 );
                 m_hasAppliedOperatorPerspective = true;
             });
-        updateVisionOdometry();
+         updateVisionOdometry();
 
         }
         field2d.setRobotPose(getState().Pose);
         SmartDashboard.putData("field", field2d);
         SmartDashboard.putBoolean("alliance is blue", DriverStation.getAlliance().orElse(Alliance.Blue)  == Alliance.Red);
+        SmartDashboard.putNumber("yaw", getPigeon2().getYaw().getValueAsDouble());
+        SmartDashboard.putNumber("pose set", getState().Pose.getRotation().getDegrees());
     }
 
     private void startSimThread() {
