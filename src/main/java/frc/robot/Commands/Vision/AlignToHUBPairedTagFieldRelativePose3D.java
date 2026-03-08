@@ -1,7 +1,5 @@
 package frc.robot.Commands.Vision;
 
-public package frc.robot.Commands.Vision;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,6 +17,7 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.constants.Constants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.vision.AprilTagsLocations;
@@ -85,11 +84,15 @@ public class AlignToHUBPairedTagFieldRelativePose3D extends Command {
     private double rotValue;
     private int tagDesiredLeft;
     private int tagDesiredRight;
+    private CommandXboxController driverController;
+    private double maxSpeed;
 
-    public AlignToHUBPairedTagFieldRelativePose3D(VisionContainer visionContainer, CommandSwerveDrivetrain drivetrain, double MaxSpeed, double MaxAngularRate) {
+    public AlignToHUBPairedTagFieldRelativePose3D(VisionContainer visionContainer, CommandSwerveDrivetrain drivetrain, double MaxSpeed, double MaxAngularRate, CommandXboxController driverController, double maxSpeed) {
 
         this.visionContainer = visionContainer;
         this.drivetrain = drivetrain;
+        this.driverController = driverController;
+        this.maxSpeed = maxSpeed;
         addRequirements(drivetrain);
 
         // Each of these tags is one of a pair of tags near a desired position of the HUB.
@@ -128,12 +131,7 @@ public class AlignToHUBPairedTagFieldRelativePose3D extends Command {
         // tagIDsPossible.add(18);
         // tagIDsPossible.add(27);
 
-        xController = new PIDController(X_HUB_ALIGNMENT_KP, 0.0, 0); // +forward/-back translation
-        xController.setTolerance(X_TOLERANCE_HUB_ALIGNMENT);
-
-        yController = new PIDController(Y_HUB_ALIGNMENT_KP, 0.0, 0); // +left/-right translation
-        yController.setTolerance(Y_TOLERANCE_HUB_ALIGNMENT);
-
+       
         rotController = new PIDController(ROT_HUB_ALIGNMENT_KP, 0, 0); // +CCW/-CW rotation
         rotController.setTolerance(ROT_TOLERANCE_HUB_ALIGNMENT);
         rotController.enableContinuousInput(0., Math.PI * 2.);
@@ -150,8 +148,6 @@ public class AlignToHUBPairedTagFieldRelativePose3D extends Command {
         dontSeeTagTimer = new Timer();
         dontSeeTagTimer.start();
         bail = false;
-        xController.reset();
-        yController.reset();
         rotController.reset();
         tagDesiredLeft = -1; // initially haven't determined tag; will set in first iteration
         tagDesiredRight = -1;
@@ -199,8 +195,6 @@ public class AlignToHUBPairedTagFieldRelativePose3D extends Command {
         // assume all HUB scoring positions the same relative transform from the above determined left AprilTag
         var scoringPositionFromLeftTag = new Transform3d(1., -0.17, 0., new Rotation3d(0., 0., Math.PI));
         target = AprilTagsLocations.getTagLocation(tagDesiredLeft).plus(scoringPositionFromLeftTag);
-        xController.setSetpoint(target.getX());
-        yController.setSetpoint(target.getY());
         rotController.setSetpoint(target.getRotation().getZ());
         }
 
@@ -218,8 +212,6 @@ public class AlignToHUBPairedTagFieldRelativePose3D extends Command {
                 (target.getRotation().getZ() - pose.pose3D.getRotation().getZ()) + 
                 " using at least tag " + pose.AprilTagId + " of (" + tagDesiredLeft + ", " + tagDesiredRight + ")");
 
-        xSpeed = xController.calculate(pose.pose3D.getX());
-        ySpeed = yController.calculate(pose.pose3D.getY());
         rotValue = rotController.calculate(pose.pose3D.getRotation().getZ());
         // These pose calculate() use the camera which generally is slow to respond
         // (limelight claims to the contrary not withstanding).
@@ -227,6 +219,11 @@ public class AlignToHUBPairedTagFieldRelativePose3D extends Command {
         // odometry, gyro, and vision.
         // Also, odometry would be available if vision wasn't available because of slow
         // updates or no longer in view.
+
+        drivetrain.applyRequest(() ->
+        drive.withVelocityX(-driverController.getLeftY() * maxSpeed) // Drive forward with negative Y (forward)
+                    .withVelocityY(-driverController.getLeftX() * maxSpeed) // Drive left with negative X (left)
+        .withRotationalRate(rotValue));
     }
 
     @Override
@@ -243,40 +240,6 @@ public class AlignToHUBPairedTagFieldRelativePose3D extends Command {
 
     @Override
     public boolean isFinished() {
-
-        if (rotController.atSetpoint() &&
-                yController.atSetpoint() &&
-                xController.atSetpoint()) {
-            // at goal pose so stop and see if it settles
-            drivetrain.applyRequest(() ->drive.withVelocityX(0) // Drive forward with negative Y (forward)
-                    .withVelocityY(0) // Drive left with negative X (left)
-                    .withRotationalRate(0) // Drive counterclockwise with negative X (left)
-            );    
-        } else {
-                   drivetrain.applyRequest(() ->drive.withVelocityX(xSpeed) // Drive forward with negative Y (forward)
-                    .withVelocityY(ySpeed) // Drive left with negative X (left)
-                    .withRotationalRate(rotValue) // Drive counterclockwise with negative X (left)
-            );    
-            holdPoseValidationTimer.reset();
-        }
-
-        var dontSeeTag = dontSeeTagTimer.hasElapsed(DONT_SEE_TAG_WAIT_TIME);
-        var holdPose = holdPoseValidationTimer.hasElapsed(HOLD_POSE_VALIDATION_TIME);
-
-        if (bail) {
-            System.out.print(" ended by bail ");
-        }
-
-        if (dontSeeTag) {
-            System.out.print(" ended by don't see tag ");
-        }
-
-        if (holdPose) {
-            System.out.print(" ended by correct pose held ");
-        }
-
-        return bail || dontSeeTag || holdPose;
+        return false;
     }
-} {
-    
 }
