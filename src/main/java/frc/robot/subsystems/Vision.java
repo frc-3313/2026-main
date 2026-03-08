@@ -109,16 +109,8 @@ public class Vision extends SubsystemBase {
                 );
             }
             
-            // Logger.recordOutput("Vision/RobotPose", poseEstimate.pose);
-            // Logger.recordOutput("Vision/TagCount", poseEstimate.tagCount);
-            // Logger.recordOutput("Vision/AverageDist", poseEstimate.avgTagDist);
         }
         
-        // Logger.recordOutput("Vision/TargetFound", hasTarget);
-        // Logger.recordOutput("Vision/TargetTX", targetTX);
-        // Logger.recordOutput("Vision/TargetTY", targetTY);
-        // Logger.recordOutput("Vision/TargetArea", targetArea);
-        // Logger.recordOutput("Vision/TargetDistance", targetDistance);
     }
     
 
@@ -153,4 +145,6 @@ public class Vision extends SubsystemBase {
     public void setLEDsOn() {
         LimelightHelpers.setLEDMode_ForceOn(limelightName);
     }   
+
+    
 }
