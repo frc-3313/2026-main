@@ -63,76 +63,79 @@ public class RobotContainer {
 
     private final CommandXboxController driveController = new CommandXboxController(0);
 
-    public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
-    private final CommandXboxController operatorController = new CommandXboxController(1);
-    public RobotContainer() {
-     //NamedCommands.registerCommand("CoralCMD", new ShooterCMD(m_Shooter, m_Agitator, stateMachine, MaxAngularRate));
-     NamedCommands.registerCommand("AutoIntakeCMD", new IntakeCMD(m_intake, m_intakeArm, m_Shooter, stateMachine));
-     NamedCommands.registerCommand("AutoClimbCMD", new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
-     NamedCommands.registerCommand("AutoShooterCMD", new AutoShootCMD(m_Shooter, m_Agitator, stateMachine, shooterConstants.ShooterCRUISE_VELOCITY));
-     autoChooser = AutoBuilder.buildAutoChooser();
-     SmartDashboard.putData("Auto Chooser", autoChooser);
-     configureBindings();
-   
-    }
+    public final static CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
+        private final CommandXboxController operatorController = new CommandXboxController(1);
+        public RobotContainer() {
+         //NamedCommands.registerCommand("CoralCMD", new ShooterCMD(m_Shooter, m_Agitator, stateMachine, MaxAngularRate));
+         NamedCommands.registerCommand("AutoIntakeCMD", new IntakeCMD(m_intake, m_intakeArm, m_Shooter, stateMachine));
+         NamedCommands.registerCommand("AutoClimbCMD", new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
+         NamedCommands.registerCommand("AutoShooterCMD", new AutoShootCMD(m_Shooter, m_Agitator, stateMachine, shooterConstants.ShooterCRUISE_VELOCITY));
+         autoChooser = AutoBuilder.buildAutoChooser();
+         SmartDashboard.putData("Auto Chooser", autoChooser);
+         configureBindings();
+       
+        }
+        
     
-
-    private void configureBindings() {
-        // Note that X is defined as forward according to WPILib convention,
-        // and Y is defined as to the left according to WPILib convention.
-        drivetrain.setDefaultCommand(
-            // Drivetrain will execute this command periodically
-            drivetrain.applyRequest(() ->
-                drive.withVelocityX(-driveController.getLeftY() * MaxSpeed) // Drive forward with negative Y (forward)
-                    .withVelocityY(-driveController.getLeftX() * MaxSpeed) // Drive left with negative X (left)
-                    .withRotationalRate(-driveController.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
-            )
-        );
-        m_Climb.setDefaultCommand(
-                new ClimbCMDOpenLoop(m_Climb, stateMachine, operatorController));
-        m_intakeArm.setDefaultCommand(new IntakeOpenLoop(m_intakeArm, stateMachine, operatorController));
-        // Idle while the robot is disabled. This ensures the configured
-        // neutral mode is applied to the drive motors while disabled.
-        final var idle = new SwerveRequest.Idle();
-        RobotModeTriggers.disabled().whileTrue(
-            drivetrain.applyRequest(() -> idle).ignoringDisable(true)
-        );
-
-        driveController.a().whileTrue(drivetrain.applyRequest(() -> brake));
-        driveController.b().whileTrue(drivetrain.applyRequest(() ->
-            point.withModuleDirection(new Rotation2d(-driveController.getLeftY(), -driveController.getLeftX()))
-        ));
-        driveController.start().onTrue(new ZeroGyro(drivetrain));
-
-
-        // Run SysId routines when holding back/start and X/Y.
-        // Note that each routine should be run exactly once in a single log.
-        // driveController.back().and(driveController.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
-        // driveController.back().and(driveController.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
-        // driveController.start().and(driveController.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
-        // driveController.start().and(driveController.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
-
-        // Reset the field-centric heading on left bumper press.
-        driveController.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
-        drivetrain.registerTelemetry(logger::telemeterize);
-
-        // operatorController.povDown().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
-        // operatorController.povUp().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
-        operatorController.rightBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.ShooterCRUISE_VELOCITY));
-        operatorController.leftBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.PassSpeed));
-        operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, m_Shooter, stateMachine));
-        operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_intakeArm, m_Shooter,stateMachine));
-        operatorController.x().onTrue(new StopEverything(m_intake, m_intakeArm, m_Agitator, m_Climb, drivetrain, m_Shooter, stateMachine));      
-        operatorController.y().onTrue(new IntakeUpCMD(m_intakeArm, m_intake, stateMachine, m_Agitator));
-
-
-    }
-
-    public Command getAutonomousCommand() {
-        // Simple drive forward auton
-        return autoChooser.getSelected();
-        //return new Command() {};
-            
-         
+        private void configureBindings() {
+            // Note that X is defined as forward according to WPILib convention,
+            // and Y is defined as to the left according to WPILib convention.
+            drivetrain.setDefaultCommand(
+                // Drivetrain will execute this command periodically
+                drivetrain.applyRequest(() ->
+                    drive.withVelocityX(-driveController.getLeftY() * MaxSpeed) // Drive forward with negative Y (forward)
+                        .withVelocityY(-driveController.getLeftX() * MaxSpeed) // Drive left with negative X (left)
+                        .withRotationalRate(-driveController.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
+                )
+            );
+            m_Climb.setDefaultCommand(
+                    new ClimbCMDOpenLoop(m_Climb, stateMachine, operatorController));
+            m_intakeArm.setDefaultCommand(new IntakeOpenLoop(m_intakeArm, stateMachine, operatorController));
+            // Idle while the robot is disabled. This ensures the configured
+            // neutral mode is applied to the drive motors while disabled.
+            final var idle = new SwerveRequest.Idle();
+            RobotModeTriggers.disabled().whileTrue(
+                drivetrain.applyRequest(() -> idle).ignoringDisable(true)
+            );
+    
+            driveController.a().whileTrue(drivetrain.applyRequest(() -> brake));
+            driveController.b().whileTrue(drivetrain.applyRequest(() ->
+                point.withModuleDirection(new Rotation2d(-driveController.getLeftY(), -driveController.getLeftX()))
+            ));
+            driveController.start().onTrue(new ZeroGyro(drivetrain));
+    
+    
+            // Run SysId routines when holding back/start and X/Y.
+            // Note that each routine should be run exactly once in a single log.
+            // driveController.back().and(driveController.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
+            // driveController.back().and(driveController.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
+            // driveController.start().and(driveController.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
+            // driveController.start().and(driveController.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
+    
+            // Reset the field-centric heading on left bumper press.
+            driveController.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
+            drivetrain.registerTelemetry(logger::telemeterize);
+    
+            // operatorController.povDown().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
+            // operatorController.povUp().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
+            operatorController.rightBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.ShooterCRUISE_VELOCITY));
+            operatorController.leftBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.PassSpeed));
+            operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, m_Shooter, stateMachine));
+            operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_intakeArm, m_Shooter,stateMachine));
+            operatorController.x().onTrue(new StopEverything(m_intake, m_intakeArm, m_Agitator, m_Climb, drivetrain, m_Shooter, stateMachine));      
+            operatorController.y().onTrue(new IntakeUpCMD(m_intakeArm, m_intake, stateMachine, m_Agitator));
+    
+    
+        }
+    
+        public Command getAutonomousCommand() {
+            // Simple drive forward auton
+            return autoChooser.getSelected();
+            //return new Command() {};
+                
+             
+        }
+        public static CommandSwerveDrivetrain getDrivetrain() {
+            return drivetrain;
     }
 }

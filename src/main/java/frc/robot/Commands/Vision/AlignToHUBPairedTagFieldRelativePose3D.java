@@ -20,9 +20,9 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.constants.Constants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
-import frc.robot.vision.AprilTagsLocations;
-import frc.robot.vision.RobotPose;
-import frc.robot.vision.VisionContainer;
+import frc.robot.Vision.AprilTagsLocations;
+import frc.robot.Vision.RobotPose;
+import frc.robot.Vision.VisionContainer;
 
 /**
  * Robot approach target and drive to requested pose based on the first HUB paired tag seen.
