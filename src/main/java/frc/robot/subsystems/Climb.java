@@ -20,15 +20,10 @@ public class Climb extends SubsystemBase {
   private final TalonFX LeftClimbMotor =
       new TalonFX(climbConstants.ClimbMotorLeft, Constants.CANIVORE);
 
-  private final TalonFX RightClimbMotor =
-      new TalonFX(climbConstants.ClimbMotorRight, Constants.CANIVORE);
-
   private final CANdi candi = new CANdi(50, Constants.CANIVORE);
 
   private final MotionMagicVoltage motionMagicPosLeft = new MotionMagicVoltage(0);
-  private final MotionMagicVoltage motionMagicPosRight = new MotionMagicVoltage(0);
 
-  private double newTargetPositionRight = 0;
   private double newTargetPositionLeft = 0;
 
   private final StateMachine stateMachine;
@@ -60,30 +55,8 @@ public class Climb extends SubsystemBase {
 
     /*
      * -----------------------------
-     * RIGHT MOTOR CONFIG
-     * -----------------------------
-     */
-
-    TalonFXConfiguration RightConfig = new TalonFXConfiguration();
-
-    RightConfig.Slot0.kP = climbConstants.RightkP;
-    RightConfig.Slot0.kI = climbConstants.RightkI;
-    RightConfig.Slot0.kD = climbConstants.RightkD;
-
-    RightConfig.MotionMagic.MotionMagicCruiseVelocity =
-        climbConstants.RightCRUISE_VELOCITY;
-
-    RightConfig.MotionMagic.MotionMagicAcceleration =
-        climbConstants.RightACCELERATION;
-
-    RightClimbMotor.getConfigurator().apply(RightConfig);
-    RightClimbMotor.setNeutralMode(NeutralModeValue.Brake);
-
-    /*
-     * -----------------------------
      * HARDWARE LIMIT SWITCHES
      * -----------------------------
-     * S1 = Right bottom
      * S2 = Left bottom
      * Reverse limit = bottom
      */
@@ -95,15 +68,7 @@ public class Climb extends SubsystemBase {
     leftLimit.ReverseLimitAutosetPositionEnable = true;
     leftLimit.ReverseLimitAutosetPositionValue = 0;
 
-    HardwareLimitSwitchConfigs rightLimit = new HardwareLimitSwitchConfigs();
-
-    rightLimit.withReverseLimitRemoteCANdiS1(candi);
-    rightLimit.ReverseLimitEnable = true;
-    rightLimit.ReverseLimitAutosetPositionEnable = true;
-    rightLimit.ReverseLimitAutosetPositionValue = 0;
-
     LeftClimbMotor.getConfigurator().apply(leftLimit);
-    RightClimbMotor.getConfigurator().apply(rightLimit);
 
     System.out.println("Climb CANdi limit switches configured.");
   }
@@ -118,34 +83,6 @@ public class Climb extends SubsystemBase {
     StatusSignal<Boolean> sig = candi.getS2Closed();
     sig.refresh();
     return sig.getValue();
-  }
-
-  public boolean RightAtBottom() {
-    StatusSignal<Boolean> sig = candi.getS1Closed();
-    sig.refresh();
-    return sig.getValue();
-  }
-
-  /*
-   * --------------------------------
-   * MOTION MAGIC HEIGHT CONTROL
-   * --------------------------------
-   */
-
-  public void setRightHeight(double targetPos) {
-
-    targetPos =
-        MathUtil.clamp(
-            targetPos,
-            climbConstants.RightMIN_HEIGHT,
-            climbConstants.RightMAX_HEIGHT);
-
-    newTargetPositionRight = targetPos;
-
-    RightClimbMotor.setControl(
-        motionMagicPosRight
-            .withPosition(newTargetPositionRight)
-            .withSlot(0));
   }
 
   public void setLeftHeight(double targetPos) {
@@ -170,10 +107,6 @@ public class Climb extends SubsystemBase {
    * --------------------------------
    */
 
-  public void setRightSpeed(double speed) {
-    RightClimbMotor.set(speed);
-  }
-
   public void setLeftSpeed(double speed) {
     LeftClimbMotor.set(speed);
   }
@@ -184,11 +117,8 @@ public class Climb extends SubsystemBase {
    * --------------------------------
    */
 
-  public double getCurrentRightPosition() {
-    return RightClimbMotor.getPosition().getValueAsDouble();
-  }
 
-  public double getCurrentLeftPosition() {
+   public double getCurrentLeftPosition() {
     return LeftClimbMotor.getPosition().getValueAsDouble();
   }
 
@@ -200,7 +130,6 @@ public class Climb extends SubsystemBase {
 
   public void stop() {
     LeftClimbMotor.stopMotor();
-    RightClimbMotor.stopMotor();
   }
 
   /*
@@ -217,38 +146,8 @@ public class Climb extends SubsystemBase {
         < 0.1;
   }
 
-  public boolean RightAtSetpoint() {
-
-    return Math.abs(
-            RightClimbMotor.getPosition().getValueAsDouble()
-                - newTargetPositionRight)
-        < 0.1;
-  }
-
   public boolean atSetpoint() {
-    return LeftAtSetpoint() && RightAtSetpoint();
-  }
-
-  /*
-   * --------------------------------
-   * DESYNC PROTECTION
-   * --------------------------------
-   */
-
-  private void syncProtection() {
-
-    double diff =
-        Math.abs(
-            LeftClimbMotor.getPosition().getValueAsDouble()
-                - RightClimbMotor.getPosition().getValueAsDouble());
-
-    if (diff > 1.0) {
-
-      stop();
-
-      DriverStation.reportWarning(
-          "CLIMB DESYNC DETECTED", false);
-    }
+    return LeftAtSetpoint();
   }
 
   /*
@@ -260,14 +159,6 @@ public class Climb extends SubsystemBase {
   @Override
   public void periodic() {
 
-    syncProtection();
-
-    SmartDashboard.putNumber(
-        "Right Climb Set", newTargetPositionRight);
-
-    SmartDashboard.putNumber(
-        "Right Climb Pos", getCurrentRightPosition());
-
     SmartDashboard.putNumber(
         "Left Climb Set", newTargetPositionLeft);
 
@@ -276,9 +167,6 @@ public class Climb extends SubsystemBase {
 
     SmartDashboard.putBoolean(
         "Left Climb Limit", LeftAtBottom());
-
-    SmartDashboard.putBoolean(
-        "Right Climb Limit", RightAtBottom());
   }
 
   @Override

@@ -36,23 +36,11 @@ public class ClimbCMDOpenLoop extends Command
   @Override
   public void execute() 
   {
-    // if(climber.LeftAtBottom().getAsBoolean())
-    // {
-    //     climber.setLeftSpeed(0);  
-    // }
-    // else
-    // {
-        if(opCrontroller.getRightY() > .5 || opCrontroller.getRightY()< -.5)
-        climber.setRightSpeed(10*opCrontroller.getRightY());
-    // }
-     //if(climber.RightAtBottom().getAsBoolean())
-    // {
-    //     climber.setRightSpeed(0);  
-    // }
-    // else
-    // {
-    if(opCrontroller.getLeftY() > .5 || opCrontroller.getLeftY()< -.5)
+
+    if(opCrontroller.getLeftY() > .15 || opCrontroller.getLeftY()< -.15)
         climber.setLeftSpeed(10*opCrontroller.getLeftY());
+    else
+        climber.setLeftSpeed(0);
     // }
 }
 
@@ -61,7 +49,6 @@ public class ClimbCMDOpenLoop extends Command
   public void end(boolean interrupted)
   {
     climber.setLeftSpeed(0);
-    climber.setRightSpeed(0);
 
   }
 

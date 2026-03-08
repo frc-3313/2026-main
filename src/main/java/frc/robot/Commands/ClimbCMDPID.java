@@ -20,7 +20,6 @@ public class ClimbCMDPID extends Command
     this.stateMachine = stateMachine;
     this.climber = climber;
     this.targetPositionLeft = targetPositionLeft;
-    this.targetPositionRight = targetPositionRight;
 
     addRequirements(climber);
   }
@@ -29,7 +28,6 @@ public class ClimbCMDPID extends Command
   @Override
   public void initialize()
   {
-        climber.setRightHeight(targetPositionRight);
         climber.setLeftHeight(targetPositionLeft);
         climberHasStarted = true;
     

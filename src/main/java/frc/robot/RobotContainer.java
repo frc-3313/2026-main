@@ -88,7 +88,9 @@ public class RobotContainer {
                     .withRotationalRate(-driveController.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
             )
         );
-
+        m_Climb.setDefaultCommand(
+                new ClimbCMDOpenLoop(m_Climb, stateMachine, operatorController));
+        m_intakeArm.setDefaultCommand(new IntakeOpenLoop(m_intakeArm, stateMachine, operatorController));
         // Idle while the robot is disabled. This ensures the configured
         // neutral mode is applied to the drive motors while disabled.
         final var idle = new SwerveRequest.Idle();
@@ -114,19 +116,15 @@ public class RobotContainer {
         driveController.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         drivetrain.registerTelemetry(logger::telemeterize);
 
-        operatorController.povDown().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
-        operatorController.povUp().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
+        // operatorController.povDown().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
+        // operatorController.povUp().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
         operatorController.rightBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.ShooterCRUISE_VELOCITY));
         operatorController.leftBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, stateMachine, shooterConstants.PassSpeed));
         operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, m_Shooter, stateMachine));
         operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_intakeArm, m_Shooter,stateMachine));
-        operatorController.start().whileTrue(new ClimbCMDOpenLoop(m_Climb, stateMachine, operatorController));
-        operatorController.x().onTrue(new StopEverything(m_intake, m_intakeArm, m_Agitator, m_Climb, drivetrain, m_Shooter, stateMachine));
-        operatorController.b()
-            .negate()
-            .and(operatorController.start().negate())
-            .onTrue(new IntakeOpenLoop(m_intakeArm, stateMachine, operatorController));        
-            operatorController.y().onTrue(new IntakeUpCMD(m_intakeArm, m_intake, stateMachine, m_Agitator));
+        operatorController.x().onTrue(new StopEverything(m_intake, m_intakeArm, m_Agitator, m_Climb, drivetrain, m_Shooter, stateMachine));      
+        operatorController.y().onTrue(new IntakeUpCMD(m_intakeArm, m_intake, stateMachine, m_Agitator));
+
 
     }
 
