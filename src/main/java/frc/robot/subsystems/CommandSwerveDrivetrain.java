@@ -7,14 +7,9 @@ import java.util.function.Supplier;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
-import com.ctre.phoenix6.controls.TorqueCurrentFOC;
-
-import edu.wpi.first.math.VecBuilder;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import com.ctre.phoenix6.swerve.SwerveRequest.ApplyFieldSpeeds;
-import com.ctre.phoenix6.swerve.jni.SwerveJNI;
 import com.ctre.phoenix6.swerve.SwerveModule.ModuleRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
@@ -25,11 +20,7 @@ import com.pathplanner.lib.util.swerve.SwerveSetpoint;
 import com.pathplanner.lib.util.swerve.SwerveSetpointGenerator;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import frc.robot.LimelightHelpers;
-import frc.robot.constants.*;
-
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.filter.SlewRateLimiter;
@@ -61,12 +52,12 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
     private double m_lastSimTime;
+    private Optional<Alliance> alliance;
     private SwerveSetpointGenerator setpointGenerator;
     private SwerveSetpoint previousSetpoint;
-    private final SwerveRequest.ApplyRobotSpeeds autoRequest = new SwerveRequest.ApplyRobotSpeeds();
     private final SwerveRequest.ApplyRobotSpeeds m_pathApplyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
     private final SwerveRequest.ApplyFieldSpeeds m_pathApplyFieldSpeeds = new SwerveRequest.ApplyFieldSpeeds();
-    private final ModuleRequest moduleRequest = new ModuleRequest();
+    private final ModuleRequest moduleRequest = new ModuleRequest().withEnableFOC(true);
     /* Blue alliance sees forward as 0 degrees (toward red alliance wall) */
     private static final Rotation2d kBlueAlliancePerspectiveRotation = Rotation2d.kZero;
     /* Red alliance sees forward as 180 degrees (toward blue alliance wall) */
@@ -297,45 +288,56 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
          getModules()[3].apply(moduleRequest.withState(previousSetpoint.moduleStates()[3])); // Method that will drive the robot given target module states
 
     }
- private void configureAutoBuilder() {
-
+    private void configureAutoBuilder() {
         try {
-
             RobotConfig config = RobotConfig.fromGUISettings();
-AutoBuilder.configure(
-    () -> getState().Pose,
-    this::resetPose,
-    () -> getState().Speeds,
 
-    (speeds, ff) -> {
+            AutoBuilder.configure(
+                () -> getState().Pose,
+                this::resetPose,
+                () -> getState().Speeds,
 
-    SmartDashboard.putNumber("PP vx", speeds.vxMetersPerSecond);
-    SmartDashboard.putNumber("PP vy", speeds.vyMetersPerSecond);
-    SmartDashboard.putNumber("Gyro Deg", getState().Pose.getRotation().getDegrees());
+                (speeds, ff) -> {
+                    SmartDashboard.putNumber("PP vx", speeds.vxMetersPerSecond);
+                    SmartDashboard.putNumber("PP vy", speeds.vyMetersPerSecond);
+                    SmartDashboard.putNumber("Gyro Deg", getState().Pose.getRotation().getDegrees());
 
-    setControl(autoRequest.withSpeeds(speeds));
-},
+                setControl(m_pathApplyRobotSpeeds.withSpeeds(applyAllianceTransformation(speeds)));
+            },
+                // setControl(m_pathApplyRobotSpeeds.withSpeeds(speeds)
+                // .withWheelForceFeedforwardsX(ff.robotRelativeForcesXNewtons())
+                // .withWheelForceFeedforwardsY(ff.robotRelativeForcesYNewtons())),
+                new PPHolonomicDriveController(
+                    new PIDConstants(5.0, 0, 0),
+                    new PIDConstants(5.0, 0, 0)
+                ),
 
-    new PPHolonomicDriveController(
-        new PIDConstants(5.0,0,0),
-        new PIDConstants(5.0,0,0)
-    ),
-
-    config,
+                config,
 
     () -> {
                 var alliance = DriverStation.getAlliance();
                 return alliance.isPresent() && alliance.get() == Alliance.Red;
             },
 
-    this
-);
-
+                this
+            );
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
-    
+
+    private ChassisSpeeds applyAllianceTransformation(ChassisSpeeds speeds) {
+        alliance = DriverStation.getAlliance();
+    if (alliance.isPresent() && alliance.get() == Alliance.Red) {
+        return new ChassisSpeeds(
+            speeds.vxMetersPerSecond,
+            speeds.vyMetersPerSecond,
+            speeds.omegaRadiansPerSecond
+        );
+    } else {
+        return speeds;
+    }
+}
     private SlewRateLimiter x_speedLimiter = new SlewRateLimiter(6.0);
     private SlewRateLimiter y_speedLimiter = new SlewRateLimiter(6.0);
     private SlewRateLimiter rot_speedLimiter = new SlewRateLimiter(6.0);
@@ -360,14 +362,15 @@ AutoBuilder.configure(
         
         this.resetPose(newPose);
     }
+
     public void zeroGyroAuto() {
-    var pose = getState().Pose;
-    resetPose(new Pose2d(
-        pose.getX(),
-        pose.getY(),
-        new Rotation2d()
-    ));
-}
+        var pose = getState().Pose;
+        resetPose(new Pose2d(
+            pose.getX(),
+            pose.getY(),
+            new Rotation2d()
+        ));
+    }
 
 
 public double getDriveX(double input)
@@ -456,31 +459,27 @@ public double getDriveX(double input)
 
     @Override
     public void periodic() {
-        /*
-         * Periodically try to apply the operator perspective.
-         * If we haven't applied the operator perspective before, then we should apply it regardless of DS state.
-         * This allows us to correct the perspective in case the robot code restarts mid-match.
-         * Otherwise, only check and apply the operator perspective if the DS is disabled.
-         * This ensures driving behavior doesn't change until an explicit disable event occurs during testing.
-         */
-        // if (!m_hasAppliedOperatorPerspective || DriverStation.isDisabled()) {
-        //     DriverStation.getAlliance().ifPresent(allianceColor -> {
-        //         setOperatorPerspectiveForward(
-        //             allianceColor == Alliance.Red
-        //                 ? kRedAlliancePerspectiveRotation
-        //                 : kBlueAlliancePerspectiveRotation
-        //         );
-        //         m_hasAppliedOperatorPerspective = true;
-        //     });
-        // }
-        field2d.setRobotPose(getState().Pose);
-        SmartDashboard.putData("field", field2d);
-        SmartDashboard.putBoolean("alliance is blue", DriverStation.getAlliance().orElse(Alliance.Blue)  == Alliance.Red);
-        SmartDashboard.putNumber("yaw", getPigeon2().getYaw().getValueAsDouble());
-        SmartDashboard.putNumber("pose set", getState().Pose.getRotation().getDegrees());
-            SmartDashboard.putNumber("PP vy", getState().Speeds.vyMetersPerSecond);
-
+    // Ensure operator perspective matches alliance, and only changes on disable or first run
+    if (!m_hasAppliedOperatorPerspective || DriverStation.isDisabled()) {
+        DriverStation.getAlliance().ifPresent(allianceColor -> {
+            setOperatorPerspectiveForward(
+                allianceColor == Alliance.Red
+                    ? kRedAlliancePerspectiveRotation   // 180° for Red
+                    : kBlueAlliancePerspectiveRotation  // 0° for Blue
+            );
+            m_hasAppliedOperatorPerspective = true;
+        });
     }
+
+    field2d.setRobotPose(getState().Pose);
+    SmartDashboard.putData("field", field2d);
+    SmartDashboard.putBoolean("alliance is blue",
+        DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Blue);
+    SmartDashboard.putNumber("yaw", getPigeon2().getYaw().getValueAsDouble());
+    SmartDashboard.putNumber("pose set", getState().Pose.getRotation().getDegrees());
+    SmartDashboard.putNumber("PP vy", getState().Speeds.vyMetersPerSecond);
+}
+
 
     private void startSimThread() {
         m_lastSimTime = Utils.getCurrentTimeSeconds();
