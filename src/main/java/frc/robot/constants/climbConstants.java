@@ -33,7 +33,7 @@ package frc.robot.constants;
       public static final double RightMIN_HEIGHT = 0.0;
       public static final double RightMAX_HEIGHT = 30000.0;
       public static final double LeftMIN_HEIGHT = 0.0;
-      public static final double LeftMAX_HEIGHT = 30000.0;
+      public static final double LeftMAX_HEIGHT = 60.0;
 
 
   }

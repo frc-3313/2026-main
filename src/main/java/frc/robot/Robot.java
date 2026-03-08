@@ -66,7 +66,7 @@ public class Robot extends TimedRobot {
                     Shuffleboard.addEventMarker(
                         "Command finished: " + command.getName(),
                         EventImportance.kNormal));
-
+        m_robotContainer.drivetrain.zeroGyroAuto();
         // Optional: also add the scheduler itself to Shuffleboard/SmartDashboard for live view
         Shuffleboard.getTab("Commands").add("Scheduler", CommandScheduler.getInstance());
         // or SmartDashboard.putData("Command Scheduler", CommandScheduler.getInstance());
@@ -90,6 +90,10 @@ public class Robot extends TimedRobot {
 
     @Override
     public void autonomousInit() {
+        // if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red)
+        //     this.m_robotContainer.drivetrain.getPigeon2().setYaw(180);
+        // else
+        //     this.m_robotContainer.drivetrain.getPigeon2().setYaw(0);
         m_autonomousCommand = m_robotContainer.getAutonomousCommand();
         
         m_autonomousCommand.schedule();

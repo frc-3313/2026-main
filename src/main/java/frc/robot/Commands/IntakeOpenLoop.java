@@ -34,8 +34,10 @@ public class IntakeOpenLoop extends Command
   @Override
   public void execute() 
   {
-    if(opCrontroller.getRightY() > .15 || opCrontroller.getRightY()< -.15)
-      intakearm.setHeight(intakearm.getCurrentPosition() + opCrontroller.getRightY()/10);
+    if(opCrontroller.getRightTriggerAxis() > .15)
+      intakearm.setHeight(intakearm.getCurrentPosition() + opCrontroller.getRightTriggerAxis()/10);
+      else if(opCrontroller.getLeftTriggerAxis() > .15)
+      intakearm.setHeight(intakearm.getCurrentPosition() + opCrontroller.getLeftTriggerAxis()/10*-1);
 
 }
 

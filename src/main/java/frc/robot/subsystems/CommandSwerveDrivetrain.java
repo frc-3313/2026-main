@@ -63,6 +63,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private double m_lastSimTime;
     private SwerveSetpointGenerator setpointGenerator;
     private SwerveSetpoint previousSetpoint;
+    private final SwerveRequest.ApplyRobotSpeeds autoRequest = new SwerveRequest.ApplyRobotSpeeds();
     private final SwerveRequest.ApplyRobotSpeeds m_pathApplyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
     private final SwerveRequest.ApplyFieldSpeeds m_pathApplyFieldSpeeds = new SwerveRequest.ApplyFieldSpeeds();
     private final ModuleRequest moduleRequest = new ModuleRequest();
@@ -296,33 +297,45 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
          getModules()[3].apply(moduleRequest.withState(previousSetpoint.moduleStates()[3])); // Method that will drive the robot given target module states
 
     }
-    private void configureAutoBuilder() {
-        try {
-            RobotConfig config = RobotConfig.fromGUISettings();
+ private void configureAutoBuilder() {
 
-            AutoBuilder.configure(
-                () -> getState().Pose,                  // Supplier<Pose2d>: current robot pose
-                this::resetPose,                        // Consumer<Pose2d>: reset odometry
-                () -> getState().Speeds,                // Supplier<ChassisSpeeds>: robot-relative speeds
-                (speeds, feedforwards) -> setControl(   // Consumer: apply ChassisSpeeds to modules
-                    new SwerveRequest.ApplyRobotSpeeds().withSpeeds(speeds)
-                ),
-                new PPHolonomicDriveController(
-                    new PIDConstants(5.0, 0, 0),        // Translation PID - tune as needed
-                    new PIDConstants(5.0, 0, 0)         // Rotation PID - tune as needed
-                ),
-                config,
-                () -> DriverStation.getAlliance()        // Flip paths for red alliance
-                        .filter(a -> a == Alliance.Red)
-                        .isPresent(),
-                this
-            );
+        try {
+
+            RobotConfig config = RobotConfig.fromGUISettings();
+AutoBuilder.configure(
+    () -> getState().Pose,
+    this::resetPose,
+    () -> getState().Speeds,
+
+    (speeds, ff) -> {
+
+    SmartDashboard.putNumber("PP vx", speeds.vxMetersPerSecond);
+    SmartDashboard.putNumber("PP vy", speeds.vyMetersPerSecond);
+    SmartDashboard.putNumber("Gyro Deg", getState().Pose.getRotation().getDegrees());
+
+    setControl(autoRequest.withSpeeds(speeds));
+},
+
+    new PPHolonomicDriveController(
+        new PIDConstants(5.0,0,0),
+        new PIDConstants(5.0,0,0)
+    ),
+
+    config,
+
+    () -> {
+                var alliance = DriverStation.getAlliance();
+                return alliance.isPresent() && alliance.get() == Alliance.Red;
+            },
+
+    this
+);
+
         } catch (Exception e) {
-            System.err.println("[PathPlanner] Failed to load RobotConfig: " + e.getMessage());
             e.printStackTrace();
         }
     }
-
+    
     private SlewRateLimiter x_speedLimiter = new SlewRateLimiter(6.0);
     private SlewRateLimiter y_speedLimiter = new SlewRateLimiter(6.0);
     private SlewRateLimiter rot_speedLimiter = new SlewRateLimiter(6.0);
@@ -347,6 +360,14 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         
         this.resetPose(newPose);
     }
+    public void zeroGyroAuto() {
+    var pose = getState().Pose;
+    resetPose(new Pose2d(
+        pose.getX(),
+        pose.getY(),
+        new Rotation2d()
+    ));
+}
 
 
 public double getDriveX(double input)
@@ -442,21 +463,23 @@ public double getDriveX(double input)
          * Otherwise, only check and apply the operator perspective if the DS is disabled.
          * This ensures driving behavior doesn't change until an explicit disable event occurs during testing.
          */
-        if (!m_hasAppliedOperatorPerspective || DriverStation.isDisabled()) {
-            DriverStation.getAlliance().ifPresent(allianceColor -> {
-                setOperatorPerspectiveForward(
-                    allianceColor == Alliance.Red
-                        ? kRedAlliancePerspectiveRotation
-                        : kBlueAlliancePerspectiveRotation
-                );
-                m_hasAppliedOperatorPerspective = true;
-            });
-        }
+        // if (!m_hasAppliedOperatorPerspective || DriverStation.isDisabled()) {
+        //     DriverStation.getAlliance().ifPresent(allianceColor -> {
+        //         setOperatorPerspectiveForward(
+        //             allianceColor == Alliance.Red
+        //                 ? kRedAlliancePerspectiveRotation
+        //                 : kBlueAlliancePerspectiveRotation
+        //         );
+        //         m_hasAppliedOperatorPerspective = true;
+        //     });
+        // }
         field2d.setRobotPose(getState().Pose);
         SmartDashboard.putData("field", field2d);
         SmartDashboard.putBoolean("alliance is blue", DriverStation.getAlliance().orElse(Alliance.Blue)  == Alliance.Red);
         SmartDashboard.putNumber("yaw", getPigeon2().getYaw().getValueAsDouble());
         SmartDashboard.putNumber("pose set", getState().Pose.getRotation().getDegrees());
+            SmartDashboard.putNumber("PP vy", getState().Speeds.vyMetersPerSecond);
+
     }
 
     private void startSimThread() {

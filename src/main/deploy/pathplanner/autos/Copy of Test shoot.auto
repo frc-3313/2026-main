@@ -7,7 +7,25 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Test"
+            "pathName": "Test left"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Test Forward"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Test Right"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Test Back"
           }
         }
       ]

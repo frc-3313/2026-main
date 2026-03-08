@@ -126,9 +126,8 @@ public class RobotContainer {
             .negate()
             .and(operatorController.start().negate())
             .onTrue(new IntakeOpenLoop(m_intakeArm, stateMachine, operatorController));        
-            operatorController.y().onTrue(new IntakeUpCMD(m_intakeArm, m_intake, stateMachine));
-        m_Climb.LeftAtBottom().onTrue(m_Climb.SetLeftBottom());
-        m_Climb.RightAtBottom().onTrue(m_Climb.SetRightBottom());
+            operatorController.y().onTrue(new IntakeUpCMD(m_intakeArm, m_intake, stateMachine, m_Agitator));
+
     }
 
     public Command getAutonomousCommand() {
