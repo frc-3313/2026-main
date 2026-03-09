@@ -17,7 +17,7 @@ public class AimCenterHub extends Command {
 
     private final CommandXboxController driveController;
     
-        private final PIDController rotationPID = new PIDController(10, 0, 0.2);
+        private final PIDController rotationPID = new PIDController(5, 0, 0.2);
     
         private final SlewRateLimiter xLimiter = new SlewRateLimiter(3);
         private final SlewRateLimiter yLimiter = new SlewRateLimiter(3);
@@ -82,7 +82,7 @@ public class AimCenterHub extends Command {
 
         // rotation feedforward
         double angleError = Math.abs(currentAngle - targetAngle);
-        omega += Math.copySign(0.5 * angleError, omega);
+        omega += Math.copySign(0.5 * angleError, omega) * MaxAngularRate;
 
         double vx = 0;
         if(Math.abs(driveController.getLeftX()) >.1) 
