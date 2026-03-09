@@ -23,8 +23,10 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.Matrix;
+import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
@@ -38,7 +40,8 @@ import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Subsystem;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-
+import frc.robot.LimelightHelpers;
+import frc.robot.constants.Constants.*;
 import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
 
 /**
@@ -470,6 +473,7 @@ public double getDriveX(double input)
             m_hasAppliedOperatorPerspective = true;
         });
     }
+    updateVisionOdometry();
 
     field2d.setRobotPose(getState().Pose);
     SmartDashboard.putData("field", field2d);
@@ -541,4 +545,46 @@ public double getDriveX(double input)
     public Optional<Pose2d> samplePoseAt(double timestampSeconds) {
         return super.samplePoseAt(Utils.fpgaToCurrentTime(timestampSeconds));
     }
+       public void updateVisionOdometry()
+  {
+    boolean doRejectUpdate = false;
+
+    //SmartDashboard.putBoolean("Limelight 2", LimelightHelpers.getTV(Constants.Limelight.LEFT));
+    LimelightHelpers.SetRobotOrientation(VisionConstants.LEFT, getState().Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
+    LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(VisionConstants.LEFT);
+    if (mt2 != null)
+    {
+        if(Math.abs(getPigeon2().getAngularVelocityZWorld().getValueAsDouble()) > 720) // if our angular velocity is greater than 720 degrees per second, ignore vision updates
+        {
+            doRejectUpdate = true;
+        }
+        if(mt2.tagCount == 0)
+        {
+            doRejectUpdate = true;
+        }
+        if(!doRejectUpdate)
+        {
+            boolean tv = LimelightHelpers.getTV(VisionConstants.LEFT);
+            double tx = LimelightHelpers.getTX(VisionConstants.LEFT);
+            int tid = (int)LimelightHelpers.getFiducialID(VisionConstants.LEFT); // Target ID (AprilTag)
+            Pose2d pose = mt2.pose;
+            // Check if a valid target is detected
+            if (tv) 
+            {
+
+                // Get the target's known pose
+                Optional<Pose3d> targetPose = fieldLayout.getTagPose(tid);
+                if (targetPose.isPresent())
+                {
+                    pose = new Pose2d(pose.getX(), pose.getY(), targetPose.get().getRotation().toRotation2d().minus(Rotation2d.fromDegrees(tx)));
+                }
+
+            }
+            setVisionMeasurementStdDevs(VecBuilder.fill(.7,.7,9999999));
+            addVisionMeasurement(
+                mt2.pose,
+                mt2.timestampSeconds);
+        }
+    }
+}
 }

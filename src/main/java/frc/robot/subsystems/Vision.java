@@ -94,22 +94,22 @@ public class Vision extends SubsystemBase {
             poseEstimate = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(limelightName);
         }
         
-        if (poseEstimate != null && poseEstimate.tagCount > 0) {
-            if (poseEstimate.tagCount >= 2) {
-                drivetrain.addVisionMeasurement(
-                    poseEstimate.pose,
-                    poseEstimate.timestampSeconds,
-                    VisionConstants.MULTI_TAG_STD_DEVS
-                );
-            } else if (poseEstimate.tagCount == 1 && poseEstimate.avgTagDist < 4.0) {
-                drivetrain.addVisionMeasurement(
-                    poseEstimate.pose,
-                    poseEstimate.timestampSeconds,
-                    VisionConstants.SINGLE_TAG_STD_DEVS
-                );
-            }
+        // if (poseEstimate != null && poseEstimate.tagCount > 0) {
+        //     if (poseEstimate.tagCount >= 2) {
+        //         drivetrain.addVisionMeasurement(
+        //             poseEstimate.pose,
+        //             poseEstimate.timestampSeconds,
+        //             VisionConstants.MULTI_TAG_STD_DEVS
+        //         );
+        //     } else if (poseEstimate.tagCount == 1 && poseEstimate.avgTagDist < 4.0) {
+        //         drivetrain.addVisionMeasurement(
+        //             poseEstimate.pose,
+        //             poseEstimate.timestampSeconds,
+        //             VisionConstants.SINGLE_TAG_STD_DEVS
+        //         );
+        //     }
             
-        }
+        // }
         
     }
     
