@@ -35,6 +35,7 @@ import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.IntakeArm;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.StateMachine;
+import frc.robot.subsystems.Vision;
 import frc.robot.constants.*;
 
 public class RobotContainer {
@@ -64,18 +65,20 @@ public class RobotContainer {
     private final CommandXboxController driveController = new CommandXboxController(0);
 
     public final static CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
-        private final CommandXboxController operatorController = new CommandXboxController(1);
-        public RobotContainer() {
-         //NamedCommands.registerCommand("CoralCMD", new ShooterCMD(m_Shooter, m_Agitator, stateMachine, MaxAngularRate));
-         NamedCommands.registerCommand("AutoIntakeCMD", new IntakeCMD(m_intake, m_intakeArm, m_Shooter, stateMachine));
-         NamedCommands.registerCommand("AutoClimbCMD", new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
-         NamedCommands.registerCommand("AutoShooterCMD", new AutoShootCMD(m_Shooter, m_Agitator, stateMachine, shooterConstants.ShooterCRUISE_VELOCITY));
-         autoChooser = AutoBuilder.buildAutoChooser();
-         SmartDashboard.putData("Auto Chooser", autoChooser);
-         configureBindings();
-       
-        }
-        
+    private final CommandXboxController operatorController = new CommandXboxController(1);
+    private final Vision m_vision = new Vision(drivetrain);
+
+    public RobotContainer() {
+        //NamedCommands.registerCommand("CoralCMD", new ShooterCMD(m_Shooter, m_Agitator, stateMachine, MaxAngularRate));
+        NamedCommands.registerCommand("AutoIntakeCMD", new IntakeCMD(m_intake, m_intakeArm, m_Shooter, stateMachine));
+        NamedCommands.registerCommand("AutoClimbCMD", new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
+        NamedCommands.registerCommand("AutoShooterCMD", new AutoShootCMD(m_Shooter, m_Agitator, stateMachine, shooterConstants.ShooterCRUISE_VELOCITY));
+        autoChooser = AutoBuilder.buildAutoChooser();
+        SmartDashboard.putData("Auto Chooser", autoChooser);
+        configureBindings();
+    
+    }
+    
     
         private void configureBindings() {
             // Note that X is defined as forward according to WPILib convention,
