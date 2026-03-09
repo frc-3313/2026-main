@@ -479,7 +479,7 @@ public double getDriveX(double input)
             m_hasAppliedOperatorPerspective = true;
         });
     }
-    updateVisionOdometry();
+    updateVisionPoseWithMegaTag2();
 
     field2d.setRobotPose(getState().Pose);
     SmartDashboard.putData("field", field2d);

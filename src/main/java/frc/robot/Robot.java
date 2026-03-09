@@ -20,6 +20,7 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
 import frc.robot.constants.Constants;
+import frc.robot.constants.Constants.VisionConstants;
 
 public class Robot extends TimedRobot {
     private Command m_autonomousCommand;
@@ -70,6 +71,8 @@ public class Robot extends TimedRobot {
         // Optional: also add the scheduler itself to Shuffleboard/SmartDashboard for live view
         Shuffleboard.getTab("Commands").add("Scheduler", CommandScheduler.getInstance());
         // or SmartDashboard.putData("Command Scheduler", CommandScheduler.getInstance());
+            LimelightHelpers.SetIMUMode(VisionConstants.LEFT, 1); //
+
     }
     @Override
     public void robotPeriodic() {
