@@ -121,7 +121,7 @@ public class RobotContainer {
             // Reset the field-centric heading on left bumper press.
             driveController.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
             drivetrain.registerTelemetry(logger::telemeterize);
-            driveController.rightBumper().onTrue(new AlignToHUBPairedTagFieldRelativePose3D(m_VisionContainer, drivetrain, MaxSpeed, MaxAngularRate, operatorController, MaxSpeed));
+            driveController.rightBumper().toggleOnTrue(new AlignToHUBPairedTagFieldRelativePose3D(m_VisionContainer, drivetrain, MaxSpeed, MaxAngularRate, operatorController, MaxSpeed));
     
             // operatorController.povDown().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
             // operatorController.povUp().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
