@@ -37,7 +37,6 @@ import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.IntakeArm;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.StateMachine;
-import frc.robot.subsystems.Vision;
 import frc.robot.constants.*;
 
 public class RobotContainer {
@@ -69,7 +68,6 @@ public class RobotContainer {
 
     public final static CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
     private final CommandXboxController operatorController = new CommandXboxController(1);
-    private final Vision m_vision = new Vision(drivetrain);
 
     public RobotContainer() {
         //NamedCommands.registerCommand("CoralCMD", new ShooterCMD(m_Shooter, m_Agitator, stateMachine, MaxAngularRate));

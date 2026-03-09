@@ -52,6 +52,12 @@ import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
  * https://v6.docs.ctr-electronics.com/en/stable/docs/tuner/tuner-swerve/index.html
  */
 public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Subsystem {
+
+// Tune these rejection thresholds based on testing (start conservative)
+private static final double MAX_VISION_XY_STDDEV = 0.25;   // meters (reject if worse than this)
+private static final double MAX_VISION_THETA_STDDEV = 10.0; // degrees
+private static final double MIN_TAG_AREA = 0.3;             // approximate area threshold to trust
+private static final int MIN_VALID_TAGS = 1;                // usually 1+ for MT2
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
     private double m_lastSimTime;
@@ -586,5 +592,59 @@ public double getDriveX(double input)
                 mt2.timestampSeconds);
         }
     }
+}
+/**
+ * Updates the robot pose estimator with a fresh MegaTag2 measurement from Limelight.
+ * Call this every ~20-50 ms in periodic().
+ */
+public void updateVisionPoseWithMegaTag2() {
+    // 1. Feed current robot yaw to Limelight for MegaTag2 fusion (critical!)
+    double currentYawDeg = getState().Pose.getRotation().getDegrees();
+    LimelightHelpers.SetRobotOrientation(
+        VisionConstants.LEFT,
+        currentYawDeg,
+        0.0, 0.0, 0.0, 0.0, 0.0  // the other IMU axes (usually 0 if flat)
+    );
+
+    // 2. Get the latest MegaTag2 estimate (WPILib blue-origin coordinate frame)
+    LimelightHelpers.PoseEstimate mt2Estimate = 
+        LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(VisionConstants.LEFT);
+
+    if (mt2Estimate == null ) {
+        return;  // no valid data this cycle
+    }
+
+    // Basic quality filters (tune these!)
+    if (mt2Estimate.tagCount < MIN_VALID_TAGS ||
+        mt2Estimate.avgTagArea < MIN_TAG_AREA ||
+        mt2Estimate.pose == null) {
+        return;
+    }
+
+    Pose2d visionPose = mt2Estimate.pose;
+
+    // Optional: More aggressive rejection when only 1 tag (common source of jumps)
+    boolean singleTag = (mt2Estimate.tagCount == 1);
+    double xyStdDev  = singleTag ? 1.5 : 0.4;   // larger uncertainty with one tag
+    double thetaStdDev = singleTag ? 30.0 : 8.0;
+
+    // Even more rejection if pose looks unreasonable
+    if (xyStdDev > MAX_VISION_XY_STDDEV || thetaStdDev > MAX_VISION_THETA_STDDEV) {
+        return;
+    }
+
+    // 3. Feed to Phoenix 6 pose estimator (handles timing + fusion internally)
+    //    Timestamp comes from FPGA-synchronized Limelight latency
+    addVisionMeasurement(
+        visionPose,
+        mt2Estimate.timestampSeconds,
+        VecBuilder.fill(xyStdDev, xyStdDev, Math.toRadians(thetaStdDev))  // [x,y,theta] std devs
+    );
+
+    // Optional debug output
+    SmartDashboard.putNumber("Vision MT2 Latency", mt2Estimate.latency);
+    SmartDashboard.putNumber("Vision Tag Count", mt2Estimate.tagCount);
+    SmartDashboard.putNumber("Vision Avg Area", mt2Estimate.avgTagArea);
+    SmartDashboard.putString("Vision Pose", visionPose.toString());
 }
 }
