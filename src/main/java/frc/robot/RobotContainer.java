@@ -26,6 +26,7 @@ import frc.robot.Commands.ShooterCMD;
 import frc.robot.Commands.StopEverything;
 import frc.robot.Commands.StopIntakeCMD;
 import frc.robot.Commands.ZeroGyro;
+import frc.robot.Commands.Vision.AimCenterHub;
 import frc.robot.Commands.Vision.AlignToHUBPairedTagFieldRelativePose3D;
 import frc.robot.Vision.VisionContainer;
 import frc.robot.generated.TunerConstants;
@@ -119,7 +120,7 @@ public class RobotContainer {
             // Reset the field-centric heading on left bumper press.
             driveController.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
             drivetrain.registerTelemetry(logger::telemeterize);
-            driveController.rightBumper().onTrue(new AlignToHUBPairedTagFieldRelativePose3D(m_VisionContainer, drivetrain, MaxSpeed, MaxAngularRate, operatorController, MaxSpeed));
+            driveController.rightBumper().toggleOnTrue(new AimCenterHub(drivetrain, driveController, MaxSpeed, MaxAngularRate));
     
             // operatorController.povDown().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
             // operatorController.povUp().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
