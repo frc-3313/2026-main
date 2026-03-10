@@ -7,9 +7,7 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.HardwareLimitSwitchConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
@@ -26,11 +24,8 @@ public class Climb extends SubsystemBase {
 
   private double newTargetPositionLeft = 0;
 
-  private final StateMachine stateMachine;
 
-  public Climb(StateMachine _stateMachine) {
-
-    stateMachine = _stateMachine;
+  public Climb() {
 
     /*
      * -----------------------------

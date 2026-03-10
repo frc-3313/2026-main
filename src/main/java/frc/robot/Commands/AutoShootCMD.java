@@ -5,14 +5,12 @@
 package frc.robot.Commands;
 
 
-import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.constants.AgitatorConstants;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Agitator;
-import frc.robot.subsystems.StateMachine;
 import frc.robot.constants.shooterConstants;
 
 public class AutoShootCMD extends Command 
@@ -21,10 +19,8 @@ public class AutoShootCMD extends Command
   public Timer timer;
   Shooter shooter;
   Agitator agitator;
-  private StateMachine stateMachine;
   private double speed;
-  public AutoShootCMD(Shooter shooter, Agitator agitator, StateMachine stateMachine, double speed) {
-    this.stateMachine = stateMachine;
+  public AutoShootCMD(Shooter shooter, Agitator agitator, double speed) {
     this.agitator = agitator;
     this.shooter = shooter;
     this.speed = speed;

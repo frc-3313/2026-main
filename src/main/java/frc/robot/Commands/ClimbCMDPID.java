@@ -6,7 +6,6 @@ package frc.robot.Commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.Climb;
-import frc.robot.subsystems.StateMachine;
 
 public class ClimbCMDPID extends Command 
 {
@@ -15,9 +14,7 @@ public class ClimbCMDPID extends Command
 
 
   boolean climberHasStarted;
-  private StateMachine stateMachine;
-  public ClimbCMDPID(Climb climber, StateMachine stateMachine, double targetPositionLeft, double targetPositionRight) {
-    this.stateMachine = stateMachine;
+  public ClimbCMDPID(Climb climber, double targetPositionLeft, double targetPositionRight) {
     this.climber = climber;
     this.targetPositionLeft = targetPositionLeft;
 
