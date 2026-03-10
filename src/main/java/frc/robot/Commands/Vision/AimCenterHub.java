@@ -44,7 +44,7 @@ public class AimCenterHub extends Command {
         this.maxAngularRate = maxAngularRate;
 
         rotationPID.enableContinuousInput(-Math.PI, Math.PI);
-        rotationPID.setTolerance(Math.toRadians(1.0));
+        rotationPID.setTolerance(Math.toRadians(.1));
 
         addRequirements(drivetrain);
     }
