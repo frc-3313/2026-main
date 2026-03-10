@@ -17,7 +17,7 @@ public class AimCenterHub extends Command {
 
     private final CommandXboxController driveController;
     
-        private final PIDController rotationPID = new PIDController(5, 0, 0.2);
+        private final PIDController rotationPID = new PIDController(4, 0.1, 0.2);
     
         private final SlewRateLimiter xLimiter = new SlewRateLimiter(3);
         private final SlewRateLimiter yLimiter = new SlewRateLimiter(3);
@@ -25,7 +25,7 @@ public class AimCenterHub extends Command {
         private final double MaxAngularRate;
         private final LinearFilter distanceFilter = LinearFilter.movingAverage(10);
     
-        private static final Translation2d BLUE_HUB = new Translation2d(8.27, 4.12);
+        private static final Translation2d BLUE_HUB = new Translation2d(4.5, 3.93);
     
         private static final double FIELD_LENGTH = 16.54;
         private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric();
@@ -77,7 +77,15 @@ public class AimCenterHub extends Command {
         double targetAngle = Math.atan2(toHub.getY(), toHub.getX());
 
         double currentAngle = robotPose.getRotation().getRadians();
+        if(currentAngle > 0)
+        {
+            currentAngle -= Math.PI;
+        }
+        else
+        {
+            currentAngle += Math.PI;
 
+        }
         double omega = rotationPID.calculate(currentAngle, targetAngle);
 
         // rotation feedforward
@@ -87,17 +95,17 @@ public class AimCenterHub extends Command {
         double vx = 0;
         if(Math.abs(driveController.getLeftX()) >.1) 
         {
-            vx = yLimiter.calculate(-driveController.getLeftX()* maxSpeed);
+            vx = xLimiter.calculate(-driveController.getLeftX()* maxSpeed);
         }
 
         double vy = 0;
-        if(Math.abs(driveController.getLeftY()) >.1) 
+        if(Math.abs(-driveController.getLeftY()) >.1) 
         {
-            vy = yLimiter.calculate(-driveController.getLeftY()* maxSpeed);
+            vy = yLimiter.calculate(driveController.getLeftY()* maxSpeed);
         }
         drivetrain.setControl(
-            drive.withVelocityX(vx)
-                .withVelocityY(vy)
+            drive.withVelocityX(vy)
+                .withVelocityY(vx)
                 .withRotationalRate(omega)
         );
         SmartDashboard.putNumber("Distance To Hub (m)", filteredDistance);

@@ -56,7 +56,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 // Tune these rejection thresholds based on testing (start conservative)
 private static final double MAX_VISION_XY_STDDEV = 0.25;   // meters (reject if worse than this)
 private static final double MAX_VISION_THETA_STDDEV = 10.0; // degrees
-private static final double MIN_TAG_AREA = 0.3;             // approximate area threshold to trust
+private static final double MIN_TAG_AREA = 0.1;             // approximate area threshold to trust
 private static final int MIN_VALID_TAGS = 1;                // usually 1+ for MT2
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
@@ -359,14 +359,11 @@ private static final int MIN_VALID_TAGS = 1;                // usually 1+ for MT
         if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
         {   
            newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(Math.PI));
-            //getPigeon2().setYaw(180);
 
         }
         else
         {
             newPose = new Pose2d(pose.getX(), pose.getY(), new Rotation2d(0));
-            //getPigeon2().setYaw(0);
-
         }
         
         this.resetPose(newPose);
@@ -469,16 +466,17 @@ public double getDriveX(double input)
     @Override
     public void periodic() {
     // Ensure operator perspective matches alliance, and only changes on disable or first run
-    if (!m_hasAppliedOperatorPerspective || DriverStation.isDisabled()) {
-        DriverStation.getAlliance().ifPresent(allianceColor -> {
-            setOperatorPerspectiveForward(
-                allianceColor == Alliance.Red
-                    ? kRedAlliancePerspectiveRotation   // 180° for Red
-                    : kBlueAlliancePerspectiveRotation  // 0° for Blue
-            );
-            m_hasAppliedOperatorPerspective = true;
-        });
-    }
+        if (!m_hasAppliedOperatorPerspective || DriverStation.isDisabled()) {
+            DriverStation.getAlliance().ifPresent(allianceColor -> {
+                setOperatorPerspectiveForward(
+                    allianceColor == Alliance.Red
+                        ? kRedAlliancePerspectiveRotation   // 180° for Red
+                        : kBlueAlliancePerspectiveRotation  // 0° for Blue
+                );
+                m_hasAppliedOperatorPerspective = true;
+            });
+        }
+        System.out.println("in periodic)");
     updateVisionPoseWithMegaTag2();
 
     field2d.setRobotPose(getState().Pose);
@@ -598,6 +596,8 @@ public double getDriveX(double input)
  * Call this every ~20-50 ms in periodic().
  */
 public void updateVisionPoseWithMegaTag2() {
+                                System.out.println("in updateVisionPoseWithMegaTag2");
+
     // 1. Feed current robot yaw to Limelight for MegaTag2 fusion (critical!)
     double currentYawDeg = getState().Pose.getRotation().getDegrees();
     LimelightHelpers.SetRobotOrientation(
@@ -611,13 +611,16 @@ public void updateVisionPoseWithMegaTag2() {
         LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(VisionConstants.LEFT);
 
     if (mt2Estimate == null ) {
+                            System.out.println("rejected due to mt2estimate null");
+
         return;  // no valid data this cycle
     }
 
     // Basic quality filters (tune these!)
     if (mt2Estimate.tagCount < MIN_VALID_TAGS ||
-        mt2Estimate.avgTagArea < MIN_TAG_AREA ||
         mt2Estimate.pose == null) {
+                    System.out.println("rejected due to valid tags");
+
         return;
     }
 
@@ -627,11 +630,6 @@ public void updateVisionPoseWithMegaTag2() {
     boolean singleTag = (mt2Estimate.tagCount == 1);
     double xyStdDev  = singleTag ? 1.5 : 0.4;   // larger uncertainty with one tag
     double thetaStdDev = singleTag ? 30.0 : 8.0;
-
-    // Even more rejection if pose looks unreasonable
-    if (xyStdDev > MAX_VISION_XY_STDDEV || thetaStdDev > MAX_VISION_THETA_STDDEV) {
-        return;
-    }
 
     // 3. Feed to Phoenix 6 pose estimator (handles timing + fusion internally)
     //    Timestamp comes from FPGA-synchronized Limelight latency
