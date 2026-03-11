@@ -299,8 +299,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 m_hasAppliedOperatorPerspective = true;
             });
         }
-        updateVisionPoseWithMegaTag2();
-        
+        //updateVisionPoseWithMegaTag2();
+        limlightVision();
 
         field2d.setRobotPose(getState().Pose);
         SmartDashboard.putData("field", field2d);
@@ -372,188 +372,125 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public Optional<Pose2d> samplePoseAt(double timestampSeconds) {
         return super.samplePoseAt(Utils.fpgaToCurrentTime(timestampSeconds));
     }
+    
+    public void limlightVision()
+    {
 
-    /**
-     * Updates the robot pose estimator with a fresh MegaTag2 measurement from Limelight.
-     * Call this every ~20-50 ms in periodic().
-     */
-    public void updateVisionPoseWithMegaTag2() {
-
-        // 1. Feed current robot yaw to Limelight for MegaTag2 fusion (critical!)
-        //double currentYawDeg = getState().Pose.getRotation().getDegrees();
-        double yaw = MathUtil.inputModulus(
-            getPigeon2().getYaw().getValueAsDouble(),
-            -180,
-            180
-        );
+        double headingDeg = getState().Pose.getRotation().getDegrees();
+        double omegaRps = Units.radiansToRotations(getState().Speeds.omegaRadiansPerSecond);
 
         LimelightHelpers.SetRobotOrientation(
             VisionConstants.LEFT,
-            yaw,
-            0,0,0,0,0
-        );
+            headingDeg, 0, 0, 0, 0, 0);
+        LimelightHelpers.SetRobotOrientation(
+            VisionConstants.RIGHT,
+            headingDeg, 0, 0, 0, 0, 0);
 
-        // 2. Get the latest MegaTag2 estimate (WPILib blue-origin coordinate frame)
-        LimelightHelpers.PoseEstimate mt2 = 
-            LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(VisionConstants.LEFT);
-
-        if (mt2 == null ) {
-            return;  // no valid data this cycle
-        }
-        if(mt2.tagCount == 0)
+        var llMeasurementLeft =
+            LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(
+                VisionConstants.LEFT);
+        var llMeasurementRight =
+            LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(
+                VisionConstants.RIGHT);
+        boolean rejectPoseLeft = false;
+        boolean rejectPoseRight = false;
+        double fieldLength = 16.54;  // update per season
+        double fieldWidth  = 8.21;
+        if (llMeasurementLeft != null && Math.abs(omegaRps) < 2.0) 
         {
-            return;
+            // Must see at least one tag
+            if (llMeasurementLeft.tagCount == 0) {
+                rejectPoseLeft = true;
+            }
+
+            // If only one tag, reject high ambiguity
+            if (llMeasurementLeft.tagCount == 1 &&
+                llMeasurementLeft.avgTagArea < .05)
+            {
+                rejectPoseLeft = true;
+            }
+
+            // Reject unrealistic Z height (meters)
+            // if (Math.abs(llMeasurementLeft.pose.getZ()) > 0.5) {
+            //     rejectPoseLeft = true;
+            // }
+            if (llMeasurementLeft.pose.getX() < 0.0 ||
+            llMeasurementLeft.pose.getX() > fieldLength ||
+            llMeasurementLeft.pose.getY() < 0.0 ||
+            llMeasurementLeft.pose.getY() > fieldWidth) {
+            rejectPoseLeft = true;
+            }
+            if(llMeasurementLeft.pose.getX() == 0 && llMeasurementLeft.pose.getY() == 0)
+                rejectPoseLeft = true;
         }
-        if (mt2.avgTagDist > 7.0) 
+        
+        if (llMeasurementRight != null && Math.abs(omegaRps) < 2.0) 
         {
-            return;
-        }
-        double yawError = Math.abs(
-            mt2.pose.getRotation()
-                .minus(getState().Pose.getRotation())
-                .getDegrees()
-        );
 
-        if (yawError > 15) {
-            return;
-        }
-        ChassisSpeeds speeds = getState().Speeds;
+            // Must see at least one tag
+            if (llMeasurementRight.tagCount == 0) {
+                rejectPoseRight = true;
+            }
 
-        double velocity = Math.hypot(
-            speeds.vxMetersPerSecond,
-            speeds.vyMetersPerSecond
-        );
+            // If only one tag, reject high ambiguity
+            if (llMeasurementRight.tagCount == 1 &&
+                llMeasurementRight.avgTagArea < .05)
+            {
+                rejectPoseRight = true;
+            }
 
-        if (velocity > 4.0) {
-            return;
+            // Reject unrealistic Z height (meters)
+            // if (Math.abs(llMeasurementRight.pose.getZ()) > 0.5) {
+            //     rejectPoseRight = true;
+            // }
+             if (llMeasurementRight.pose.getX() < 0.0 ||
+            llMeasurementRight.pose.getX() > fieldLength ||
+            llMeasurementRight.pose.getY() < 0.0 ||
+            llMeasurementRight.pose.getY() > fieldWidth) {
+            rejectPoseRight = true;
+            }
+            if(llMeasurementLeft.pose.getX() == 0 && llMeasurementLeft.pose.getY() == 0)
+                rejectPoseRight = true;
         }
-        // Optional: More aggressive rejection when only 1 tag (common source of jumps)
-        boolean singleTag = (mt2.tagCount == 1);
-        double xyStdDev = computeXYStdDev(mt2);
-        if(singleTag && mt2.avgTagArea < .01)
+        // Reject poses outside field boundaries
+        
+        if(!rejectPoseLeft & !rejectPoseRight)
         {
-            return;
-        }
-        Pose2d odomPose = getState().Pose;
 
-        double error = odomPose.getTranslation()
-            .getDistance(mt2.pose.getTranslation());
+            double wLeft = llMeasurementLeft.avgTagArea;
+            double wRight = llMeasurementRight.avgTagArea;
 
-        if (error > 2.0) {
-            return; // reject vision jump >2 meters
-        }
-        if (Math.abs(getState().Speeds.omegaRadiansPerSecond) > 2.0) {
-            return;
-        }
-        // 3. Feed to Phoenix 6 pose estimator (handles timing + fusion internally)
-        //    Timestamp comes from FPGA-synchronized Limelight latency
+            double x =
+                (llMeasurementLeft.pose.getX()*wLeft +
+                llMeasurementRight.pose.getX()*wRight) /
+                (wLeft + wRight);
 
-        addVisionMeasurement(
-            mt2.pose,
-            mt2.timestampSeconds,
-            VecBuilder.fill(xyStdDev, xyStdDev, 99999999)
-        );
-        // Optional debug output
-        SmartDashboard.putNumber("Vision MT2 Latency", mt2.latency);
-        SmartDashboard.putNumber("Vision Tag Count", mt2.tagCount);
-        SmartDashboard.putNumber("Vision Avg Area", mt2.avgTagArea);
-        SmartDashboard.putString("Vision Pose", mt2.toString());
+            double y =
+                (llMeasurementLeft.pose.getY()*wLeft +
+                llMeasurementRight.pose.getY()*wRight) /
+                (wLeft + wRight);
+
+            var fusedPose = new Pose2d(x, y, getState().Pose.getRotation());
+            var timestamp = Math.min(llMeasurementLeft.timestampSeconds, llMeasurementRight.timestampSeconds);
+            addVisionMeasurement(
+                fusedPose,
+                timestamp);
+        }
+        else if (!rejectPoseLeft) {
+            var fusedPose = new Pose2d(llMeasurementLeft.pose.getX(), llMeasurementLeft.pose.getY(), getState().Pose.getRotation());
+            addVisionMeasurement(
+                fusedPose,
+                llMeasurementLeft.timestampSeconds);
+        }
+        else if(!rejectPoseRight)
+        {
+            var fusedPose = new Pose2d(llMeasurementRight.pose.getX(), llMeasurementRight.pose.getY(), getState().Pose.getRotation());
+            addVisionMeasurement(
+                fusedPose,
+                llMeasurementRight.timestampSeconds);
+        }
+        
     }
-    private double computeXYStdDev(LimelightHelpers.PoseEstimate mt2) {
-
-        // Base uncertainty
-        double baseStdDev;
-
-        if (mt2.tagCount >= 2) {
-            baseStdDev = 0.1;   // multi-tag very reliable
-        } else {
-            baseStdDev = 1.0;    // single tag less reliable
-        }
-
-        // Scale with tag distance
-        double distScale = Math.max(1.0, mt2.avgTagDist / 2.0);
-
-        // Scale with tag area (bigger tag = closer = better)
-        double areaScale = 1.0;
-        if (mt2.avgTagArea > 0.2) areaScale = 0.5;
-        else if (mt2.avgTagArea > 0.1) areaScale = 0.7;
-        else if (mt2.avgTagArea < 0.05) areaScale = 1.5;
-
-        // Scale with robot speed (fast robot = less reliable vision)
-        ChassisSpeeds speeds = getState().Speeds;
-        double robotSpeed = Math.hypot(
-            speeds.vxMetersPerSecond,
-            speeds.vyMetersPerSecond
-        );
-
-        double motionScale = 1.0 + (robotSpeed * 0.5);
-
-        double std = baseStdDev * distScale * areaScale * motionScale;
-
-        // Clamp to reasonable range
-        std = MathUtil.clamp(std, 0.1, 4.0);
-
-        return std;
-    }
-    /**
-     * Multi-camera MegaTag fusion.
-     * NOT currently called. If a second Limelight is added,
-     * call this instead of updateVisionPoseWithMegaTag2().
-     */
-    public void updateVisionPoseWithMultiCameraMegaTag() {
-
-        double yaw = MathUtil.inputModulus(
-            getPigeon2().getYaw().getValueAsDouble(),
-            -180,
-            180
-        );
-
-        LimelightHelpers.SetRobotOrientation(VisionConstants.LEFT, yaw,0,0,0,0,0);
-        LimelightHelpers.SetRobotOrientation(VisionConstants.RIGHT, yaw,0,0,0,0,0);
-
-        LimelightHelpers.PoseEstimate left =
-            LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(VisionConstants.LEFT);
-
-        LimelightHelpers.PoseEstimate right =
-            LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(VisionConstants.RIGHT);
-
-        if(left == null && right == null) return;
-
-        Pose2d fusedPose;
-        double timestamp;
-
-        if(left != null && right != null) {
-
-            double x = (left.pose.getX() + right.pose.getX()) / 2.0;
-            double y = (left.pose.getY() + right.pose.getY()) / 2.0;
-
-            fusedPose = new Pose2d(x, y, getState().Pose.getRotation());
-            timestamp = Math.min(left.timestampSeconds, right.timestampSeconds);
-
-        } else if(left != null) {
-
-            fusedPose = new Pose2d(
-                left.pose.getX(),
-                left.pose.getY(),
-                getState().Pose.getRotation()
-            );
-            timestamp = left.timestampSeconds;
-
-        } else {
-
-            fusedPose = new Pose2d(
-                right.pose.getX(),
-                right.pose.getY(),
-                getState().Pose.getRotation()
-            );
-            timestamp = right.timestampSeconds;
-        }
-
-        addVisionMeasurement(
-            fusedPose,
-            timestamp,
-            VecBuilder.fill(0.5,0.5,99999999)
-        );
-    }
+    
 
 }

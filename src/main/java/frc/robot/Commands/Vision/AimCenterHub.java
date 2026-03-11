@@ -10,6 +10,9 @@ import edu.wpi.first.math.filter.LinearFilter;
 import edu.wpi.first.math.geometry.*;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+
+import javax.lang.model.util.ElementScanner14;
+
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 public class AimCenterHub extends Command {
@@ -102,8 +105,8 @@ public class AimCenterHub extends Command {
         // Convert field-relative joystick to robot-relative by rotating by -heading
         // This lets the driver push "forward" on the stick and move forward on the field
         // even though we're in robot-centric mode
-        double robotVx = -joyY * maxSpeed; // forward on stick = +X on field
-        double robotVy = -joyX * maxSpeed; // left on stick = +Y on field
+        double robotVx = joyY * maxSpeed; // forward on stick = +X on field
+        double robotVy = joyX * maxSpeed; // left on stick = +Y on field
 
         robotVx = xLimiter.calculate(robotVx);
         robotVy = yLimiter.calculate(robotVy);
@@ -120,6 +123,17 @@ public class AimCenterHub extends Command {
         SmartDashboard.putNumber("Hub/Robot Angle (deg)", Math.toDegrees(currentAngle));
         SmartDashboard.putNumber("Hub/Rotation Output", omega);
         SmartDashboard.putBoolean("Hub/Aimed", rotationPID.atSetpoint());
+        boolean toClose, toFar;
+        if(filteredDistance < 2.5)
+            toClose = false;
+        else
+            toClose = true;
+        if(filteredDistance > 2.9)
+            toFar = false;
+        else
+            toFar = true;
+        SmartDashboard.putBoolean("To Close", toClose);
+        SmartDashboard.putBoolean("To Far", toFar);
     }
 
     @Override
