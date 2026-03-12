@@ -71,9 +71,9 @@ public class AutoShootCMD extends Command
   @Override
   public boolean isFinished() 
   {
-    if(timer.hasElapsed(1)){
-      return true;
-    }
+    // if(timer.hasElapsed(1)){
+    //   return true;
+    // }
     return false;
   }
 
