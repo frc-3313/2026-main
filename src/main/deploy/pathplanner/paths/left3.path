@@ -8,8 +8,8 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 5.63399762752076,
-        "y": 7.42197034400949
+        "x": 4.321376037959669,
+        "y": 7.3434519572953745
       },
       "isLocked": false,
       "linkedName": null
@@ -17,18 +17,23 @@
     {
       "anchor": {
         "x": 7.8073546856465015,
-        "y": 7.4
+        "y": 7.2
       },
       "prevControl": {
-        "x": 5.644756820877818,
-        "y": 7.4219703440041105
+        "x": 6.623843416370107,
+        "y": 7.225100830367734
       },
       "nextControl": null,
       "isLocked": false,
       "linkedName": null
     }
   ],
-  "rotationTargets": [],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.7317939609236221,
+      "rotationDegrees": 180.0
+    }
+  ],
   "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [],
@@ -48,7 +53,7 @@
   "folder": null,
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 180.0
   },
   "useDefaultConstraints": true
 }
