@@ -16,7 +16,7 @@ package frc.robot.constants;
       public static final double LeftCRUISE_VELOCITY = 25;  // Units per 100ms
       public static final double LeftACCELERATION = 25;     // Units per 100ms²
       
-      public static final double LeftMIN_HEIGHT = 0.0;
+      public static final double LeftMIN_HEIGHT = 10.0;
       public static final double LeftMAX_HEIGHT = 60.0;
 
 
