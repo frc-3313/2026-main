@@ -36,7 +36,7 @@ public class IntakeCMD extends Command
   @Override
   public void execute()
   {
-    if(intakeArm.atSetpoint())
+    if(Math.abs(intakeArm.getCurrentPosition())-intakeArmConstants.heightMAX < .05 )
     {
       intake.RunIntake(.03);
       shooter.runIndexer(-.1);
@@ -52,7 +52,7 @@ public class IntakeCMD extends Command
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-    if((intakeArm.atSetpoint()))
+    if(Math.abs(intakeArm.getCurrentPosition())-intakeArmConstants.heightMAX < .05)
     {
      return true;
     } 
