@@ -11,6 +11,25 @@
           }
         },
         {
+          "type": "deadline",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "AutoShooterCMD"
+                }
+              },
+              {
+                "type": "wait",
+                "data": {
+                  "waitTime": 4.0
+                }
+              }
+            ]
+          }
+        },
+        {
           "type": "path",
           "data": {
             "pathName": "right2"
@@ -32,6 +51,36 @@
           "type": "path",
           "data": {
             "pathName": "Intake right"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "StopIntake"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Right 4"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Right 5"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Right 6"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "AutoShooterCMD"
           }
         }
       ]

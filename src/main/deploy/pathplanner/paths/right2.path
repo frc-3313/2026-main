@@ -8,11 +8,11 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.019513641755635,
-        "y": 1.1246381969157766
+        "x": 3.220718667276979,
+        "y": 0.6194619183712962
       },
       "isLocked": false,
-      "linkedName": "Left 2"
+      "linkedName": "Right 1"
     },
     {
       "anchor": {
@@ -20,12 +20,12 @@
         "y": 0.6
       },
       "prevControl": {
-        "x": 2.685978647686834,
-        "y": 1.3720996441281137
+        "x": 2.8745281555016184,
+        "y": 2.027085603042814
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Left 3"
+      "linkedName": "Right 2"
     }
   ],
   "rotationTargets": [],
