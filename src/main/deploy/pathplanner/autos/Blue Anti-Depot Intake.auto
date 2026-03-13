@@ -5,15 +5,15 @@
     "data": {
       "commands": [
         {
-          "type": "named",
+          "type": "path",
           "data": {
-            "name": "AutoShooterCMD"
+            "pathName": "BA1"
           }
         },
         {
           "type": "path",
           "data": {
-            "pathName": "BA1"
+            "pathName": "BA1.5"
           }
         },
         {
