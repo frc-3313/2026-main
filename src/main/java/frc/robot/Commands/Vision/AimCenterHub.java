@@ -11,8 +11,6 @@ import edu.wpi.first.math.geometry.*;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
-import javax.lang.model.util.ElementScanner14;
-
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 public class AimCenterHub extends Command {

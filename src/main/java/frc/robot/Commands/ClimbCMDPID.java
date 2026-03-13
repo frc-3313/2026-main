@@ -14,7 +14,7 @@ public class ClimbCMDPID extends Command
 
 
   boolean climberHasStarted;
-  public ClimbCMDPID(Climb climber, double targetPositionLeft, double targetPositionRight) {
+  public ClimbCMDPID(Climb climber, double targetPositionLeft) {
     this.climber = climber;
     this.targetPositionLeft = targetPositionLeft;
 

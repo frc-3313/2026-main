@@ -11,9 +11,22 @@
           }
         },
         {
-          "type": "named",
+          "type": "deadline",
           "data": {
-            "name": "AutoShooterCMD"
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "AutoShooterCMD"
+                }
+              },
+              {
+                "type": "wait",
+                "data": {
+                  "waitTime": 4.0
+                }
+              }
+            ]
           }
         },
         {
@@ -47,9 +60,28 @@
           }
         },
         {
+          "type": "deadline",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "AutoShooterCMD"
+                }
+              },
+              {
+                "type": "wait",
+                "data": {
+                  "waitTime": 0.0
+                }
+              }
+            ]
+          }
+        },
+        {
           "type": "named",
           "data": {
-            "name": "AutoShooterCMD"
+            "name": "ClimbUp"
           }
         },
         {
@@ -61,7 +93,7 @@
         {
           "type": "named",
           "data": {
-            "name": "Climb"
+            "name": "ClimbDown"
           }
         }
       ]
