@@ -23,9 +23,21 @@
           }
         },
         {
+          "type": "named",
+          "data": {
+            "name": "AutoIntakeCMD"
+          }
+        },
+        {
           "type": "path",
           "data": {
             "pathName": "Mid-1B"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "StopIntake"
           }
         },
         {
@@ -35,9 +47,21 @@
           }
         },
         {
+          "type": "named",
+          "data": {
+            "name": "AutoShooterCMD"
+          }
+        },
+        {
           "type": "path",
           "data": {
             "pathName": "Mid-1D"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "Climb"
           }
         }
       ]
