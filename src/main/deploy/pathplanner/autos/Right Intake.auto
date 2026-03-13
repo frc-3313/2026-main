@@ -7,19 +7,19 @@
         {
           "type": "path",
           "data": {
-            "pathName": "BA1"
+            "pathName": "right1"
           }
         },
         {
           "type": "path",
           "data": {
-            "pathName": "BA1.5"
+            "pathName": "right2"
           }
         },
         {
           "type": "path",
           "data": {
-            "pathName": "BA2"
+            "pathName": "right3"
           }
         },
         {
@@ -31,7 +31,7 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Intake BA"
+            "pathName": "Intake right"
           }
         }
       ]
