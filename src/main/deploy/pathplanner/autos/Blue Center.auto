@@ -7,13 +7,37 @@
         {
           "type": "path",
           "data": {
-            "pathName": "ShootingPos BC"
+            "pathName": "Mid-1"
           }
         },
         {
           "type": "named",
           "data": {
             "name": "AutoShooterCMD"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Mid-1A"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Mid-1B"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Mid-1C"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Mid-1D"
           }
         }
       ]
