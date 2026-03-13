@@ -17,6 +17,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import frc.robot.Commands.*;
+import frc.robot.Commands.Auto.AutoShootCMD;
 import frc.robot.Commands.Vision.*;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.*;
