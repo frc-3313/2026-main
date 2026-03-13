@@ -7,12 +7,10 @@ package frc.robot.Commands;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.IntakeArm;
 import frc.robot.subsystems.Shooter;
-import frc.robot.constants.climbConstants;
 import frc.robot.subsystems.Agitator;
 import frc.robot.subsystems.Climb;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Intake;
-import frc.robot.subsystems.StateMachine;
 
 public class StopEverything extends Command 
 {
@@ -23,12 +21,10 @@ public class StopEverything extends Command
   public Climb climb;
   public CommandSwerveDrivetrain drivetrain;
   public Shooter shooter;
-  public StateMachine stateMachine;
 
-  public StopEverything(Intake intake, IntakeArm intakeArm, Agitator agitator, Climb climb, CommandSwerveDrivetrain drivetrain, Shooter shooter, StateMachine stateMachine) {
+  public StopEverything(Intake intake, IntakeArm intakeArm, Agitator agitator, Climb climb, CommandSwerveDrivetrain drivetrain, Shooter shooter) {
     this.intake = intake;
     this.intakeArm = intakeArm;
-    this.stateMachine = stateMachine;
     this.agitator = agitator;
     this.climb = climb;
     this.drivetrain = drivetrain;

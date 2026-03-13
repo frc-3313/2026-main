@@ -5,21 +5,21 @@
     "data": {
       "commands": [
         {
-          "type": "named",
+          "type": "path",
           "data": {
-            "name": "AutoShooterCMD"
+            "pathName": "right1"
           }
         },
         {
           "type": "path",
           "data": {
-            "pathName": "RD1"
+            "pathName": "right2"
           }
         },
         {
           "type": "path",
           "data": {
-            "pathName": "RD2"
+            "pathName": "right3"
           }
         },
         {
@@ -31,7 +31,7 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Intake RD"
+            "pathName": "Intake right"
           }
         }
       ]

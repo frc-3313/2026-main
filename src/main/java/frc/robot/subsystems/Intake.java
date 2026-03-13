@@ -23,12 +23,10 @@ public class Intake extends SubsystemBase
   //Intake Motor Setup
   private final TalonFX intakeMotorLeft = new TalonFX(intakeConstants.intakeLeft, Constants.CANIVORE);
   private final TalonFX intakeMotorRight = new TalonFX(intakeConstants.intakeRight, Constants.CANIVORE);
-  private StateMachine stateMachine;
 
 
-  public Intake(StateMachine stateMachine) 
+  public Intake() 
   {
-    this.stateMachine = stateMachine;
     var TalonFXConfiguration = new TalonFXConfiguration();
     // Configure PID values
     TalonFXConfiguration.Slot0.kP = intakeConstants.kP;

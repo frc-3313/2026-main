@@ -3,7 +3,6 @@ package frc.robot.subsystems;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
-import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -18,11 +17,7 @@ public class Shooter extends SubsystemBase {
     private final TalonFX shooterMotorTwo = new TalonFX(shooterConstants.ShooterLeft);
     private final TalonFX indexerMotorTop = new TalonFX(shooterConstants.IndexerTop);
 
-    private final VelocityVoltage shooterVelocity = new VelocityVoltage(0);
-    private final VelocityVoltage indexerVelocity = new VelocityVoltage(0);
-
     private double targetRPM = 0;
-    private double targetIndexerRPM = 0;
     private final DigitalInput ShooterBeamBreak = new DigitalInput(2);
 
     public Shooter() {
@@ -92,13 +87,11 @@ public class Shooter extends SubsystemBase {
 }
     // INDEXER CONTROL
     public void runIndexer(double rpm) {
-        targetIndexerRPM = rpm;
         indexerMotorTop.set(rpm);
     }
 
     public void stopIndexer() {
       indexerMotorTop.set(0);
-        targetIndexerRPM = 0;
     }
 
     public double getShooterSpeed()

@@ -7,7 +7,6 @@ package frc.robot.Commands;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.Climb;
-import frc.robot.subsystems.StateMachine;
 
 public class ClimbCMDOpenLoop extends Command 
 {
@@ -15,9 +14,7 @@ public class ClimbCMDOpenLoop extends Command
   CommandXboxController opCrontroller;
 
   boolean climberHasStarted;
-  private StateMachine stateMachine;
-  public ClimbCMDOpenLoop(Climb climber, StateMachine stateMachine, CommandXboxController opController) {
-    this.stateMachine = stateMachine;
+  public ClimbCMDOpenLoop(Climb climber, CommandXboxController opController) {
     this.climber = climber;
     this.opCrontroller = opController;
 

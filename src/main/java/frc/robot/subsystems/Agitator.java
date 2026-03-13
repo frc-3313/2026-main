@@ -6,7 +6,6 @@
 package frc.robot.subsystems;
 
 import frc.robot.constants.AgitatorConstants;
-import frc.robot.constants.*;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -20,12 +19,10 @@ public class Agitator extends SubsystemBase
 
   //Intake Motor Setup
   private final TalonFX agitatorMotor = new TalonFX(AgitatorConstants.agitatorMotor_ID);
-  private StateMachine stateMachine;
 
 
-  public Agitator(StateMachine stateMachine) 
+  public Agitator() 
   {
-    this.stateMachine = stateMachine;
     var TalonFXConfiguration = new TalonFXConfiguration();
     // Configure PID values
     TalonFXConfiguration.Slot0.kP = AgitatorConstants.kP;

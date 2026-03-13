@@ -1,11 +1,7 @@
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.*;
-
 import java.util.Optional;
 import java.util.function.Supplier;
-
-import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
@@ -22,11 +18,10 @@ import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
@@ -39,7 +34,6 @@ import edu.wpi.first.wpilibj.Notifier;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Subsystem;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.LimelightHelpers;
 import frc.robot.constants.Constants.*;
 import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
@@ -53,19 +47,12 @@ import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
  */
 public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Subsystem {
 
-// Tune these rejection thresholds based on testing (start conservative)
-private static final double MAX_VISION_XY_STDDEV = 0.25;   // meters (reject if worse than this)
-private static final double MAX_VISION_THETA_STDDEV = 10.0; // degrees
-private static final double MIN_TAG_AREA = 0.1;             // approximate area threshold to trust
-private static final int MIN_VALID_TAGS = 1;                // usually 1+ for MT2
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
     private double m_lastSimTime;
-    private Optional<Alliance> alliance;
-    private SwerveSetpointGenerator setpointGenerator;
+     private SwerveSetpointGenerator setpointGenerator;
     private SwerveSetpoint previousSetpoint;
     private final SwerveRequest.ApplyRobotSpeeds m_pathApplyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
-    private final SwerveRequest.ApplyFieldSpeeds m_pathApplyFieldSpeeds = new SwerveRequest.ApplyFieldSpeeds();
     private final ModuleRequest moduleRequest = new ModuleRequest().withEnableFOC(true);
     /* Blue alliance sees forward as 0 degrees (toward red alliance wall) */
     private static final Rotation2d kBlueAlliancePerspectiveRotation = Rotation2d.kZero;
@@ -75,85 +62,9 @@ private static final int MIN_VALID_TAGS = 1;                // usually 1+ for MT
     private boolean m_hasAppliedOperatorPerspective = false;
 
     /* Swerve requests to apply during SysId characterization */
-    private final SwerveRequest.SysIdSwerveTranslation m_translationCharacterization = new SwerveRequest.SysIdSwerveTranslation();
-    private final SwerveRequest.SysIdSwerveSteerGains m_steerCharacterization = new SwerveRequest.SysIdSwerveSteerGains();
-    private final SwerveRequest.SysIdSwerveRotation m_rotationCharacterization = new SwerveRequest.SysIdSwerveRotation();
     public static final AprilTagFieldLayout fieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
     private final Field2d field2d = new Field2d();
 
-    /* SysId routine for characterizing translation. This is used to find PID gains for the drive motors. */
-    private final SysIdRoutine m_sysIdRoutineTranslation = new SysIdRoutine(
-        new SysIdRoutine.Config(
-            null,        // Use default ramp rate (1 V/s)
-            Volts.of(4), // Reduce dynamic step voltage to 4 V to prevent brownout
-            null,        // Use default timeout (10 s)
-            // Log state with SignalLogger class
-            state -> SignalLogger.writeString("SysIdTranslation_State", state.toString())
-        ),
-        new SysIdRoutine.Mechanism(
-            output -> setControl(m_translationCharacterization.withVolts(output)),
-            null,
-            this
-        )
-    );
-
-
-    /* SysId routine for characterizing steer. This is used to find PID gains for the steer motors. */
-    private final SysIdRoutine m_sysIdRoutineSteer = new SysIdRoutine(
-        new SysIdRoutine.Config(
-            null,        // Use default ramp rate (1 V/s)
-            Volts.of(7), // Use dynamic voltage of 7 V
-            null,        // Use default timeout (10 s)
-            // Log state with SignalLogger class
-            state -> SignalLogger.writeString("SysIdSteer_State", state.toString())
-        ),
-        new SysIdRoutine.Mechanism(
-            volts -> setControl(m_steerCharacterization.withVolts(volts)),
-            null,
-            this
-        )
-    );
-
-    /*
-     * SysId routine for characterizing rotation.
-     * This is used to find PID gains for the FieldCentricFacingAngle HeadingController.
-     * See the documentation of SwerveRequest.SysIdSwerveRotation for info on importing the log to SysId.
-     */
-    private final SysIdRoutine m_sysIdRoutineRotation = new SysIdRoutine(
-        new SysIdRoutine.Config(
-            /* This is in radians per second², but SysId only supports "volts per second" */
-            Volts.of(Math.PI / 6).per(Second),
-            /* This is in radians per second, but SysId only supports "volts" */
-            Volts.of(Math.PI),
-            null, // Use default timeout (10 s)
-            // Log state with SignalLogger class
-            state -> SignalLogger.writeString("SysIdRotation_State", state.toString())
-        ),
-        new SysIdRoutine.Mechanism(
-            output -> {
-                /* output is actually radians per second, but SysId only supports "volts" */
-                setControl(m_rotationCharacterization.withRotationalRate(output.in(Volts)));
-                /* also log the requested output for SysId */
-                SignalLogger.writeDouble("Rotational_Rate", output.in(Volts));
-            },
-            null,
-            this
-        )
-    );
-    
-    /* The SysId routine to test */
-    private SysIdRoutine m_sysIdRoutineToApply = m_sysIdRoutineTranslation;
-
-    /**
-     * Constructs a CTRE SwerveDrivetrain using the specified constants.
-     * <p>
-     * This constructs the underlying hardware devices, so users should not construct
-     * the devices themselves. If they need the devices, they can access them through
-     * getters in the classes.
-     *
-     * @param drivetrainConstants   Drivetrain-wide constants for the swerve drive
-     * @param modules               Constants for each specific module
-     */
     public CommandSwerveDrivetrain(
         SwerveDrivetrainConstants drivetrainConstants,
         SwerveModuleConstants<?, ?, ?>... modules
@@ -311,8 +222,11 @@ private static final int MIN_VALID_TAGS = 1;                // usually 1+ for MT
                     SmartDashboard.putNumber("PP vy", speeds.vyMetersPerSecond);
                     SmartDashboard.putNumber("Gyro Deg", getState().Pose.getRotation().getDegrees());
 
-                setControl(m_pathApplyRobotSpeeds.withSpeeds(applyAllianceTransformation(speeds)));
-            },
+                setControl(
+                    m_pathApplyRobotSpeeds.withSpeeds(speeds)
+                        .withWheelForceFeedforwardsX(ff.robotRelativeForcesXNewtons())
+                        .withWheelForceFeedforwardsY(ff.robotRelativeForcesYNewtons())
+                );            },
                 // setControl(m_pathApplyRobotSpeeds.withSpeeds(speeds)
                 // .withWheelForceFeedforwardsX(ff.robotRelativeForcesXNewtons())
                 // .withWheelForceFeedforwardsY(ff.robotRelativeForcesYNewtons())),
@@ -335,22 +249,6 @@ private static final int MIN_VALID_TAGS = 1;                // usually 1+ for MT
         }
     }
 
-    private ChassisSpeeds applyAllianceTransformation(ChassisSpeeds speeds) {
-        alliance = DriverStation.getAlliance();
-    if (alliance.isPresent() && alliance.get() == Alliance.Red) {
-        return new ChassisSpeeds(
-            speeds.vxMetersPerSecond,
-            speeds.vyMetersPerSecond,
-            speeds.omegaRadiansPerSecond
-        );
-    } else {
-        return speeds;
-    }
-}
-    private SlewRateLimiter x_speedLimiter = new SlewRateLimiter(6.0);
-    private SlewRateLimiter y_speedLimiter = new SlewRateLimiter(6.0);
-    private SlewRateLimiter rot_speedLimiter = new SlewRateLimiter(6.0);
-
     public void zeroGyro()
     {
         var swerveState = super.getState();
@@ -369,69 +267,7 @@ private static final int MIN_VALID_TAGS = 1;                // usually 1+ for MT
         this.resetPose(newPose);
     }
 
-    public void zeroGyroAuto() {
-        var pose = getState().Pose;
-        resetPose(new Pose2d(
-            pose.getX(),
-            pose.getY(),
-            new Rotation2d()
-        ));
-    }
-
-
-public double getDriveX(double input)
-  {
-    if (input > .1)
-    {    
-        double speed = (input - .1 )/.9;
-        speed = speed * Math.abs(speed);
-        return x_speedLimiter.calculate(speed);
-    }
-    else if (input < -.1)
-    {    
-        double speed = (input + .1 )/.9;
-        speed = speed * Math.abs(speed);
-        return x_speedLimiter.calculate(speed);
-    }
-    else
-        return x_speedLimiter.calculate(0);
-  }
-  public double getDriveY(double input)
-  {
-    if (input > .1)
-    {    
-        double speed = (input - .1 )/.9;
-        speed = speed * Math.abs(speed);
-        return y_speedLimiter.calculate(speed);
-    }
-    else if (input < -.1)
-    {    
-        double speed = (input + .1 )/.9;
-        speed = speed * Math.abs(speed);
-        return y_speedLimiter.calculate(speed);
-    }
-    else
-        return y_speedLimiter.calculate(0);
-}
- 
-  public double getDriveRot(double input)
-  {
-    if (input > .1)
-    {    
-        double speed = (input - .1 )/.9;
-        speed = speed * Math.abs(speed);
-        return rot_speedLimiter.calculate(speed);
-    }
-    else if (input < -.1)
-    {    
-        double speed = (input + .1 )/.9;
-        speed = speed * Math.abs(speed);
-        return rot_speedLimiter.calculate(speed);
-    }
-    else
-        return rot_speedLimiter.calculate(0);
-}
-    /**
+      /**
      * Returns a command that applies the specified control request to this swerve drivetrain.
      *
      * @param request Function returning the request to apply
@@ -439,28 +275,6 @@ public double getDriveX(double input)
      */
     public Command applyRequest(Supplier<SwerveRequest> request) {
         return run(() -> this.setControl(request.get()));
-    }
-
-    /**
-     * Runs the SysId Quasistatic test in the given direction for the routine
-     * specified by {@link #m_sysIdRoutineToApply}.
-     *
-     * @param direction Direction of the SysId Quasistatic test
-     * @return Command to run
-     */
-    public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
-        return m_sysIdRoutineToApply.quasistatic(direction);
-    }
-
-    /**
-     * Runs the SysId Dynamic test in the given direction for the routine
-     * specified by {@link #m_sysIdRoutineToApply}.
-     *
-     * @param direction Direction of the SysId Dynamic test
-     * @return Command to run
-     */
-    public Command sysIdDynamic(SysIdRoutine.Direction direction) {
-        return m_sysIdRoutineToApply.dynamic(direction);
     }
 
     @Override
@@ -476,17 +290,17 @@ public double getDriveX(double input)
                 m_hasAppliedOperatorPerspective = true;
             });
         }
-        System.out.println("in periodic)");
-    updateVisionPoseWithMegaTag2();
+        //updateVisionPoseWithMegaTag2();
+        limlightVision();
 
-    field2d.setRobotPose(getState().Pose);
-    SmartDashboard.putData("field", field2d);
-    SmartDashboard.putBoolean("alliance is blue",
+        field2d.setRobotPose(getState().Pose);
+        SmartDashboard.putData("field", field2d);
+        SmartDashboard.putBoolean("alliance is blue",
         DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Blue);
-    SmartDashboard.putNumber("yaw", getPigeon2().getYaw().getValueAsDouble());
-    SmartDashboard.putNumber("pose set", getState().Pose.getRotation().getDegrees());
-    SmartDashboard.putNumber("PP vy", getState().Speeds.vyMetersPerSecond);
-}
+        SmartDashboard.putNumber("yaw", getPigeon2().getYaw().getValueAsDouble());
+        SmartDashboard.putNumber("pose set", getState().Pose.getRotation().getDegrees());
+        SmartDashboard.putNumber("PP vy", getState().Speeds.vyMetersPerSecond);
+    }
 
 
     private void startSimThread() {
@@ -549,100 +363,125 @@ public double getDriveX(double input)
     public Optional<Pose2d> samplePoseAt(double timestampSeconds) {
         return super.samplePoseAt(Utils.fpgaToCurrentTime(timestampSeconds));
     }
-       public void updateVisionOdometry()
-  {
-    boolean doRejectUpdate = false;
-
-    //SmartDashboard.putBoolean("Limelight 2", LimelightHelpers.getTV(Constants.Limelight.LEFT));
-    LimelightHelpers.SetRobotOrientation(VisionConstants.LEFT, getState().Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
-    LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(VisionConstants.LEFT);
-    if (mt2 != null)
+    
+    public void limlightVision()
     {
-        if(Math.abs(getPigeon2().getAngularVelocityZWorld().getValueAsDouble()) > 720) // if our angular velocity is greater than 720 degrees per second, ignore vision updates
-        {
-            doRejectUpdate = true;
-        }
-        if(mt2.tagCount == 0)
-        {
-            doRejectUpdate = true;
-        }
-        if(!doRejectUpdate)
-        {
-            boolean tv = LimelightHelpers.getTV(VisionConstants.LEFT);
-            double tx = LimelightHelpers.getTX(VisionConstants.LEFT);
-            int tid = (int)LimelightHelpers.getFiducialID(VisionConstants.LEFT); // Target ID (AprilTag)
-            Pose2d pose = mt2.pose;
-            // Check if a valid target is detected
-            if (tv) 
-            {
 
-                // Get the target's known pose
-                Optional<Pose3d> targetPose = fieldLayout.getTagPose(tid);
-                if (targetPose.isPresent())
-                {
-                    pose = new Pose2d(pose.getX(), pose.getY(), targetPose.get().getRotation().toRotation2d().minus(Rotation2d.fromDegrees(tx)));
-                }
+        double headingDeg = getState().Pose.getRotation().getDegrees();
+        double omegaRps = Units.radiansToRotations(getState().Speeds.omegaRadiansPerSecond);
 
+        LimelightHelpers.SetRobotOrientation(
+            VisionConstants.LEFT,
+            headingDeg, 0, 0, 0, 0, 0);
+        LimelightHelpers.SetRobotOrientation(
+            VisionConstants.RIGHT,
+            headingDeg, 0, 0, 0, 0, 0);
+
+        var llMeasurementLeft =
+            LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(
+                VisionConstants.LEFT);
+        var llMeasurementRight =
+            LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(
+                VisionConstants.RIGHT);
+        boolean rejectPoseLeft = false;
+        boolean rejectPoseRight = false;
+        double fieldLength = 16.54;  // update per season
+        double fieldWidth  = 8.21;
+        if (llMeasurementLeft != null && Math.abs(omegaRps) < 2.0) 
+        {
+            // Must see at least one tag
+            if (llMeasurementLeft.tagCount == 0) {
+                rejectPoseLeft = true;
             }
-            setVisionMeasurementStdDevs(VecBuilder.fill(.7,.7,9999999));
-            addVisionMeasurement(
-                mt2.pose,
-                mt2.timestampSeconds);
+
+            // If only one tag, reject high ambiguity
+            if (llMeasurementLeft.tagCount == 1 &&
+                llMeasurementLeft.avgTagArea < .05)
+            {
+                rejectPoseLeft = true;
+            }
+
+            // Reject unrealistic Z height (meters)
+            // if (Math.abs(llMeasurementLeft.pose.getZ()) > 0.5) {
+            //     rejectPoseLeft = true;
+            // }
+            if (llMeasurementLeft.pose.getX() < 0.0 ||
+            llMeasurementLeft.pose.getX() > fieldLength ||
+            llMeasurementLeft.pose.getY() < 0.0 ||
+            llMeasurementLeft.pose.getY() > fieldWidth) {
+            rejectPoseLeft = true;
+            }
+            if(llMeasurementLeft.pose.getX() == 0 && llMeasurementLeft.pose.getY() == 0)
+                rejectPoseLeft = true;
         }
+        
+        if (llMeasurementRight != null && Math.abs(omegaRps) < 2.0) 
+        {
+
+            // Must see at least one tag
+            if (llMeasurementRight.tagCount == 0) {
+                rejectPoseRight = true;
+            }
+
+            // If only one tag, reject high ambiguity
+            if (llMeasurementRight.tagCount == 1 &&
+                llMeasurementRight.avgTagArea < .05)
+            {
+                rejectPoseRight = true;
+            }
+
+            // Reject unrealistic Z height (meters)
+            // if (Math.abs(llMeasurementRight.pose.getZ()) > 0.5) {
+            //     rejectPoseRight = true;
+            // }
+             if (llMeasurementRight.pose.getX() < 0.0 ||
+            llMeasurementRight.pose.getX() > fieldLength ||
+            llMeasurementRight.pose.getY() < 0.0 ||
+            llMeasurementRight.pose.getY() > fieldWidth) {
+            rejectPoseRight = true;
+            }
+            if(llMeasurementLeft.pose.getX() == 0 && llMeasurementLeft.pose.getY() == 0)
+                rejectPoseRight = true;
+        }
+        // Reject poses outside field boundaries
+        
+        if(!rejectPoseLeft & !rejectPoseRight)
+        {
+
+            double wLeft = llMeasurementLeft.avgTagArea;
+            double wRight = llMeasurementRight.avgTagArea;
+
+            double x =
+                (llMeasurementLeft.pose.getX()*wLeft +
+                llMeasurementRight.pose.getX()*wRight) /
+                (wLeft + wRight);
+
+            double y =
+                (llMeasurementLeft.pose.getY()*wLeft +
+                llMeasurementRight.pose.getY()*wRight) /
+                (wLeft + wRight);
+
+            var fusedPose = new Pose2d(x, y, getState().Pose.getRotation());
+            var timestamp = Math.min(llMeasurementLeft.timestampSeconds, llMeasurementRight.timestampSeconds);
+            addVisionMeasurement(
+                fusedPose,
+                timestamp);
+        }
+        else if (!rejectPoseLeft) {
+            var fusedPose = new Pose2d(llMeasurementLeft.pose.getX(), llMeasurementLeft.pose.getY(), getState().Pose.getRotation());
+            addVisionMeasurement(
+                fusedPose,
+                llMeasurementLeft.timestampSeconds);
+        }
+        else if(!rejectPoseRight)
+        {
+            var fusedPose = new Pose2d(llMeasurementRight.pose.getX(), llMeasurementRight.pose.getY(), getState().Pose.getRotation());
+            addVisionMeasurement(
+                fusedPose,
+                llMeasurementRight.timestampSeconds);
+        }
+        
     }
-}
-/**
- * Updates the robot pose estimator with a fresh MegaTag2 measurement from Limelight.
- * Call this every ~20-50 ms in periodic().
- */
-public void updateVisionPoseWithMegaTag2() {
-                                System.out.println("in updateVisionPoseWithMegaTag2");
+    
 
-    // 1. Feed current robot yaw to Limelight for MegaTag2 fusion (critical!)
-    double currentYawDeg = getState().Pose.getRotation().getDegrees();
-    LimelightHelpers.SetRobotOrientation(
-        VisionConstants.LEFT,
-        currentYawDeg,
-        0.0, 0.0, 0.0, 0.0, 0.0  // the other IMU axes (usually 0 if flat)
-    );
-
-    // 2. Get the latest MegaTag2 estimate (WPILib blue-origin coordinate frame)
-    LimelightHelpers.PoseEstimate mt2Estimate = 
-        LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(VisionConstants.LEFT);
-
-    if (mt2Estimate == null ) {
-                            System.out.println("rejected due to mt2estimate null");
-
-        return;  // no valid data this cycle
-    }
-
-    // Basic quality filters (tune these!)
-    if (mt2Estimate.tagCount < MIN_VALID_TAGS ||
-        mt2Estimate.pose == null) {
-                    System.out.println("rejected due to valid tags");
-
-        return;
-    }
-
-    Pose2d visionPose = mt2Estimate.pose;
-
-    // Optional: More aggressive rejection when only 1 tag (common source of jumps)
-    boolean singleTag = (mt2Estimate.tagCount == 1);
-    double xyStdDev  = singleTag ? 1.5 : 0.4;   // larger uncertainty with one tag
-    double thetaStdDev = singleTag ? 30.0 : 8.0;
-
-    // 3. Feed to Phoenix 6 pose estimator (handles timing + fusion internally)
-    //    Timestamp comes from FPGA-synchronized Limelight latency
-    addVisionMeasurement(
-        visionPose,
-        mt2Estimate.timestampSeconds,
-        VecBuilder.fill(xyStdDev, xyStdDev, Math.toRadians(thetaStdDev))  // [x,y,theta] std devs
-    );
-
-    // Optional debug output
-    SmartDashboard.putNumber("Vision MT2 Latency", mt2Estimate.latency);
-    SmartDashboard.putNumber("Vision Tag Count", mt2Estimate.tagCount);
-    SmartDashboard.putNumber("Vision Avg Area", mt2Estimate.avgTagArea);
-    SmartDashboard.putString("Vision Pose", visionPose.toString());
-}
 }

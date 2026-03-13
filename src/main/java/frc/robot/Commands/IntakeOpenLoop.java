@@ -7,16 +7,13 @@ package frc.robot.Commands;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.IntakeArm;
-import frc.robot.subsystems.StateMachine;
 
 public class IntakeOpenLoop extends Command 
 {
   IntakeArm intakearm;
   CommandXboxController opCrontroller;
 
-  private StateMachine stateMachine;
-  public IntakeOpenLoop(IntakeArm intakearm, StateMachine stateMachine, CommandXboxController opController) {
-    this.stateMachine = stateMachine;
+  public IntakeOpenLoop(IntakeArm intakearm, CommandXboxController opController) {
     this.intakearm = intakearm;
     this.opCrontroller = opController;
 

@@ -6,20 +6,14 @@ package frc.robot;
 
 import com.ctre.phoenix6.HootAutoReplay;
 import com.ctre.phoenix6.SignalLogger;
-import com.pathplanner.lib.auto.AutoBuilder;
-
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.shuffleboard.EventImportance;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import edu.wpi.first.wpilibj2.command.WaitCommand;
-import frc.robot.constants.Constants;
 import frc.robot.constants.Constants.VisionConstants;
 
 public class Robot extends TimedRobot {
@@ -67,7 +61,7 @@ public class Robot extends TimedRobot {
                     Shuffleboard.addEventMarker(
                         "Command finished: " + command.getName(),
                         EventImportance.kNormal));
-        m_robotContainer.drivetrain.zeroGyroAuto();
+        m_robotContainer.drivetrain.zeroGyro();
         // Optional: also add the scheduler itself to Shuffleboard/SmartDashboard for live view
         Shuffleboard.getTab("Commands").add("Scheduler", CommandScheduler.getInstance());
         // or SmartDashboard.putData("Command Scheduler", CommandScheduler.getInstance());

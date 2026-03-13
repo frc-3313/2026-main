@@ -6,16 +6,11 @@ package frc.robot.subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
-import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-
-import javax.lang.model.util.ElementScanner14;
-
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -28,13 +23,11 @@ public class IntakeArm extends SubsystemBase {
   private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
   
   private double newTargetPosition = 0;
-  private final StateMachine stateMachine;
   private final CANcoder cancoder = new CANcoder(intakeArmConstants.CanCoder, Constants.CANIVORE);
-  private final PositionVoltage m_request = new PositionVoltage(0).withSlot(0);
-  public IntakeArm(StateMachine _stateMachine) 
+
+  public IntakeArm() 
   {
     //26//45//147
-    stateMachine = _stateMachine;
     TalonFXConfiguration masterConfig = new TalonFXConfiguration();
     masterConfig.Feedback.FeedbackRemoteSensorID = cancoder.getDeviceID();
     masterConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.RemoteCANcoder;
