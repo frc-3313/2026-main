@@ -61,7 +61,7 @@ public class Robot extends TimedRobot {
                     Shuffleboard.addEventMarker(
                         "Command finished: " + command.getName(),
                         EventImportance.kNormal));
-        m_robotContainer.drivetrain.zeroGyroAuto();
+        m_robotContainer.drivetrain.zeroGyro();
         // Optional: also add the scheduler itself to Shuffleboard/SmartDashboard for live view
         Shuffleboard.getTab("Commands").add("Scheduler", CommandScheduler.getInstance());
         // or SmartDashboard.putData("Command Scheduler", CommandScheduler.getInstance());

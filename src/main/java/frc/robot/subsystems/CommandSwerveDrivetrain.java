@@ -267,15 +267,6 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         this.resetPose(newPose);
     }
 
-    public void zeroGyroAuto() {
-        var pose = getState().Pose;
-        resetPose(new Pose2d(
-            pose.getX(),
-            pose.getY(),
-            new Rotation2d()
-        ));
-    }
-
       /**
      * Returns a command that applies the specified control request to this swerve drivetrain.
      *
