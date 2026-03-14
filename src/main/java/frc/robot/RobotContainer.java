@@ -110,7 +110,7 @@ public class RobotContainer {
         operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, m_Shooter));
         operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_intakeArm, m_Shooter));
         operatorController.x().onTrue(new StopEverything(m_intake, m_intakeArm, m_Agitator, m_Climb, drivetrain, m_Shooter));      
-        operatorController.y().onTrue(new IntakeUpCMD(m_intakeArm, m_intake, m_Agitator));
+        operatorController.y().onTrue(new IntakeUpCMD(m_intakeArm, m_intake, m_Agitator, m_Shooter));
 
 
     }

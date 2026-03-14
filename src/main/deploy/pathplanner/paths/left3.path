@@ -4,12 +4,12 @@
     {
       "anchor": {
         "x": 3.22,
-        "y": 7.4
+        "y": 7.3
       },
       "prevControl": null,
       "nextControl": {
-        "x": 4.321376037959669,
-        "y": 7.3434519572953745
+        "x": 4.321376037959668,
+        "y": 7.243451957295374
       },
       "isLocked": false,
       "linkedName": "Left 7"
@@ -30,7 +30,7 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.7317939609236221,
+      "waypointRelativePos": 1.0,
       "rotationDegrees": 180.0
     }
   ],
@@ -50,7 +50,7 @@
     "rotation": -90.0
   },
   "reversed": false,
-  "folder": null,
+  "folder": "Left",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 180.0

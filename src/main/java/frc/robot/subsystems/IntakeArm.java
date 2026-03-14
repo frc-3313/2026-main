@@ -82,7 +82,14 @@ public class IntakeArm extends SubsystemBase {
     else 
       return false;
   }
-
+  public boolean atSetpointDown()
+  {
+    if(cancoder.getAbsolutePosition().getValueAsDouble() > newTargetPosition - .05 &&
+    cancoder.getAbsolutePosition().getValueAsDouble() < newTargetPosition + .05 )
+      return true;
+    else 
+      return false;
+  }
   @Override
   public void periodic() 
   {

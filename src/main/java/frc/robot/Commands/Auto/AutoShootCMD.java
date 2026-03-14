@@ -16,8 +16,7 @@ import frc.robot.constants.shooterConstants;
 public class AutoShootCMD extends Command 
 {
 
-  public Timer sensorTimer;
-  public Timer AutoShootCMDTimer;
+  
   Shooter shooter;
   Agitator agitator;
   private double speed;
@@ -25,8 +24,7 @@ public class AutoShootCMD extends Command
     this.agitator = agitator;
     this.shooter = shooter;
     this.speed = speed;
-    this.sensorTimer = new Timer();
-    this.AutoShootCMDTimer = new Timer();
+    
 
     addRequirements(shooter, agitator);
   }
@@ -37,8 +35,6 @@ public class AutoShootCMD extends Command
   {
    
     shooter.runShooter(speed);
-    sensorTimer.start();
-    AutoShootCMDTimer.start();
     //shooter.runIndexer(shooterConstants.IndexerSpeedTop);
 
   }
@@ -53,11 +49,7 @@ public class AutoShootCMD extends Command
       agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
       shooter.runIndexer(shooterConstants.IndexerSpeedTop);
     }
-  if(!shooter.Sensor()){
-    sensorTimer.reset();
-    sensorTimer.start();
-  }
-    SmartDashboard.putNumber("Sensor timer", sensorTimer.get());
+ 
   }
   
 
@@ -74,17 +66,8 @@ public class AutoShootCMD extends Command
   @Override
   public boolean isFinished() 
   {
-    if(AutoShootCMDTimer.hasElapsed(5))
-    {
-      if(sensorTimer.hasElapsed(1)){
-        return true;
-      }
+    
       return false;
-    }
-    else
-    {
-      return false;
-    }
+   
   }
 }
-

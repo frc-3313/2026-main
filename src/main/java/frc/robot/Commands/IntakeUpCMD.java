@@ -6,6 +6,7 @@ package frc.robot.Commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.IntakeArm;
+import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Agitator;
 import frc.robot.subsystems.Intake;
 import edu.wpi.first.wpilibj.Timer;
@@ -19,12 +20,14 @@ public class IntakeUpCMD extends Command
   public Intake intake;
   public Agitator agitator;
   public Boolean endBoolean;
+  public Shooter shooter;
 
-  public IntakeUpCMD(IntakeArm intakeArm, Intake intake, Agitator agitator) {
+  public IntakeUpCMD(IntakeArm intakeArm, Intake intake, Agitator agitator, Shooter shooter) {
     this.intakeArm = intakeArm;
     this.intake = intake;
     this.agitator = agitator;
-    addRequirements(intakeArm, intake, agitator);
+    this.shooter = shooter;
+    addRequirements(intakeArm, intake, agitator, shooter);
   }
 
   @Override
@@ -33,6 +36,7 @@ public class IntakeUpCMD extends Command
    intakeArm.setHeight(intakeArmConstants.heightMIN);
    intake.StopIntake();
    agitator.StopAgitator();
+   shooter.stopIndexer();
   }
 
   @Override

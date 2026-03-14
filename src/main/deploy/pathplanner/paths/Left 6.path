@@ -4,24 +4,24 @@
     {
       "anchor": {
         "x": 3.22,
-        "y": 7.4
+        "y": 7.3
       },
       "prevControl": null,
       "nextControl": {
         "x": 2.752113055111309,
-        "y": 6.84738091000081
+        "y": 6.7473809100008095
       },
       "isLocked": false,
       "linkedName": "Left 7"
     },
     {
       "anchor": {
-        "x": 2.88,
-        "y": 6.04
+        "x": 2.62,
+        "y": 6.18
       },
       "prevControl": {
-        "x": 2.7607780027467657,
-        "y": 6.853157541757781
+        "x": 2.5007787974193043,
+        "y": 6.993157658269182
       },
       "nextControl": null,
       "isLocked": false,
@@ -45,7 +45,7 @@
     "rotation": 130.0
   },
   "reversed": false,
-  "folder": null,
+  "folder": "Left",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 180.0

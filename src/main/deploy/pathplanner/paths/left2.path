@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 2.88,
-        "y": 6.04
+        "x": 2.63,
+        "y": 6.18
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.653701067615659,
-        "y": 6.740937129300119
+        "x": 2.403701067615659,
+        "y": 6.8809371293001185
       },
       "isLocked": false,
       "linkedName": "Left 8"
@@ -45,7 +45,7 @@
     "rotation": 180.0
   },
   "reversed": false,
-  "folder": null,
+  "folder": "Left",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 130.0

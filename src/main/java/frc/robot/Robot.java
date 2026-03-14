@@ -91,6 +91,8 @@ public class Robot extends TimedRobot {
         //     this.m_robotContainer.drivetrain.getPigeon2().setYaw(180);
         // else
         //     this.m_robotContainer.drivetrain.getPigeon2().setYaw(0);
+        m_robotContainer.drivetrain.zeroGyro();
+
         m_autonomousCommand = m_robotContainer.getAutonomousCommand();
         
         m_autonomousCommand.schedule();

@@ -9,7 +9,7 @@
       "prevControl": null,
       "nextControl": {
         "x": 7.7973944444444445,
-        "y": 0.8242055555555536
+        "y": 0.8242055555555532
       },
       "isLocked": false,
       "linkedName": "Right 4"
@@ -45,7 +45,7 @@
     "rotation": 90.0
   },
   "reversed": false,
-  "folder": null,
+  "folder": "Right",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 90.0

@@ -17,11 +17,11 @@
     {
       "anchor": {
         "x": 3.22,
-        "y": 7.4
+        "y": 7.3
       },
       "prevControl": {
         "x": 2.22,
-        "y": 7.4
+        "y": 7.3
       },
       "nextControl": null,
       "isLocked": false,
@@ -50,7 +50,7 @@
     "rotation": 180.0
   },
   "reversed": false,
-  "folder": null,
+  "folder": "Left",
   "idealStartingState": {
     "velocity": 0,
     "rotation": -90.0
