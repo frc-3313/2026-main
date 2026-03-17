@@ -5,25 +5,20 @@
 package frc.robot.Commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.subsystems.IntakeArm;
-import frc.robot.subsystems.Shooter;
+import frc.robot.subsystems.Agitator;
 import frc.robot.subsystems.Intake;
-import edu.wpi.first.wpilibj.Timer;
+import frc.robot.subsystems.Shooter;
 
 public class StopIntakeCMD extends Command 
 {
   
-  public Timer timer;
-  public Intake intake;
-  public IntakeArm intakeArm;
-  public Shooter shooter;
-  public Boolean endBoolean;
+  private final  Intake intake;
+  private final  Shooter shooter;
 
-  public StopIntakeCMD(Intake intake, IntakeArm intakeArm, Shooter shooter) {
+  public StopIntakeCMD(Intake intake, Shooter shooter) {
     this.intake = intake;
-    this.intakeArm = intakeArm;
     this.shooter = shooter;
-    addRequirements(intake, intakeArm);
+    addRequirements(intake, shooter);
   }
 
   @Override

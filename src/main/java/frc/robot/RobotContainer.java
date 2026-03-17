@@ -52,7 +52,7 @@ public class RobotContainer {
         //NamedCommands.registerCommand("CoralCMD", new ShooterCMD(m_Shooter, m_Agitator, stateMachine, MaxAngularRate));
         NamedCommands.registerCommand("AutoIntakeCMD", new IntakeCMD(m_intake, m_intakeArm, m_Shooter));
         NamedCommands.registerCommand("AutoShooterCMD", new AutoShootCMD(m_Shooter, m_Agitator, shooterConstants.ShooterCRUISE_VELOCITY));
-        NamedCommands.registerCommand("StopIntake", new StopIntakeCMD(m_intake, m_intakeArm, m_Shooter));
+        NamedCommands.registerCommand("StopIntake", new StopIntakeCMD(m_intake, m_Shooter));
         NamedCommands.registerCommand("ClimbUp", new ClimbCMDPID(m_Climb, climbConstants.LeftMAX_HEIGHT));
         NamedCommands.registerCommand("ClimbUp", new ClimbCMDPID(m_Climb, climbConstants.LeftMIN_HEIGHT));
 
@@ -108,7 +108,7 @@ public class RobotContainer {
         operatorController.rightBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, shooterConstants.ShooterCRUISE_VELOCITY));
         operatorController.leftBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, shooterConstants.PassSpeed));
         operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, m_Shooter));
-        operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_intakeArm, m_Shooter));
+        operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_Shooter));
         operatorController.x().onTrue(new StopEverything(m_intake, m_intakeArm, m_Agitator, m_Climb, drivetrain, m_Shooter));      
         operatorController.y().onTrue(new IntakeUpCMD(m_intakeArm, m_intake, m_Agitator, m_Shooter));
 

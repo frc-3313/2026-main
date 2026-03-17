@@ -10,10 +10,9 @@ import frc.robot.subsystems.Climb;
 
 public class ClimbCMDOpenLoop extends Command 
 {
-  Climb climber;
-  CommandXboxController opCrontroller;
+  private final Climb climber;
+  private final CommandXboxController opCrontroller;
 
-  boolean climberHasStarted;
   public ClimbCMDOpenLoop(Climb climber, CommandXboxController opController) {
     this.climber = climber;
     this.opCrontroller = opController;
@@ -25,7 +24,6 @@ public class ClimbCMDOpenLoop extends Command
   @Override
   public void initialize()
   {
-        climberHasStarted = true;
     
   }
 
@@ -56,3 +54,4 @@ public class ClimbCMDOpenLoop extends Command
     return false;
   }
 }
+

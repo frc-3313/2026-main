@@ -9,7 +9,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 
 public class ZeroGyro extends Command {
  
-  public CommandSwerveDrivetrain swerveSubsystem;
+  private final  CommandSwerveDrivetrain swerveSubsystem;
   /** Creates a new AmpScoreCMD. */
   public ZeroGyro(CommandSwerveDrivetrain m_SwerveSubsystem){
     // Use addRequirements() here to declare subsystem dependencies.

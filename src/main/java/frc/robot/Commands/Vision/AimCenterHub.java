@@ -18,18 +18,17 @@ public class AimCenterHub extends Command {
     private final CommandSwerveDrivetrain drivetrain;
 
     private final CommandXboxController driveController;
+    private final PIDController rotationPID = new PIDController(4, 0.1, 0.2);
     
-        private final PIDController rotationPID = new PIDController(4, 0.1, 0.2);
-    
-        private final SlewRateLimiter xLimiter = new SlewRateLimiter(3);
-        private final SlewRateLimiter yLimiter = new SlewRateLimiter(3);
-        private final double maxSpeed;
-        private final double maxAngularRate;
-        private final LinearFilter distanceFilter = LinearFilter.movingAverage(10);
-    
-        private static final Translation2d BLUE_HUB = new Translation2d(4.625594, 4.02);
-    
-        private static final double FIELD_LENGTH = 16.54;
+    private final SlewRateLimiter xLimiter = new SlewRateLimiter(3);
+    private final SlewRateLimiter yLimiter = new SlewRateLimiter(3);
+    private final double maxSpeed;
+    private final double maxAngularRate;
+    private final LinearFilter distanceFilter = LinearFilter.movingAverage(10);
+
+    private static final Translation2d BLUE_HUB = new Translation2d(4.625594, 4.02);
+
+    private static final double FIELD_LENGTH = 16.54;
          // Switch to RobotCentric
     private final SwerveRequest.RobotCentric drive = new SwerveRequest.RobotCentric();
 

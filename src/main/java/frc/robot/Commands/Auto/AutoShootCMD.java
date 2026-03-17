@@ -4,21 +4,18 @@
 
 package frc.robot.Commands.Auto;
 
-
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.constants.AgitatorConstants;
-import frc.robot.subsystems.Shooter;
-import frc.robot.subsystems.Agitator;
 import frc.robot.constants.shooterConstants;
+import frc.robot.subsystems.Agitator;
+import frc.robot.subsystems.Shooter;
 
 public class AutoShootCMD extends Command 
 {
 
   
-  Shooter shooter;
-  Agitator agitator;
+  private final Shooter shooter;
+  private final Agitator agitator;
   private double speed;
   public AutoShootCMD(Shooter shooter, Agitator agitator, double speed) {
     this.agitator = agitator;
@@ -45,7 +42,7 @@ public class AutoShootCMD extends Command
   {
         
 
-  if(Math.abs(shooter.getShooterSpeed()) > 5200){
+  if(Math.abs(shooter.getShooterRPM()) > 5200){
       agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
       shooter.runIndexer(shooterConstants.IndexerSpeedTop);
     }

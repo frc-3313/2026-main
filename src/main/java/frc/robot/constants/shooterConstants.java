@@ -4,39 +4,35 @@
 
 package frc.robot.constants;
 
-//import com.pathplanner.lib.util.PIDConstants;
- 
-  public final class shooterConstants
-  {
-      //SHOOTER
-      public static final int ShooterLeft = 31;
-      public static final int ShooterRight = 32;
-      //public static final int IndexerBotom = 33;
-      public static final int IndexerTop = 34;
+public final class shooterConstants {
+    //SHOOTER
+    public static final int ShooterLeft = 31;
+    public static final int ShooterRight = 32;
+    //public static final int IndexerBotom = 33;
+    public static final int IndexerTop = 34;
 
+    //PID & Motion Magic Constants
+    public static final double ShooterkP = 50;
+    public static final double ShooterkI = 0.00001;
+    public static final double ShooterkD = 0.1;
+    public static final double ShooterkV = .113;
+    public static final double SHOOTER_JERK = 0;
+    public static final double ShooterACCELERATION = 400;
 
-      //PID & Motion Magic Constants
-      public static final double ShooterkP = 50;
-      public static final double ShooterkI = 0.00001;
-      public static final double ShooterkD = 0.1;
+    public static final double ShooterCRUISE_VELOCITY = -6380;  // RPM as shooter converts to RPS
+    public static final double PassSpeed = -3000;
 
-      public static final double ShooterCRUISE_VELOCITY = -6000;  // Units per 100ms
-      public static final double ShooterACCELERATION = 100;
-      public static final double PassSpeed = -3000;
-           // Units per 100ms²
-      //public static final double ShooterJerk = 1;
+    //PID & Motion Magic Constants
+    public static final double IndexerTopkP = 4.8;
+    public static final double IndexerTopkI = 0.00001;
+    public static final double IndexerTopkD = 0.1;
 
-            //PID & Motion Magic Constants
-      public static final double IndexerTopkP = 4.8;
-      public static final double IndexerTopkI = 0.00001;
-      public static final double IndexerTopkD = 0.1;
+    public static final double IndexerTopCRUISE_VELOCITY = 1;  // Units per 100ms
+    public static final double IndexerTopACCELERATION = 1;     // Units per 100ms²
+    public static final double IndexerTopJerk = 1;
 
-      public static final double IndexerTopCRUISE_VELOCITY = 1;  // Units per 100ms
-      public static final double IndexerTopACCELERATION = 1;     // Units per 100ms²
-      public static final double IndexerTopJerk = 1;
-
-      //public static final double ShooterShooterSpeed = -8000;
+    //public static final double ShooterShooterSpeed = -8000;
     //   public static final double ShooterShooterSpeedLow = 1000;
-      public static final double IndexerSpeedTop = .2;
-  }
+    public static final double IndexerSpeedTop = .2;
+}
  

@@ -4,6 +4,7 @@
 
 package frc.robot.constants;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.signals.RGBWColor;
 
 import edu.wpi.first.math.VecBuilder;
@@ -21,7 +22,7 @@ import edu.wpi.first.math.util.Units;
 public final class Constants
 {
 
-  public static final String CANIVORE = "canivore1";
+  public static final CANBus CANIVORE = new CANBus("canivore1");
 
   public static final double ROBOT_MASS = (148 - 20.3) * 0.453592; // 32lbs * kg per pound
   public static final double LOOP_TIME  = 0.13; //s, 20ms + 110ms sprk max velocity lag

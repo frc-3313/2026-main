@@ -1,3 +1,4 @@
+
 // Copyright (c) FIRST and other WPILib contributors.
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
@@ -9,11 +10,8 @@ import frc.robot.subsystems.Climb;
 
 public class ClimbCMDPID extends Command 
 {
-  Climb climber;
-  double targetPositionLeft, targetPositionRight;
-
-
-  boolean climberHasStarted;
+  private final Climb climber;
+  private double targetPositionLeft;
   public ClimbCMDPID(Climb climber, double targetPositionLeft) {
     this.climber = climber;
     this.targetPositionLeft = targetPositionLeft;
@@ -26,7 +24,6 @@ public class ClimbCMDPID extends Command
   public void initialize()
   {
         climber.setLeftHeight(targetPositionLeft);
-        climberHasStarted = true;
     
   }
 

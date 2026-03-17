@@ -5,22 +5,22 @@
 package frc.robot.Commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.subsystems.IntakeArm;
-import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Agitator;
 import frc.robot.subsystems.Climb;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.IntakeArm;
+import frc.robot.subsystems.Shooter;
 
 public class StopEverything extends Command 
 {
   
-  public Intake intake;
-  public IntakeArm intakeArm;
-  public Agitator agitator;
-  public Climb climb;
-  public CommandSwerveDrivetrain drivetrain;
-  public Shooter shooter;
+  private final  Intake intake;
+  private final  IntakeArm intakeArm;
+  private final  Agitator agitator;
+  private final  Climb climb;
+  private final  CommandSwerveDrivetrain drivetrain;
+  private final  Shooter shooter;
 
   public StopEverything(Intake intake, IntakeArm intakeArm, Agitator agitator, Climb climb, CommandSwerveDrivetrain drivetrain, Shooter shooter) {
     this.intake = intake;

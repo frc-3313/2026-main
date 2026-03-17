@@ -10,8 +10,8 @@ import frc.robot.subsystems.IntakeArm;
 
 public class IntakeOpenLoop extends Command 
 {
-  IntakeArm intakearm;
-  CommandXboxController opCrontroller;
+  private final IntakeArm intakearm;
+  private final CommandXboxController opCrontroller;
 
   public IntakeOpenLoop(IntakeArm intakearm, CommandXboxController opController) {
     this.intakearm = intakearm;

@@ -5,22 +5,19 @@
 package frc.robot.Commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.subsystems.IntakeArm;
-import frc.robot.subsystems.Shooter;
+import frc.robot.constants.intakeArmConstants;
 import frc.robot.subsystems.Agitator;
 import frc.robot.subsystems.Intake;
-import edu.wpi.first.wpilibj.Timer;
-import frc.robot.constants.intakeArmConstants;
+import frc.robot.subsystems.IntakeArm;
+import frc.robot.subsystems.Shooter;
 
 public class IntakeUpCMD extends Command 
 {
   
-  public Timer timer;
-  public IntakeArm intakeArm;
-  public Intake intake;
-  public Agitator agitator;
-  public Boolean endBoolean;
-  public Shooter shooter;
+  private final  IntakeArm intakeArm;
+  private final  Intake intake;
+  private final  Agitator agitator;
+  private final  Shooter shooter;
 
   public IntakeUpCMD(IntakeArm intakeArm, Intake intake, Agitator agitator, Shooter shooter) {
     this.intakeArm = intakeArm;

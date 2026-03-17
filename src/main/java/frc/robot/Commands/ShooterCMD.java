@@ -4,20 +4,17 @@
 
 package frc.robot.Commands;
 
-
-import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.constants.AgitatorConstants;
-import frc.robot.subsystems.Shooter;
-import frc.robot.subsystems.Agitator;
 import frc.robot.constants.shooterConstants;
+import frc.robot.subsystems.Agitator;
+import frc.robot.subsystems.Shooter;
 
 public class ShooterCMD extends Command 
 {
 
-  public Timer timer;
-  Shooter shooter;
-  Agitator agitator;
+  private final Shooter shooter;
+  private final Agitator agitator;
   private double speed;
   public ShooterCMD(Shooter shooter, Agitator agitator, double speed) {
     this.agitator = agitator;
@@ -42,7 +39,7 @@ public class ShooterCMD extends Command
   public void execute() 
   {
      
-   if(Math.abs(shooter.getShooterSpeed()) > 5200){
+   if(Math.abs(shooter.getShooterRPM()) > 5200){
       agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
       shooter.runIndexer(shooterConstants.IndexerSpeedTop);
     }
@@ -52,7 +49,6 @@ public class ShooterCMD extends Command
   @Override
   public void end(boolean interrupted)
   {
-    System.out.println("ShooterCMD ended, interrupted: " + interrupted);
     shooter.stopShooter();
     shooter.stopIndexer();
     agitator.StopAgitator();
