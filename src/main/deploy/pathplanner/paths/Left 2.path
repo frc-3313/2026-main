@@ -3,16 +3,16 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 2.63,
-        "y": 6.18
+        "x": 2.88,
+        "y": 6.04
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.403701067615659,
-        "y": 6.8809371293001185
+        "x": 2.653701067615659,
+        "y": 6.740937129300119
       },
       "isLocked": false,
-      "linkedName": "Left 8"
+      "linkedName": "Left 2"
     },
     {
       "anchor": {
@@ -25,7 +25,7 @@
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Left 3"
     }
   ],
   "rotationTargets": [],

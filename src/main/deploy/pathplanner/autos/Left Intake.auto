@@ -7,7 +7,7 @@
         {
           "type": "path",
           "data": {
-            "pathName": "left1"
+            "pathName": "Left 1"
           }
         },
         {
@@ -32,13 +32,13 @@
         {
           "type": "path",
           "data": {
-            "pathName": "left2"
+            "pathName": "Left 2"
           }
         },
         {
           "type": "path",
           "data": {
-            "pathName": "left3"
+            "pathName": "Left 3"
           }
         },
         {
@@ -50,19 +50,13 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Intake left"
+            "pathName": "Left 4"
           }
         },
         {
           "type": "named",
           "data": {
             "name": "StopIntake"
-          }
-        },
-        {
-          "type": "path",
-          "data": {
-            "pathName": "Left 4"
           }
         },
         {
@@ -75,6 +69,12 @@
           "type": "path",
           "data": {
             "pathName": "Left 6"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Left 7"
           }
         },
         {
