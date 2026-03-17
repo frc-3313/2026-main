@@ -19,8 +19,10 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.Matrix;
+import edu.wpi.first.math.filter.LinearFilter;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.numbers.N1;
@@ -48,6 +50,9 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
     private double m_lastSimTime;
+    private static final Translation2d BLUE_HUB = new Translation2d(4.625594, 4.02);
+    private final LinearFilter distanceFilter = LinearFilter.movingAverage(10);
+    private static final double FIELD_LENGTH = 16.54;
      private SwerveSetpointGenerator setpointGenerator;
     private SwerveSetpoint previousSetpoint;
     private final SwerveRequest.ApplyRobotSpeeds m_pathApplyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
@@ -298,6 +303,27 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         SmartDashboard.putNumber("yaw", getPigeon2().getYaw().getValueAsDouble());
         SmartDashboard.putNumber("pose set", getState().Pose.getRotation().getDegrees());
         SmartDashboard.putNumber("PP vy", getState().Speeds.vyMetersPerSecond);
+        Pose2d robotPose = getState().Pose;
+        Translation2d hub = getHubPosition();
+
+        // Vector from robot to hub in field frame
+        Translation2d toHub = hub.minus(robotPose.getTranslation());
+
+        double distance = toHub.getNorm();
+        double filteredDistance = distanceFilter.calculate(distance);
+
+        SmartDashboard.putNumber("Hub/Distance (m)", filteredDistance);
+        boolean toClose, toFar;
+        if(filteredDistance < 2.5)
+            toClose = false;
+        else
+            toClose = true;
+        if(filteredDistance > 2.9)
+            toFar = false;
+        else
+            toFar = true;
+        SmartDashboard.putBoolean("To Close", toClose);
+        SmartDashboard.putBoolean("To Far", toFar);
     }
 
 
@@ -479,6 +505,14 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 llMeasurementRight.timestampSeconds);
         }
         
+    }
+    private Translation2d getHubPosition() {
+        var alliance = DriverStation.getAlliance();
+        if (alliance.isPresent() && alliance.get() == DriverStation.Alliance.Red) {
+            return new Translation2d(FIELD_LENGTH - BLUE_HUB.getX(), BLUE_HUB.getY());
+        }
+        return BLUE_HUB;
+    
     }
     
 
