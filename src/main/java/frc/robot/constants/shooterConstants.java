@@ -12,14 +12,16 @@ public final class shooterConstants {
     public static final int IndexerTop = 34;
 
     //PID & Motion Magic Constants
-    public static final double ShooterkP = 50;
-    public static final double ShooterkI = 0.00001;
-    public static final double ShooterkD = 0.1;
+    public static final double ShooterkP = .00001;
+    public static final double ShooterkI = 0.0000;
+    public static final double ShooterkD = 0.0001;
     public static final double ShooterkV = .113;
     public static final double SHOOTER_JERK = 0;
     public static final double ShooterACCELERATION = 400;
 
-    public static final double ShooterCRUISE_VELOCITY = -6380;  // RPM as shooter converts to RPS
+   // public static final double ShooterCRUISE_VELOCITY = -6380;  // RPM as shooter converts to RPS
+    public static final double ShooterCRUISE_VELOCITY = -5000;  // RPM as shooter converts to RPS
+
     public static final double PassSpeed = -3000;
 
     //PID & Motion Magic Constants
