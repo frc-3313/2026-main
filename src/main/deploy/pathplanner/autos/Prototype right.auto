@@ -52,6 +52,18 @@
           "data": {
             "name": "StopIntake"
           }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "P-right 3"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "AutoShooterCMD"
+          }
         }
       ]
     }
