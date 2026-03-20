@@ -63,12 +63,13 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private static final Rotation2d kRedAlliancePerspectiveRotation = Rotation2d.k180deg;
     /* Keep track if we've ever applied the operator perspective before or not */
     private boolean m_hasAppliedOperatorPerspective = false;
-
     /* Swerve requests to apply during SysId characterization */
     public static final AprilTagFieldLayout fieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
     private final Field2d field2d = new Field2d();
+    private final StateMachine stateMachine;
 
     public CommandSwerveDrivetrain(
+        StateMachine stateMachine,
         SwerveDrivetrainConstants drivetrainConstants,
         SwerveModuleConstants<?, ?, ?>... modules
     ) {
@@ -76,6 +77,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if (Utils.isSimulation()) {
             startSimThread();
         }
+        this.stateMachine = stateMachine;
         configureAutoBuilder();
         RobotConfig config;
         try{
@@ -110,6 +112,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
      * @param modules                 Constants for each specific module
      */
     public CommandSwerveDrivetrain(
+        StateMachine stateMachine,
         SwerveDrivetrainConstants drivetrainConstants,
         double odometryUpdateFrequency,
         SwerveModuleConstants<?, ?, ?>... modules
@@ -118,6 +121,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if (Utils.isSimulation()) {
             startSimThread();
         }
+        this.stateMachine = stateMachine;
         configureAutoBuilder();
         RobotConfig config;
         try{
@@ -158,7 +162,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
      * @param modules                   Constants for each specific module
      */
     public CommandSwerveDrivetrain(
-        
+        StateMachine stateMachine,
         SwerveDrivetrainConstants drivetrainConstants,
         double odometryUpdateFrequency,
         Matrix<N3, N1> odometryStandardDeviation,
@@ -170,6 +174,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if (Utils.isSimulation()) {
             startSimThread();
         }
+        this.stateMachine = stateMachine;
         configureAutoBuilder();
          RobotConfig config;
         try{
@@ -324,6 +329,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             toFar = true;
         SmartDashboard.putBoolean("To Close", toClose);
         SmartDashboard.putBoolean("To Far", toFar);
+        stateMachine.setDistanceToHub(filteredDistance);
     }
 
 

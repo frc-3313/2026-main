@@ -39,7 +39,7 @@ public class ShooterCMD extends Command
   public void execute() 
   {
      
-   if(Math.abs(shooter.getShooterRPM()) > shooterConstants.ShooterCRUISE_VELOCITY - 400){
+   if(Math.abs(shooter.getShooterRPM()) > Math.abs(shooterConstants.ShooterCRUISE_VELOCITY) ){
       agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
       shooter.runIndexer(shooterConstants.IndexerSpeedTop);
     }
