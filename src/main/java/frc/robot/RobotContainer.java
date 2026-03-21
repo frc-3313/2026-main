@@ -25,27 +25,27 @@ import frc.robot.constants.climbConstants;
 import frc.robot.constants.shooterConstants;
 
 public class RobotContainer {
-    private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
     private final SendableChooser<Command> autoChooser;
 
     
-    
+    final StateMachine stateMachine = new StateMachine();
+
     /* Setting up bindings for necessary control of the swerve drive platform */
     private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
-            .withDeadband(MaxSpeed * 0.1).withRotationalDeadband(MaxAngularRate * 0.1) // Add a 10% deadband
+            .withDeadband(stateMachine.getMaxSpeed() * 0.1).withRotationalDeadband(MaxAngularRate * 0.1) // Add a 10% deadband
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage); // Use open-loop control for drive motors
     private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
     private final SwerveRequest.PointWheelsAt point = new SwerveRequest.PointWheelsAt();
     //private final test m_test = new test();
     private final IntakeArm m_intakeArm = new IntakeArm();
     private final Climb m_Climb = new Climb();
-    private final Telemetry logger = new Telemetry(MaxSpeed);
+    private final Telemetry logger = new Telemetry(stateMachine.getMaxSpeed());
     private final Intake m_intake = new Intake();
     private final Shooter m_Shooter = new Shooter();
     private final Agitator m_Agitator = new Agitator();
     private final CommandXboxController driveController = new CommandXboxController(0);
-    public final  CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
+    public final  CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain(stateMachine);
     private final CommandXboxController operatorController = new CommandXboxController(1);
     
     public RobotContainer() {
@@ -69,8 +69,8 @@ public class RobotContainer {
         drivetrain.setDefaultCommand(
             // Drivetrain will execute this command periodically
             drivetrain.applyRequest(() ->
-                drive.withVelocityX(-driveController.getLeftY() * MaxSpeed) // Drive forward with negative Y (forward)
-                    .withVelocityY(-driveController.getLeftX() * MaxSpeed) // Drive left with negative X (left)
+                drive.withVelocityX(-driveController.getLeftY() * stateMachine.getMaxSpeed()) // Drive forward with negative Y (forward)
+                    .withVelocityY(-driveController.getLeftX() * stateMachine.getMaxSpeed()) // Drive left with negative X (left)
                     .withRotationalRate(-driveController.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
             )
         );
@@ -101,11 +101,14 @@ public class RobotContainer {
         // Reset the field-centric heading on left bumper press.
         driveController.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         drivetrain.registerTelemetry(logger::telemeterize);
-        driveController.rightBumper().toggleOnTrue(new AimCenterHub(drivetrain, driveController, MaxSpeed, MaxAngularRate));
+        //driveController.rightBumper().toggleOnTrue(new AimCenterHub(drivetrain, driveController, MaxAngularRate, stateMachine));
+        driveController.rightBumper().toggleOnTrue(new AimCenterHubWithLead(drivetrain, driveController, MaxAngularRate, stateMachine));
 
         // operatorController.povDown().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
         // operatorController.povUp().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
-        operatorController.rightBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, shooterConstants.ShooterCRUISE_VELOCITY));
+        operatorController.rightBumper().whileTrue(new ShootFromDistance(m_Shooter,  stateMachine, m_Agitator));
+        //operatorController.rightBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, shooterConstants.ShooterCRUISE_VELOCITY));
+
         //operatorController.leftBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, shooterConstants.PassSpeed));
         operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, m_Shooter));
         operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_Shooter));

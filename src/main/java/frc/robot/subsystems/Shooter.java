@@ -16,39 +16,36 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 public class Shooter extends SubsystemBase {
 
-    private final TalonFX shooterMotorRight    = new TalonFX(shooterConstants.ShooterRight,CANBus.roboRIO());
-    private final TalonFX shooterMotorLeft = new TalonFX(shooterConstants.ShooterLeft, CANBus.roboRIO());
-    private final TalonFX indexerMotorTop = new TalonFX(shooterConstants.IndexerTop, CANBus.roboRIO());
+    private final TalonFX shooterMotorRight = new TalonFX(shooterConstants.ShooterRight, CANBus.roboRIO());
+    private final TalonFX shooterMotorLeft  = new TalonFX(shooterConstants.ShooterLeft,  CANBus.roboRIO());
+    private final TalonFX indexerMotorTop   = new TalonFX(shooterConstants.IndexerTop,   CANBus.roboRIO());
 
-    // MotionMagicVelocityVoltage — velocity in RPS, not RPM
     private final MotionMagicVelocityVoltage motionMagicVelocity =
         new MotionMagicVelocityVoltage(0).withSlot(0);
 
-    // CoastOut lets the shooter wheels spin down naturally — no active braking
     private final CoastOut coastOut = new CoastOut();
 
     private double targetRPM = 0;
     private final DigitalInput shooterBeamBreak = new DigitalInput(2);
 
+    // ── Tuning shadow values — track what's currently applied ─────────────
+    private double lastKP    = shooterConstants.ShooterkP;
+    private double lastKI    = shooterConstants.ShooterkI;
+    private double lastKD    = shooterConstants.ShooterkD;
+    private double lastKV    = shooterConstants.ShooterkV;
+    private double lastAccel = shooterConstants.ShooterACCELERATION;
+    private double lastJerk  = shooterConstants.SHOOTER_JERK;
+
     public Shooter()
     {
         // ── Shooter config ────────────────────────────────────────────────
         TalonFXConfiguration shooterCfg = new TalonFXConfiguration();
-
-        // PID — kP/kI/kD are from your constants; add kV (feedforward) for velocity control
-        // kV = 12V / (max RPS).  For a Kraken spinning ~100 RPS free, kV ≈ 0.12
-        // Tune kV first so the wheel reaches speed, then use kP to clean up error.
         shooterCfg.Slot0.kP = shooterConstants.ShooterkP;
         shooterCfg.Slot0.kI = shooterConstants.ShooterkI;
         shooterCfg.Slot0.kD = shooterConstants.ShooterkD;
-        shooterCfg.Slot0.kV = shooterConstants.ShooterkV; 
-
-        // Motion Magic Velocity profile
-        // Acceleration: how fast to ramp up to target RPS (RPS per second)
-        // Jerk: smooths the acceleration ramp (RPS per second²), 0 = disabled
+        shooterCfg.Slot0.kV = shooterConstants.ShooterkV;
         shooterCfg.MotionMagic.MotionMagicAcceleration = shooterConstants.ShooterACCELERATION;
         shooterCfg.MotionMagic.MotionMagicJerk         = shooterConstants.SHOOTER_JERK;
-
         shooterCfg.Voltage.PeakForwardVoltage =  12;
         shooterCfg.Voltage.PeakReverseVoltage = -12;
 
@@ -58,68 +55,111 @@ public class Shooter extends SubsystemBase {
         shooterMotorLeft.getConfigurator().apply(shooterCfg);
         shooterMotorLeft.setNeutralMode(NeutralModeValue.Coast);
 
-        // Follower — opposed so the two wheels spin in opposite directions correctly
         shooterMotorLeft.setControl(
             new Follower(shooterConstants.ShooterRight, MotorAlignmentValue.Opposed)
         );
-        // NOTE: changed follower master to ShooterRight (masterMotor) — was ShooterLeft before,
-        // which made the follower follow itself. Double-check this matches your wiring.
 
         // ── Indexer config ────────────────────────────────────────────────
         TalonFXConfiguration indexerCfg = new TalonFXConfiguration();
         indexerCfg.Slot0.kP = shooterConstants.IndexerTopkP;
         indexerCfg.Slot0.kI = shooterConstants.IndexerTopkI;
         indexerCfg.Slot0.kD = shooterConstants.IndexerTopkD;
-
         indexerCfg.Voltage.PeakForwardVoltage =  12;
         indexerCfg.Voltage.PeakReverseVoltage = -12;
 
         indexerMotorTop.getConfigurator().apply(indexerCfg);
         indexerMotorTop.setNeutralMode(NeutralModeValue.Brake);
+
+        // ── Push initial tuning values to SmartDashboard ──────────────────
+        // These populate the fields on first boot so you never start from blank
+        SmartDashboard.putNumber("Shooter/kP",    shooterConstants.ShooterkP);
+        SmartDashboard.putNumber("Shooter/kI",    shooterConstants.ShooterkI);
+        SmartDashboard.putNumber("Shooter/kD",    shooterConstants.ShooterkD);
+        SmartDashboard.putNumber("Shooter/kV",    shooterConstants.ShooterkV);
+        SmartDashboard.putNumber("Shooter/Accel", shooterConstants.ShooterACCELERATION);
+        SmartDashboard.putNumber("Shooter/Jerk",  shooterConstants.SHOOTER_JERK);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────
 
-    /** Converts RPM → RPS (what CTRE expects for velocity) */
     private double rpmToRps(double rpm)
     {
         return rpm / 60.0;
     }
 
-    // ── Shooter control ───────────────────────────────────────────────────
+    // ── Tuning ────────────────────────────────────────────────────────────
 
     /**
-     * Spin the shooter wheels to a target RPM using Motion Magic Velocity.
-     * The profile ramps up smoothly using the configured acceleration/jerk.
+     * Reads PID/Motion Magic values from SmartDashboard each loop.
+     * Only reapplies the TalonFX config if at least one value has changed,
+     * avoiding unnecessary CAN traffic every 20ms.
      */
+    private void updateTuningFromDashboard()
+    {
+        double kP    = SmartDashboard.getNumber("Shooter/kP",    lastKP);
+        double kI    = SmartDashboard.getNumber("Shooter/kI",    lastKI);
+        double kD    = SmartDashboard.getNumber("Shooter/kD",    lastKD);
+        double kV    = SmartDashboard.getNumber("Shooter/kV",    lastKV);
+        double accel = SmartDashboard.getNumber("Shooter/Accel", lastAccel);
+        double jerk  = SmartDashboard.getNumber("Shooter/Jerk",  lastJerk);
+
+        boolean changed = kP    != lastKP
+                       || kI    != lastKI
+                       || kD    != lastKD
+                       || kV    != lastKV
+                       || accel != lastAccel
+                       || jerk  != lastJerk;
+
+        if (changed)
+        {
+            TalonFXConfiguration shooterCfg = new TalonFXConfiguration();
+            shooterCfg.Slot0.kP = kP;
+            shooterCfg.Slot0.kI = kI;
+            shooterCfg.Slot0.kD = kD;
+            shooterCfg.Slot0.kV = kV;
+            shooterCfg.MotionMagic.MotionMagicAcceleration = accel;
+            shooterCfg.MotionMagic.MotionMagicJerk         = jerk;
+            shooterCfg.Voltage.PeakForwardVoltage =  12;
+            shooterCfg.Voltage.PeakReverseVoltage = -12;
+
+            shooterMotorRight.getConfigurator().apply(shooterCfg);
+            shooterMotorLeft.getConfigurator().apply(shooterCfg);
+
+            // Re-set follower since applying a full config resets control mode
+            shooterMotorLeft.setControl(
+                new Follower(shooterConstants.ShooterRight, MotorAlignmentValue.Opposed)
+            );
+
+            lastKP    = kP;
+            lastKI    = kI;
+            lastKD    = kD;
+            lastKV    = kV;
+            lastAccel = accel;
+            lastJerk  = jerk;
+        }
+    }
+
+    // ── Shooter control ───────────────────────────────────────────────────
+
     public void runShooter(double rpm)
     {
         targetRPM = rpm;
-        // Negate RPS because your original code used set(-1) — adjust sign if needed
         shooterMotorRight.setControl(
             motionMagicVelocity.withVelocity(rpmToRps(rpm))
         );
     }
 
-    /**
-     * Release the shooter wheels to coast freely to 0.
-     * CoastOut removes all active control — wheels spin down on their own.
-     */
     public void stopShooter()
     {
         shooterMotorRight.setControl(coastOut);
         targetRPM = 0;
     }
 
-    /**
-     * Returns true when the shooter is within 150 RPM of the target.
-     * Adjust the tolerance (2.5 RPS) to your preference.
-     */
     public boolean shooterAtSpeed()
     {
         double currentRps = shooterMotorRight.getVelocity().getValueAsDouble();
         double targetRps  = rpmToRps(targetRPM);
-        return Math.abs(Math.abs(currentRps) - Math.abs(targetRps)) < 2.5; // 2.5 RPS = 150 RPM
+        return Math.abs(Math.abs(currentRps) - Math.abs(targetRps)) < 2.5;
     }
 
     public boolean getSensor()
@@ -149,9 +189,11 @@ public class Shooter extends SubsystemBase {
     @Override
     public void periodic()
     {
-        SmartDashboard.putNumber("Shooter RPM",    getShooterRPM());
-        SmartDashboard.putNumber("Shooter Target", targetRPM);
-        SmartDashboard.putNumber("Indexer RPM",    indexerMotorTop.getVelocity().getValueAsDouble() * 60.0);
+        updateTuningFromDashboard();
+
+        SmartDashboard.putNumber("Shooter RPM",     getShooterRPM());
+        SmartDashboard.putNumber("Shooter Target",  targetRPM);
+        SmartDashboard.putNumber("Indexer RPM",     indexerMotorTop.getVelocity().getValueAsDouble() * 60.0);
         SmartDashboard.putBoolean("Shooter Sensor", shooterBeamBreak.get());
     }
 }

@@ -3,6 +3,7 @@ package frc.robot.Commands.Vision;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
+import frc.robot.subsystems.StateMachine;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
@@ -21,7 +22,7 @@ public class AimCenterHubWithDistance extends Command {
     
         private final PIDController rotationPID = new PIDController(4, 0.1, 0.2);
         private final PIDController yControllerPID = new PIDController(4, 0.1, 0.2);
-    
+        private final StateMachine stateMachine;
         private final SlewRateLimiter xLimiter = new SlewRateLimiter(3);
         private final double maxSpeed;
         private final double maxAngularRate;
@@ -36,12 +37,13 @@ public class AimCenterHubWithDistance extends Command {
     public AimCenterHubWithDistance(
             CommandSwerveDrivetrain drivetrain,
             CommandXboxController driveController,
-            double maxSpeed,
+            StateMachine stateMachine,
             double maxAngularRate) {
 
         this.drivetrain = drivetrain;
         this.driveController = driveController;
-        this.maxSpeed = maxSpeed;
+        this.stateMachine = stateMachine;
+        this.maxSpeed = stateMachine.getMaxSpeed();
         this.maxAngularRate = maxAngularRate;
 
         rotationPID.enableContinuousInput(-Math.PI, Math.PI);
