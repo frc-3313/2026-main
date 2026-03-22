@@ -70,37 +70,37 @@ public class IntakeArm extends SubsystemBase {
     // StatorCurrent = current into the motor windings, best for detecting mechanical load
     double statorCurrent = masterMotor.getStatorCurrent().getValueAsDouble();
 
-    if (isStoppedForSpike)
-    {
-      // Count down the cooldown before allowing movement again
-      cooldownCounter--;
-      if (cooldownCounter <= 0)
-      {
-        isStoppedForSpike = false;
-        currentSpikeCount = 0;
-      }
-    }
-    else
-    {
-      // Accumulate consecutive samples above threshold
-      if (statorCurrent > CURRENT_THRESHOLD)
-      {
-        currentSpikeCount++;
-        if (currentSpikeCount >= SPIKE_COUNT_LIMIT)
-        {
-          // Confirmed spike — stop and enter cooldown
-          masterMotor.setControl(neutralOut);   // holds brake mode, no active torque
-          isStoppedForSpike = true;
-          cooldownCounter   = COOLDOWN_LOOPS;
-          currentSpikeCount = 0;
-        }
-      }
-      else
-      {
-        // Reset counter if current drops back below threshold
-        currentSpikeCount = 0;
-      }
-    }
+    // if (isStoppedForSpike)
+    // {
+    //   // Count down the cooldown before allowing movement again
+    //   cooldownCounter--;
+    //   if (cooldownCounter <= 0)
+    //   {
+    //     isStoppedForSpike = false;
+    //     currentSpikeCount = 0;
+    //   }
+    // }
+    // else
+    // {
+    //   // Accumulate consecutive samples above threshold
+    //   if (statorCurrent > CURRENT_THRESHOLD)
+    //   {
+    //     currentSpikeCount++;
+    //     if (currentSpikeCount >= SPIKE_COUNT_LIMIT)
+    //     {
+    //       // Confirmed spike — stop and enter cooldown
+    //       masterMotor.setControl(neutralOut);   // holds brake mode, no active torque
+    //       isStoppedForSpike = true;
+    //       cooldownCounter   = COOLDOWN_LOOPS;
+    //       currentSpikeCount = 0;
+    //     }
+    //   }
+    //   else
+    //   {
+    //     // Reset counter if current drops back below threshold
+    //     currentSpikeCount = 0;
+    //   }
+    // }
 
     // Telemetry for tuning
     SmartDashboard.putNumber("IntakeArm Stator Current", statorCurrent);

@@ -6,6 +6,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.constants.AgitatorConstants;
 import frc.robot.constants.shooterConstants;
 import frc.robot.subsystems.Agitator;
+import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.StateMachine;
 
@@ -14,6 +15,7 @@ public class ShootFromDistance extends Command {
     private final Shooter shooter;
     private final StateMachine stateMachine;
     private final Agitator agitator;
+    private final Intake intake;
     private final Timer timer;
 
     private static final InterpolatingDoubleTreeMap distanceToRPM = new InterpolatingDoubleTreeMap();
@@ -24,10 +26,11 @@ public class ShootFromDistance extends Command {
         distanceToRPM.put(4.76, 5800.0);
     }
 
-    public ShootFromDistance(Shooter shooter, StateMachine stateMachine, Agitator agitator) {
+    public ShootFromDistance(Shooter shooter, StateMachine stateMachine, Agitator agitator, Intake intake) {
         this.shooter = shooter;
         this.stateMachine = stateMachine;
         this.agitator = agitator;
+        this.intake = intake;
         this.timer = new Timer();
         addRequirements(shooter);
     }
@@ -45,12 +48,13 @@ public class ShootFromDistance extends Command {
         shooter.runShooter(rpm);
         if(Math.abs(shooter.getShooterRPM()) > Math.abs(rpm) -5)
         {
-            timer.start();
-            if(timer.hasElapsed(1))
-            {
+            // timer.start();
+            // if(timer.hasElapsed(1))
+            // {
                 agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
                 shooter.runIndexer(shooterConstants.IndexerSpeedTop);
-            }
+                intake.RunIntake(.1);
+            //}
         }
     }
 
@@ -64,5 +68,6 @@ public class ShootFromDistance extends Command {
         shooter.stopShooter();
         shooter.stopIndexer();
         agitator.StopAgitator();
+        intake.StopIntake();
     }
 }
