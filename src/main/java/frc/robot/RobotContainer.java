@@ -28,8 +28,8 @@ public class RobotContainer {
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
     private final SendableChooser<Command> autoChooser;
 
-    
-    final StateMachine stateMachine = new StateMachine();
+    final CANdleSystem candleSystem = new CANdleSystem();
+    final StateMachine stateMachine = new StateMachine(candleSystem);
 
     /* Setting up bindings for necessary control of the swerve drive platform */
     private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()

@@ -8,6 +8,8 @@ package frc.robot.subsystems;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Helpers.HubActive;
+import frc.robot.constants.CandleConstants;
 import frc.robot.generated.TunerConstants;
 
 public class StateMachine extends SubsystemBase 
@@ -15,14 +17,30 @@ public class StateMachine extends SubsystemBase
   private double distanceToHub = 0;
   private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
   private double kp = .005, ki, kd, kS, kG, kV, kA;
-
+  private CANdleSystem candleSystem;
+  private int shift1Active = 0;
+  private HubActive hubActive = new HubActive();
   //Score Height Methods
   public void setDistanceToHub(double input) { distanceToHub = input; }
   public double getDistanceToHub() { return distanceToHub; }
   public double getMaxSpeed() { return MaxSpeed; }
-
+  public StateMachine(CANdleSystem caNdleSystem)
+  {
+    this.candleSystem = caNdleSystem;
+  }
   public void periodic()
   {     
-    
+    shift1Active = hubActive.isHubActive();
+    if(shift1Active == 1)
+    {
+      candleSystem.SetSegmentOneColor(CandleConstants.green);
+    } else if (shift1Active == 2)
+    {
+      candleSystem.SetSegmentOneColor(CandleConstants.yellow);
+    } else
+    {
+      candleSystem.SetSegmentOneColor(CandleConstants.red);
+    }
+
   }
 }

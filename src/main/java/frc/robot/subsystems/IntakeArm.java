@@ -28,16 +28,6 @@ public class IntakeArm extends SubsystemBase {
   private double newTargetPosition = 0;
   private final CANcoder cancoder = new CANcoder(intakeArmConstants.CanCoder, Constants.CANIVORE);
 
-  // --- Current spike detection constants ---
-  // Tune CURRENT_THRESHOLD to just above your normal peak current while moving
-  private static final double CURRENT_THRESHOLD = 40.0;   // Amps - adjust for your mechanism
-  // How many consecutive periodic loops above threshold before we stop (20ms * 5 = 100ms)
-  private static final int    SPIKE_COUNT_LIMIT = 5;
-  // How long to stay stopped before allowing movement again (loops, 20ms each)
-  private static final int    COOLDOWN_LOOPS    = 50;     // 1 second cooldown
-
-  private int    currentSpikeCount  = 0;
-  private int    cooldownCounter    = 0;
   private boolean isStoppedForSpike = false;
 
   public IntakeArm() 
@@ -62,51 +52,11 @@ public class IntakeArm extends SubsystemBase {
     masterMotor.setNeutralMode(NeutralModeValue.Brake);
   }
 
-  // ---------------------------------------------------------------
-  // Core spike-detection logic — call this every periodic loop
-  // ---------------------------------------------------------------
-  private void updateCurrentSpikeDetection()
-  {
-    // StatorCurrent = current into the motor windings, best for detecting mechanical load
-    double statorCurrent = masterMotor.getStatorCurrent().getValueAsDouble();
-
-    if (isStoppedForSpike)
-    {
-      // Count down the cooldown before allowing movement again
-      cooldownCounter--;
-      if (cooldownCounter <= 0)
-      {
-        isStoppedForSpike = false;
-        currentSpikeCount = 0;
-      }
-    }
-    else
-    {
-      // Accumulate consecutive samples above threshold
-      if (statorCurrent > CURRENT_THRESHOLD)
-      {
-        currentSpikeCount++;
-        if (currentSpikeCount >= SPIKE_COUNT_LIMIT)
-        {
-          // Confirmed spike — stop and enter cooldown
-          masterMotor.setControl(neutralOut);   // holds brake mode, no active torque
-          isStoppedForSpike = true;
-          cooldownCounter   = COOLDOWN_LOOPS;
-          currentSpikeCount = 0;
-        }
-      }
-      else
-      {
-        // Reset counter if current drops back below threshold
-        currentSpikeCount = 0;
-      }
-    }
-
-    // Telemetry for tuning
-    SmartDashboard.putNumber("IntakeArm Stator Current", statorCurrent);
-    SmartDashboard.putBoolean("IntakeArm Spike Stopped",  isStoppedForSpike);
-    SmartDashboard.putNumber("IntakeArm Spike Count",     currentSpikeCount);
+  public double getStatorCurrent() 
+  { 
+    return masterMotor.getStatorCurrent().getValueAsDouble(); 
   }
+
 
   // ---------------------------------------------------------------
   // Public API
@@ -129,15 +79,7 @@ public class IntakeArm extends SubsystemBase {
     );
   }
 
-  /** Manually clear a spike stop — useful if the driver needs to override. */
-  public void clearSpikeStop()
-  {
-    isStoppedForSpike = false;
-    currentSpikeCount = 0;
-    cooldownCounter   = 0;
-  }
 
-  public boolean isSpikeStop() { return isStoppedForSpike; }
 
   public double getCurrentPosition()  { return masterMotor.getPosition().getValueAsDouble(); }
 
@@ -160,7 +102,6 @@ public class IntakeArm extends SubsystemBase {
   @Override
   public void periodic() 
   {
-    updateCurrentSpikeDetection();   // <-- runs every 20 ms loop
 
     SmartDashboard.putNumber("intake arm POS", getEncoder());
     SmartDashboard.putNumber("intake arm set", newTargetPosition);
