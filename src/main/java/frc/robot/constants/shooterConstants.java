@@ -24,14 +24,13 @@ public final class shooterConstants {
 
     public static final double PassSpeed = -3000;
 
-    //PID & Motion Magic Constants
-    public static final double IndexerTopkP = 4.8;
-    public static final double IndexerTopkI = 0.00001;
-    public static final double IndexerTopkD = 0.1;
-
-    public static final double IndexerTopCRUISE_VELOCITY = 1;  // Units per 100ms
-    public static final double IndexerTopACCELERATION = 1;     // Units per 100ms²
-    public static final double IndexerTopJerk = 1;
+    // Indexer PID & Motion Magic
+    private static final double INDEXER_kP           = .001;
+    private static final double INDEXER_kI           = 0.00001;
+    private static final double INDEXER_kD           = 0.1;
+    private static final double INDEXER_kV           = 0.12;   // 1 / free speed RPS
+    private static final double INDEXER_ACCELERATION = 200.0;  // RPS/s
+    private static final double INDEXER_JERK         = 2000.0; // RPS/s² (0 = disabled)
 
     //public static final double ShooterShooterSpeed = -8000;
     //   public static final double ShooterShooterSpeedLow = 1000;

@@ -53,8 +53,9 @@ public final class Constants
     public static final double TURN_CONSTANT    = 6;
   }
   
-  public static final class Candle
+  public static final class CandleConstants
   {
+    public static final int candleId = 50;
     public static final RGBWColor black = new RGBWColor(0, 0, 0);
     public static final RGBWColor yellow = new RGBWColor(242, 60, 0);
     public static final RGBWColor purple = new RGBWColor(184, 0, 185);
@@ -64,28 +65,28 @@ public final class Constants
     public static final RGBWColor red = new RGBWColor(255, 0, 0);
     public static final RGBWColor orange = new RGBWColor(227, 110, 7);
   }
-      public static final class VisionConstants {
+  public static final class VisionConstants {
 
-        public static final String LIMELIGHT_NAME = "limelight-swerve";
-
-
-        public static final Transform3d ROBOT_TO_CAMERA = new Transform3d(new Translation3d(.18415, .320675, 0.1666875), new Rotation3d(Math.toRadians(180), Math.toRadians(28.44), 0));
-
-        public static final Vector<N3> SINGLE_TAG_STD_DEVS = VecBuilder.fill(1.0, 1.0, 2.0);
-        public static final Vector<N3> MULTI_TAG_STD_DEVS = VecBuilder.fill(0.5, 0.5, 1.0); 
+    public static final String LIMELIGHT_NAME = "limelight-swerve";
 
 
-        public static final int TARGET_TAG_ID = 4;
-        public static final double FOLLOW_DISTANCE_METERS = 1.5;
-        public static final double FOLLOW_SPEED = 0.5;
+    public static final Transform3d ROBOT_TO_CAMERA = new Transform3d(new Translation3d(.18415, .320675, 0.1666875), new Rotation3d(Math.toRadians(180), Math.toRadians(28.44), 0));
 
-        public static final double FOLLOW_KP_TRANSLATION = 0.2;
-        public static final double FOLLOW_KP_ROTATION = 0.02;
+    public static final Vector<N3> SINGLE_TAG_STD_DEVS = VecBuilder.fill(1.0, 1.0, 2.0);
+    public static final Vector<N3> MULTI_TAG_STD_DEVS = VecBuilder.fill(0.5, 0.5, 1.0); 
 
-        public static final double DISTANCE_TOLERANCE = 0.1;
-        public static final double ANGLE_TOLERANCE = 2.0;
-        public static final String LEFT = "limelight-left";
-        public static final String RIGHT = "limelight-right";
-    }
+
+    public static final int TARGET_TAG_ID = 4;
+    public static final double FOLLOW_DISTANCE_METERS = 1.5;
+    public static final double FOLLOW_SPEED = 0.5;
+
+    public static final double FOLLOW_KP_TRANSLATION = 0.2;
+    public static final double FOLLOW_KP_ROTATION = 0.02;
+
+    public static final double DISTANCE_TOLERANCE = 0.1;
+    public static final double ANGLE_TOLERANCE = 2.0;
+    public static final String LEFT = "limelight-left";
+    public static final String RIGHT = "limelight-right";
+  }
   
 }
