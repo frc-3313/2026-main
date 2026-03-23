@@ -178,12 +178,14 @@ public class Shooter extends SubsystemBase {
     /** Run indexer at the given RPM using closed-loop MotionMagic velocity control. */
     public void runIndexer(double rpm)
     {
-        indexerMotorTop.setControl(indexerVelocityRequest.withVelocity(rpmToRps(rpm)));
+        //indexerMotorTop.setControl(indexerVelocityRequest.withVelocity(rpmToRps(rpm)));
+        indexerMotorTop.set(rpm);
     }
 
     public void stopIndexer()
     {
-        indexerMotorTop.setControl(coastOut);
+        //indexerMotorTop.setControl(coastOut);
+        indexerMotorTop.set(0);
     }
 
     public double getIndexerRPM()

@@ -1,5 +1,6 @@
 package frc.robot.subsystems;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CANdleConfiguration;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.CANdle;
@@ -14,7 +15,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class CANdleSystem extends SubsystemBase{
 
-    private static final CANdle candle = new CANdle(Constants.CandleConstants.candleId, Constants.CANIVORE);
+    private static final CANdle candle = new CANdle(Constants.CandleConstants.candleId, CANBus.roboRIO());
 
 
     public static final int candleLed = 8;
@@ -129,9 +130,9 @@ public class CANdleSystem extends SubsystemBase{
 
         public void clearAnimation() {
                     /* clear all previous animations */
-            for (int i = 0; i < 38; ++i) {
-                candle.setControl(new EmptyAnimation(i));
-            }
+            // for (int i = 0; i < 38; ++i) {
+            //     candle.setControl(new EmptyAnimation(i));
+            // }
         }
 
         public void disableLEDs() {
