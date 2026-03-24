@@ -106,7 +106,7 @@ public class RobotContainer {
 
         // operatorController.povDown().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
         // operatorController.povUp().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
-        operatorController.rightBumper().whileTrue(new ShootFromDistance(m_Shooter,  stateMachine, m_Agitator, m_intake));
+        operatorController.rightBumper().whileTrue(new ShootFromDistance(m_Shooter,  stateMachine, m_Agitator));
         //operatorController.rightBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, shooterConstants.ShooterCRUISE_VELOCITY));
 
         //operatorController.leftBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, shooterConstants.PassSpeed));

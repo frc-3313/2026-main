@@ -5,8 +5,13 @@
 package frc.robot.subsystems;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj.Notifier;
 
+import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.MotionMagicConfigs;
+import com.ctre.phoenix6.configs.SlotConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.CoastOut;
 import com.ctre.phoenix6.controls.Follower;
@@ -14,18 +19,17 @@ import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 public class Shooter extends SubsystemBase {
 
-    // ── Constants (inlined from shooterConstants.java) ────────────────────
-    // Motor IDs
+    // ── Constants ─────────────────────────────────────────────────────────
     private static final int    SHOOTER_LEFT              = 31;
     private static final int    SHOOTER_RIGHT             = 32;
     private static final int    INDEXER_TOP               = 34;
 
-    // Shooter PID & Motion Magic
     private static final double SHOOTER_kP                = 0.7;
     private static final double SHOOTER_kI                = 0.0;
     private static final double SHOOTER_kD                = 0.0;
@@ -33,19 +37,15 @@ public class Shooter extends SubsystemBase {
     private static final double SHOOTER_ACCELERATION      = 800.0;
     private static final double SHOOTER_JERK              = 0.0;
 
-    // Shooter speeds (RPM — negative = shooter direction)
     private static final double SHOOTER_CRUISE_VELOCITY   = -4000.0;
     private static final double SHOOTER_PASS_SPEED        = -3000.0;
 
-    // Indexer PID & Motion Magic
-    // NOTE: kV was missing from original constants — set to 0.12 as a starting point, tune on robot
     private static final double INDEXER_kP                = 4.8;
     private static final double INDEXER_kI                = 0.00001;
     private static final double INDEXER_kD                = 0.1;
-    private static final double INDEXER_kV                = 0.12;   // ← tune me
-    // NOTE: Accel/Jerk were placeholder 1s in original constants — set reasonable starting values
-    private static final double INDEXER_ACCELERATION      = 200.0;  // ← tune me
-    private static final double INDEXER_JERK              = 2000.0; // ← tune me (0 = disabled)
+    private static final double INDEXER_kV                = 0.12;
+    private static final double INDEXER_ACCELERATION      = 200.0;
+    private static final double INDEXER_JERK              = 2000.0;
 
     // ── Hardware ──────────────────────────────────────────────────────────
     private final TalonFX shooterMotorRight = new TalonFX(SHOOTER_RIGHT, CANBus.roboRIO());
@@ -53,6 +53,10 @@ public class Shooter extends SubsystemBase {
     private final TalonFX indexerMotorTop   = new TalonFX(INDEXER_TOP,   CANBus.roboRIO());
 
     private final DigitalInput shooterBeamBreak = new DigitalInput(2);
+
+    // ── Cached signals — refreshed once per loop with refreshAll() ────────
+    private final StatusSignal<AngularVelocity> shooterVelocitySignal = shooterMotorRight.getVelocity();
+    private final StatusSignal<AngularVelocity> indexerVelocitySignal = indexerMotorTop.getVelocity();
 
     // ── Control requests ──────────────────────────────────────────────────
     private final MotionMagicVelocityVoltage shooterVelocityRequest =
@@ -80,11 +84,30 @@ public class Shooter extends SubsystemBase {
     private double lastIndexerAccel = INDEXER_ACCELERATION;
     private double lastIndexerJerk  = INDEXER_JERK;
 
+    // ── Dashboard Notifier — runs at 10 Hz instead of 50 Hz ──────────────
+    private final Notifier dashboardNotifier = new Notifier(this::updateDashboard);
+
     // ── Constructor ───────────────────────────────────────────────────────
     public Shooter()
     {
         configureShooter();
         configureIndexer();
+
+        SmartDashboard.putNumber("Shooter/kP",    SHOOTER_kP);
+        SmartDashboard.putNumber("Shooter/kI",    SHOOTER_kI);
+        SmartDashboard.putNumber("Shooter/kD",    SHOOTER_kD);
+        SmartDashboard.putNumber("Shooter/kV",    SHOOTER_kV);
+        SmartDashboard.putNumber("Shooter/Accel", SHOOTER_ACCELERATION);
+        SmartDashboard.putNumber("Shooter/Jerk",  SHOOTER_JERK);
+
+        SmartDashboard.putNumber("Indexer/kP",    INDEXER_kP);
+        SmartDashboard.putNumber("Indexer/kI",    INDEXER_kI);
+        SmartDashboard.putNumber("Indexer/kD",    INDEXER_kD);
+        SmartDashboard.putNumber("Indexer/kV",    INDEXER_kV);
+        SmartDashboard.putNumber("Indexer/Accel", INDEXER_ACCELERATION);
+        SmartDashboard.putNumber("Indexer/Jerk",  INDEXER_JERK);
+
+        dashboardNotifier.startPeriodic(0.1);
     }
 
     private void configureShooter()
@@ -105,13 +128,6 @@ public class Shooter extends SubsystemBase {
         shooterMotorLeft.getConfigurator().apply(cfg);
         shooterMotorLeft.setNeutralMode(NeutralModeValue.Coast);
         shooterMotorLeft.setControl(new Follower(SHOOTER_RIGHT, MotorAlignmentValue.Opposed));
-
-        SmartDashboard.putNumber("Shooter/kP",    SHOOTER_kP);
-        SmartDashboard.putNumber("Shooter/kI",    SHOOTER_kI);
-        SmartDashboard.putNumber("Shooter/kD",    SHOOTER_kD);
-        SmartDashboard.putNumber("Shooter/kV",    SHOOTER_kV);
-        SmartDashboard.putNumber("Shooter/Accel", SHOOTER_ACCELERATION);
-        SmartDashboard.putNumber("Shooter/Jerk",  SHOOTER_JERK);
     }
 
     private void configureIndexer()
@@ -128,32 +144,20 @@ public class Shooter extends SubsystemBase {
 
         indexerMotorTop.getConfigurator().apply(cfg);
         indexerMotorTop.setNeutralMode(NeutralModeValue.Brake);
-
-        SmartDashboard.putNumber("Indexer/kP",    INDEXER_kP);
-        SmartDashboard.putNumber("Indexer/kI",    INDEXER_kI);
-        SmartDashboard.putNumber("Indexer/kD",    INDEXER_kD);
-        SmartDashboard.putNumber("Indexer/kV",    INDEXER_kV);
-        SmartDashboard.putNumber("Indexer/Accel", INDEXER_ACCELERATION);
-        SmartDashboard.putNumber("Indexer/Jerk",  INDEXER_JERK);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────
     private double rpmToRps(double rpm) { return rpm / 60.0; }
 
     // ── Shooter public API ────────────────────────────────────────────────
-
-    /** Run shooter wheels at the given RPM (use negative values per CRUISE_VELOCITY convention). */
     public void runShooter(double rpm)
     {
         targetShooterRPM = rpm;
         shooterMotorRight.setControl(shooterVelocityRequest.withVelocity(rpmToRps(rpm)));
     }
 
-    /** Convenience: run at the default cruise/shoot speed. */
     public void runShooterDefault() { runShooter(SHOOTER_CRUISE_VELOCITY); }
-
-    /** Convenience: run at pass speed. */
-    public void runShooterPass() { runShooter(SHOOTER_PASS_SPEED); }
+    public void runShooterPass()    { runShooter(SHOOTER_PASS_SPEED); }
 
     public void stopShooter()
     {
@@ -163,40 +167,38 @@ public class Shooter extends SubsystemBase {
 
     public boolean shooterAtSpeed()
     {
-        double currentRps = shooterMotorRight.getVelocity().getValueAsDouble();
+        double currentRps = shooterVelocitySignal.getValueAsDouble();
         double targetRps  = rpmToRps(targetShooterRPM);
         return Math.abs(Math.abs(currentRps) - Math.abs(targetRps)) < 2.5;
     }
 
     public double getShooterRPM()
     {
-        return shooterMotorRight.getVelocity().getValueAsDouble() * 60.0;
+        return shooterVelocitySignal.getValueAsDouble() * 60.0;
     }
 
     // ── Indexer public API ────────────────────────────────────────────────
-
-    /** Run indexer at the given RPM using closed-loop MotionMagic velocity control. */
     public void runIndexer(double rpm)
     {
-        //indexerMotorTop.setControl(indexerVelocityRequest.withVelocity(rpmToRps(rpm)));
-        indexerMotorTop.set(rpm);
+        indexerMotorTop.setControl(indexerVelocityRequest.withVelocity(rpmToRps(rpm)));
+        //indexerMotorTop.set(rpm);
     }
 
     public void stopIndexer()
     {
-        //indexerMotorTop.setControl(coastOut);
-        indexerMotorTop.set(0);
+        indexerMotorTop.setControl(coastOut);
+        //indexMotorTop.set(0);
     }
 
     public double getIndexerRPM()
     {
-        return indexerMotorTop.getVelocity().getValueAsDouble() * 60.0;
+        return indexerVelocitySignal.getValueAsDouble() * 60.0;
     }
 
     // ── Sensor ────────────────────────────────────────────────────────────
     public boolean getSensor() { return shooterBeamBreak.get(); }
 
-    // ── Tuning ────────────────────────────────────────────────────────────
+    // ── Tuning — SlotConfigs/MotionMagicConfigs only, no full config apply ─
     private void updateShooterTuning()
     {
         double kP    = SmartDashboard.getNumber("Shooter/kP",    lastShooterKP);
@@ -206,25 +208,23 @@ public class Shooter extends SubsystemBase {
         double accel = SmartDashboard.getNumber("Shooter/Accel", lastShooterAccel);
         double jerk  = SmartDashboard.getNumber("Shooter/Jerk",  lastShooterJerk);
 
-        if (kP != lastShooterKP || kI != lastShooterKI || kD != lastShooterKD ||
-            kV != lastShooterKV || accel != lastShooterAccel || jerk != lastShooterJerk)
+        if (kP != lastShooterKP || kI != lastShooterKI || kD != lastShooterKD || kV != lastShooterKV)
         {
-            TalonFXConfiguration cfg = new TalonFXConfiguration();
-            cfg.Slot0.kP = kP;  cfg.Slot0.kI = kI;
-            cfg.Slot0.kD = kD;  cfg.Slot0.kV = kV;
-            cfg.MotionMagic.MotionMagicAcceleration = accel;
-            cfg.MotionMagic.MotionMagicJerk         = jerk;
-            cfg.Voltage.PeakForwardVoltage =  12;
-            cfg.Voltage.PeakReverseVoltage = -12;
+            SlotConfigs slot = new SlotConfigs();
+            slot.kP = kP; slot.kI = kI; slot.kD = kD; slot.kV = kV;
+            shooterMotorRight.getConfigurator().apply(slot);
+            shooterMotorLeft.getConfigurator().apply(slot);
+            lastShooterKP = kP; lastShooterKI = kI; lastShooterKD = kD; lastShooterKV = kV;
+        }
 
-            shooterMotorRight.getConfigurator().apply(cfg);
-            shooterMotorLeft.getConfigurator().apply(cfg);
-            // Re-assert follower — applying a full config resets control mode
-            shooterMotorLeft.setControl(new Follower(SHOOTER_RIGHT, MotorAlignmentValue.Opposed));
-
-            lastShooterKP = kP;  lastShooterKI = kI;
-            lastShooterKD = kD;  lastShooterKV = kV;
-            lastShooterAccel = accel;  lastShooterJerk = jerk;
+        if (accel != lastShooterAccel || jerk != lastShooterJerk)
+        {
+            MotionMagicConfigs mm = new MotionMagicConfigs();
+            mm.MotionMagicAcceleration = accel;
+            mm.MotionMagicJerk         = jerk;
+            shooterMotorRight.getConfigurator().apply(mm);
+            shooterMotorLeft.getConfigurator().apply(mm);
+            lastShooterAccel = accel; lastShooterJerk = jerk;
         }
     }
 
@@ -237,36 +237,42 @@ public class Shooter extends SubsystemBase {
         double accel = SmartDashboard.getNumber("Indexer/Accel", lastIndexerAccel);
         double jerk  = SmartDashboard.getNumber("Indexer/Jerk",  lastIndexerJerk);
 
-        if (kP != lastIndexerKP || kI != lastIndexerKI || kD != lastIndexerKD ||
-            kV != lastIndexerKV || accel != lastIndexerAccel || jerk != lastIndexerJerk)
+        if (kP != lastIndexerKP || kI != lastIndexerKI || kD != lastIndexerKD || kV != lastIndexerKV)
         {
-            TalonFXConfiguration cfg = new TalonFXConfiguration();
-            cfg.Slot0.kP = kP;  cfg.Slot0.kI = kI;
-            cfg.Slot0.kD = kD;  cfg.Slot0.kV = kV;
-            cfg.MotionMagic.MotionMagicAcceleration = accel;
-            cfg.MotionMagic.MotionMagicJerk         = jerk;
-            cfg.Voltage.PeakForwardVoltage =  12;
-            cfg.Voltage.PeakReverseVoltage = -12;
-
-            indexerMotorTop.getConfigurator().apply(cfg);
-
-            lastIndexerKP = kP;  lastIndexerKI = kI;
-            lastIndexerKD = kD;  lastIndexerKV = kV;
-            lastIndexerAccel = accel;  lastIndexerJerk = jerk;
+            SlotConfigs slot = new SlotConfigs();
+            slot.kP = kP; slot.kI = kI; slot.kD = kD; slot.kV = kV;
+            indexerMotorTop.getConfigurator().apply(slot);
+            lastIndexerKP = kP; lastIndexerKI = kI; lastIndexerKD = kD; lastIndexerKV = kV;
         }
+
+        if (accel != lastIndexerAccel || jerk != lastIndexerJerk)
+        {
+            MotionMagicConfigs mm = new MotionMagicConfigs();
+            mm.MotionMagicAcceleration = accel;
+            mm.MotionMagicJerk         = jerk;
+            indexerMotorTop.getConfigurator().apply(mm);
+            lastIndexerAccel = accel; lastIndexerJerk = jerk;
+        }
+    }
+
+    // ── Dashboard update — called by Notifier at 10 Hz ───────────────────
+    private void updateDashboard()
+    {
+        SmartDashboard.putNumber("Shooter RPM",       getShooterRPM());
+        SmartDashboard.putNumber("Shooter Target",    targetShooterRPM);
+        SmartDashboard.putBoolean("Shooter At Speed", shooterAtSpeed());
+        SmartDashboard.putNumber("Indexer RPM",       getIndexerRPM());
+        SmartDashboard.putBoolean("Shooter Sensor",   shooterBeamBreak.get());
     }
 
     // ── Periodic ──────────────────────────────────────────────────────────
     @Override
     public void periodic()
     {
+        // Refresh all CAN signals in one batch
+        BaseStatusSignal.refreshAll(shooterVelocitySignal, indexerVelocitySignal);
+
         updateShooterTuning();
         updateIndexerTuning();
-
-        SmartDashboard.putNumber("Shooter RPM",     getShooterRPM());
-        SmartDashboard.putNumber("Shooter Target",  targetShooterRPM);
-        SmartDashboard.putBoolean("Shooter At Speed", shooterAtSpeed());
-        SmartDashboard.putNumber("Indexer RPM",     getIndexerRPM());
-        SmartDashboard.putBoolean("Shooter Sensor", shooterBeamBreak.get());
     }
 }

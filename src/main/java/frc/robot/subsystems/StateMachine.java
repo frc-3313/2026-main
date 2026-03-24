@@ -1,4 +1,3 @@
-
 // Copyright (c) FIRST and other WPILib contributors.
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
@@ -12,38 +11,50 @@ import frc.robot.Helpers.HubActive;
 import frc.robot.constants.Constants.CandleConstants;
 import frc.robot.generated.TunerConstants;
 
-public class StateMachine extends SubsystemBase 
+public class StateMachine extends SubsystemBase
 {
-  private double distanceToHub = 0;
-  private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
-  private double kp = .005, ki, kd, kS, kG, kV, kA;
-  private CANdleSystem candleSystem;
-  private int shift1Active = 0;
-  private HubActive hubActive = new HubActive();
-  //Score Height Methods
-  public void setDistanceToHub(double input) { distanceToHub = input; }
-  public double getDistanceToHub() { return distanceToHub; }
-  public double getMaxSpeed() { return MaxSpeed; }
-  public StateMachine(CANdleSystem caNdleSystem)
-  {
-    this.candleSystem = caNdleSystem;
-  }
-  public void periodic()
-  {     
-    shift1Active = hubActive.isHubActive();
-    if(shift1Active == 1)
+    private double distanceToHub = 0;
+    private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond);
+    private CANdleSystem candleSystem;
+
+    // ── HubActive helper ──────────────────────────────────────────────────
+    private final HubActive hubActive = new HubActive();
+
+    // ── State cache — only send CAN updates when state actually changes ───
+    private int lastShift = -1; // -1 forces a write on first loop
+
+    public void setDistanceToHub(double input) { distanceToHub = input; }
+    public double getDistanceToHub()           { return distanceToHub; }
+    public double getMaxSpeed()                { return MaxSpeed; }
+
+    public StateMachine(CANdleSystem caNdleSystem)
     {
-      candleSystem.setColor(CandleConstants.green, CandleConstants.ONBOARD_START, CandleConstants.ONBOARD_END);
-      candleSystem.setColor(CandleConstants.green, CandleConstants.STRIP_START, CandleConstants.STRIP_END);
-    } else if (shift1Active == 2)
-    {
-      candleSystem.setColor(CandleConstants.yellow, CandleConstants.ONBOARD_START, CandleConstants.ONBOARD_END);
-      candleSystem.setColor(CandleConstants.yellow, CandleConstants.STRIP_START, CandleConstants.STRIP_END);
-    } else
-    {
-      candleSystem.setColor(CandleConstants.red, CandleConstants.ONBOARD_START, CandleConstants.ONBOARD_END);
-      candleSystem.setColor(CandleConstants.red, CandleConstants.STRIP_START, CandleConstants.STRIP_END);
+        this.candleSystem = caNdleSystem;
     }
 
-  }
+    @Override
+    public void periodic()
+    {
+        int shift1Active = hubActive.isHubActive();
+
+        // Skip CAN writes entirely if nothing changed
+        if (shift1Active == lastShift) return;
+        lastShift = shift1Active;
+
+        if (shift1Active == 1)
+        {
+            candleSystem.setColor(CandleConstants.green,  CandleConstants.ONBOARD_START, CandleConstants.ONBOARD_END);
+            candleSystem.setColor(CandleConstants.green,  CandleConstants.STRIP_START,   CandleConstants.STRIP_END);
+        }
+        else if (shift1Active == 2)
+        {
+            candleSystem.setColor(CandleConstants.yellow, CandleConstants.ONBOARD_START, CandleConstants.ONBOARD_END);
+            candleSystem.setColor(CandleConstants.yellow, CandleConstants.STRIP_START,   CandleConstants.STRIP_END);
+        }
+        else
+        {
+            candleSystem.setColor(CandleConstants.red,    CandleConstants.ONBOARD_START, CandleConstants.ONBOARD_END);
+            candleSystem.setColor(CandleConstants.red,    CandleConstants.STRIP_START,   CandleConstants.STRIP_END);
+        }
+    }
 }

@@ -26,8 +26,8 @@ public final class shooterConstants {
 
     // Indexer PID & Motion Magic
     private static final double INDEXER_kP           = .001;
-    private static final double INDEXER_kI           = 0.00000;
-    private static final double INDEXER_kD           = 0.0;
+    private static final double INDEXER_kI           = 0.00001;
+    private static final double INDEXER_kD           = 0.1;
     private static final double INDEXER_kV           = 0.12;   // 1 / free speed RPS
     private static final double INDEXER_ACCELERATION = 200.0;  // RPS/s
     private static final double INDEXER_JERK         = 2000.0; // RPS/s² (0 = disabled)
