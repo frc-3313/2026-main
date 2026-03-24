@@ -35,7 +35,7 @@ public class IntakeCMD extends Command
   {
     if(intakeArm.atSetpointDown())
     {
-      intake.RunIntake(.03);
+      intake.RunIntake(.6);
       shooter.runIndexer(-.1);
     }
   }
