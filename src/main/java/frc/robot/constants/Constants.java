@@ -64,6 +64,12 @@ public final class Constants
     public static final RGBWColor blue = new RGBWColor(0, 74, 179);
     public static final RGBWColor red = new RGBWColor(255, 0, 0);
     public static final RGBWColor orange = new RGBWColor(227, 110, 7);
+        // LEDs 0–7  : CANdle onboard LEDs
+    // LEDs 8–37 : External strip (30 LEDs)
+    public static final int ONBOARD_START = 0;
+    public static final int ONBOARD_END   = 7; // inclusive
+    public static final int STRIP_START = 8;
+    public static final int STRIP_END   = 37; // inclusive
   }
   public static final class VisionConstants {
 

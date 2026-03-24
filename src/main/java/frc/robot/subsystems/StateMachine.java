@@ -9,7 +9,7 @@ import static edu.wpi.first.units.Units.MetersPerSecond;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Helpers.HubActive;
-import frc.robot.constants.CandleConstants;
+import frc.robot.constants.Constants.CandleConstants;
 import frc.robot.generated.TunerConstants;
 
 public class StateMachine extends SubsystemBase 
@@ -33,13 +33,16 @@ public class StateMachine extends SubsystemBase
     shift1Active = hubActive.isHubActive();
     if(shift1Active == 1)
     {
-      candleSystem.SetSegmentOneColor(CandleConstants.green);
+      candleSystem.setColor(CandleConstants.green, CandleConstants.ONBOARD_START, CandleConstants.ONBOARD_END);
+      candleSystem.setColor(CandleConstants.green, CandleConstants.STRIP_START, CandleConstants.STRIP_END);
     } else if (shift1Active == 2)
     {
-      candleSystem.SetSegmentOneColor(CandleConstants.yellow);
+      candleSystem.setColor(CandleConstants.yellow, CandleConstants.ONBOARD_START, CandleConstants.ONBOARD_END);
+      candleSystem.setColor(CandleConstants.yellow, CandleConstants.STRIP_START, CandleConstants.STRIP_END);
     } else
     {
-      candleSystem.SetSegmentOneColor(CandleConstants.red);
+      candleSystem.setColor(CandleConstants.red, CandleConstants.ONBOARD_START, CandleConstants.ONBOARD_END);
+      candleSystem.setColor(CandleConstants.red, CandleConstants.STRIP_START, CandleConstants.STRIP_END);
     }
 
   }

@@ -1,186 +1,114 @@
 package frc.robot.subsystems;
 
-import com.ctre.phoenix6.configs.CANdleConfiguration;
-import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.CANdle;
-import com.ctre.phoenix6.signals.Enable5VRailValue;
+import com.ctre.phoenix6.configs.CANdleConfiguration;
+import com.ctre.phoenix6.configs.LEDConfigs;
+import com.ctre.phoenix6.controls.SingleFadeAnimation;
+import com.ctre.phoenix6.controls.RainbowAnimation;
+import com.ctre.phoenix6.controls.StrobeAnimation;
+import com.ctre.phoenix6.controls.ColorFlowAnimation;
+import com.ctre.phoenix6.controls.LarsonAnimation;
+import com.ctre.phoenix6.controls.FireAnimation;
+import com.ctre.phoenix6.controls.SolidColor;
+import com.ctre.phoenix6.signals.AnimationDirectionValue;
+import com.ctre.phoenix6.signals.LarsonBounceValue;
 import com.ctre.phoenix6.signals.RGBWColor;
-import com.ctre.phoenix6.signals.StatusLedWhenActiveValue;
 import com.ctre.phoenix6.signals.StripTypeValue;
-import com.ctre.phoenix6.signals.VBatOutputModeValue;
-import frc.robot.constants.Constants;
-import edu.wpi.first.wpilibj.util.Color;
+import com.ctre.phoenix6.signals.StatusLedWhenActiveValue;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-public class CANdleSystem extends SubsystemBase{
+public class CANdleSystem extends SubsystemBase {
 
-    private static final CANdle candle = new CANdle(Constants.CandleConstants.candleId, Constants.CANIVORE);
+    // ── Hardware ──────────────────────────────────────────────────────────
+    // No bus string = defaults to roboRIO CAN
+    private final CANdle candle = new CANdle(50);
 
+    // ── LED layout ────────────────────────────────────────────────────────
+    // LEDs 0–7  : CANdle onboard LEDs
+    // LEDs 8–37 : External strip (30 LEDs)
+    private static final int STRIP_START = 8;
+    private static final int STRIP_END   = 37; // inclusive
 
-    public static final int candleLed = 8;
-    public static final int LedCountPerString = 30;
-    public static final int ledStartStringOne = 8;
-    
-    private enum AnimationType {
-        None,
-        ColorFlow,
-        Fire,
-        Larson,
-        Rainbow,
-        RgbFade,
-        SingleFade,
-        Strobe,
-        Twinkle,
-        TwinkleOff,
-    }
+    // ── Colors ────────────────────────────────────────────────────────────
+    public static final RGBWColor BLACK  = new RGBWColor(0,   0,   0,   0);
+    public static final RGBWColor WHITE  = new RGBWColor(255, 255, 255, 0);
+    public static final RGBWColor RED    = new RGBWColor(255, 0,   0,   0);
+    public static final RGBWColor GREEN  = new RGBWColor(0,   255, 0,   0);
+    public static final RGBWColor BLUE   = new RGBWColor(0,   0,   255, 0);
+    public static final RGBWColor ORANGE = new RGBWColor(255, 100, 0,   0);
+    public static final RGBWColor YELLOW = new RGBWColor(255, 200, 0,   0);
 
+    // ── Constructor ───────────────────────────────────────────────────────
     public CANdleSystem() {
-        //* Configure CANdle */
-        var cfg = new CANdleConfiguration();
-        /* set the LED strip type and brightness */
-        cfg.LED.StripType = StripTypeValue.GRB;
-        cfg.LED.BrightnessScalar = 1;
-        cfg.CANdleFeatures.Enable5VRail = Enable5VRailValue.Enabled;
-        cfg.CANdleFeatures.VBatOutputMode = VBatOutputModeValue.Modulated;
-        /* disable status LED when being controlled */
+        CANdleConfiguration cfg = new CANdleConfiguration();
+        cfg.LED.StripType        = StripTypeValue.GRB;
+        cfg.LED.BrightnessScalar = 1.0;
         cfg.CANdleFeatures.StatusLedWhenActive = StatusLedWhenActiveValue.Disabled;
-
         candle.getConfigurator().apply(cfg);
-        
+
+        clearAll();
     }
 
-    public void setRainbow(RGBWColor color, double speed) {
-        LEDSegment.SegmentOne.setAnimation(AnimationType.Rainbow, color, speed);
-    }
-    public void SetSegmentOneColor(RGBWColor color)
-    {
-        LEDSegment.SegmentOne.setColor(color);
-    }
-    public static enum LEDSegment {
-        InternalLEDs(0, 8, 0),
-        SegmentOne(8,30,1);
+    // ── Public API ────────────────────────────────────────────────────────
 
-        //start index is what LED to start on, 0-7 are the candles onboard LEDS, beyond is the strip
-
-        public final int startIndex;
-        public final int segmentSize;
-        public final int animationSlot;
-
-        private LEDSegment(int startIndex, int segmentSize, int animationSlot) {
-            this.startIndex = startIndex;
-            this.segmentSize = segmentSize;
-            this.animationSlot = animationSlot;
-        }
-
-        public void setColor(RGBWColor color) {
-            clearAnimation();
-            candle.setControl(new SolidColor(ledStartStringOne, LedCountPerString).withColor(color));
-
-        }
-
-        private void setAnimation(AnimationType animation, RGBWColor color, double speed) {
-            if(animation == AnimationType.None) {
-                clearAnimation();
-                return;
-            }
-            else if(animation == AnimationType.ColorFlow) {
-                setFlowAnimation(new ColorFlowAnimation(ledStartStringOne, LedCountPerString), color, speed);
-                return;
-            }
-            else if(animation == AnimationType.Fire) {
-                setFireAnimation(new FireAnimation(ledStartStringOne, LedCountPerString), color, speed);
-                return;
-            }
-            else if(animation == AnimationType.Rainbow) {
-                setRainbowAnimation(new RainbowAnimation(ledStartStringOne, LedCountPerString), speed);
-                return;
-            }
-            else if(animation == AnimationType.SingleFade) {
-                setFadeAnimation(new SingleFadeAnimation(ledStartStringOne, LedCountPerString), color, speed);
-                return;
-            }
-            else if(animation == AnimationType.Strobe) {
-                setStrobeAnimation(new StrobeAnimation(ledStartStringOne, LedCountPerString), color, speed);
-                return;
-            }
-            else if(animation == AnimationType.Twinkle) {
-                setTwinkleAnimation(new TwinkleAnimation(ledStartStringOne, LedCountPerString), color, speed);
-                return;
-            }
-            else if(animation == AnimationType.TwinkleOff) {
-                setTwinkleOffAnimation(new TwinkleOffAnimation(ledStartStringOne, LedCountPerString), color, speed);
-                return;
-            }
-            else if(animation == AnimationType.Larson) {
-                setLarsonAnimation(new LarsonAnimation(ledStartStringOne, LedCountPerString), color, speed, segmentSize, startIndex);
-                return;
-            }
-            else if(animation == AnimationType.RgbFade) {
-                setRgbFadeAnimation(new RgbFadeAnimation(ledStartStringOne, LedCountPerString), color, speed);
-                return;
-            }
-
-        }
-
-        public void fullClear() {
-            clearAnimation();
-            disableLEDs();
-        }
-
-        public void clearAnimation() {
-                    /* clear all previous animations */
-            for (int i = 0; i < 38; ++i) {
-                candle.setControl(new EmptyAnimation(i));
-            }
-        }
-
-        public void disableLEDs() {
-            setColor(Constants.CandleConstants.black);
-        }
-
-        public void setFlowAnimation(ColorFlowAnimation animation, RGBWColor color, double speed) {
-            candle.setControl(animation.withSlot(0).withColor(color));
-        }
-
-        public void setFadeAnimation(SingleFadeAnimation animation, RGBWColor color, double speed) {
-            candle.setControl(animation.withSlot(0).withColor(color));
-        }
-
-        public void setFireAnimation(FireAnimation animation, RGBWColor color, double speed) {
-            candle.setControl(animation.withSlot(0));
-        }
-
-        public void setStrobeAnimation(StrobeAnimation animation, RGBWColor color, double speed) {
-            candle.setControl(animation.withSlot(0).withColor(color).withFrameRate(2));
-        }
-
-        public void setRainbowAnimation(RainbowAnimation animation, double speed) {
-            candle.setControl(animation.withSlot(0).withFrameRate(speed));
-        }
-
-        public void setFireAnimation(FireAnimation animation, RGBWColor color, double speed, double cooling, double sparking) {
-            candle.setControl(animation.withSlot(0).withFrameRate(speed).withCooling(cooling).withSparking(sparking));
-
-        }
-        public void setTwinkleAnimation(TwinkleAnimation animation, RGBWColor color, double speed) 
-        {
-            candle.setControl(animation.withSlot(0).withColor(color).withFrameRate(speed));
-                
-        }
-        public void setTwinkleOffAnimation(TwinkleOffAnimation animation, RGBWColor color, double speed)
-        {
-            candle.setControl(animation.withSlot(0).withColor(color).withFrameRate(speed));
-        }
-        public void setLarsonAnimation(LarsonAnimation animation, RGBWColor color, double speed, int segmentSize, int startIndex) 
-        {
-            candle.setControl(animation.withSlot(0).withColor(color).withFrameRate(speed));
-        }
-        public void setRgbFadeAnimation(RgbFadeAnimation animation, RGBWColor color, double speed) 
-        {
-            candle.setControl(animation.withSlot(0).withFrameRate(speed));
-        }
-        public void setDefaultLEDColors() {
-        }
+    /** Set the entire strip to a solid color. */
+    public void setColor(RGBWColor color, int start, int end) {
+        candle.setControl(
+            new SolidColor(start, end).withColor(color)
+        );
     }
 
+    public void setRainbow(int start, int end) {
+        candle.setControl(
+            new RainbowAnimation(start, end)
+                .withSlot(0)
+        );
+    }
+
+    public void setStrobe(RGBWColor color, int start, int end) {
+        candle.setControl(
+            new StrobeAnimation(start, end)
+                .withColor(color)
+                .withSlot(0)
+        );
+    }
+
+    public void setFlow(RGBWColor color, int start, int end) {
+        candle.setControl(
+            new ColorFlowAnimation(start, end)
+                .withColor(color)
+                .withDirection(AnimationDirectionValue.Forward)
+                .withSlot(0)
+        );
+    }
+
+    public void setFade(RGBWColor color, int start, int end) {
+        candle.setControl(
+            new SingleFadeAnimation(start, end)
+                .withColor(color)
+                .withSlot(0)
+        );
+    }
+
+    public void setBand(RGBWColor color, int start, int end) {
+        candle.setControl(
+            new LarsonAnimation(start, end)
+                .withColor(color)
+                .withBounceMode(LarsonBounceValue.Front)
+                .withSlot(0)
+        );
+    }
+
+    public void setFire(int start, int end) {
+        candle.setControl(
+            new FireAnimation(start, end)
+                .withCooling(0.3)
+                .withSparking(0.7)
+                .withSlot(0)
+        );
+    }
+
+    public void clearAll() {
+        setColor(BLACK,0, 45);
+    }
 }
