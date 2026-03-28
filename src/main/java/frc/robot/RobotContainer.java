@@ -6,6 +6,8 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.*;
 
+import java.lang.Thread.State;
+
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -74,8 +76,8 @@ public class RobotContainer {
                     .withRotationalRate(-driveController.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
             )
         );
-        m_Climb.setDefaultCommand(
-                new ClimbCMDOpenLoop(m_Climb, operatorController));
+
+        
         m_intakeArm.setDefaultCommand(new IntakeOpenLoop(m_intakeArm, operatorController));
         // Idle while the robot is disabled. This ensures the configured
         // neutral mode is applied to the drive motors while disabled.
@@ -101,20 +103,22 @@ public class RobotContainer {
         // Reset the field-centric heading on left bumper press.
         driveController.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         drivetrain.registerTelemetry(logger::telemeterize);
-        //driveController.rightBumper().toggleOnTrue(new AimCenterHub(drivetrain, driveController, MaxAngularRate, stateMachine));
-        driveController.rightBumper().toggleOnTrue(new AimCenterHubWithLead(drivetrain, driveController, MaxAngularRate, stateMachine));
+        driveController.rightBumper().toggleOnTrue(new AimCenterHub(drivetrain, driveController, stateMachine.getMaxSpeed(), MaxAngularRate));
+        //driveController.rightBumper().toggleOnTrue(new AimCenterHubWithDistance(drivetrain, driveController, stateMachine, MaxAngularRate));
 
         // operatorController.povDown().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));
         // operatorController.povUp().onTrue(new ClimbCMDPID(m_Climb, stateMachine, climbConstants.LeftclimbUp, climbConstants.RightclimbUp));
         operatorController.rightBumper().whileTrue(new ShootFromDistance(m_Shooter,  stateMachine, m_Agitator, m_intake));
         //operatorController.rightBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, shooterConstants.ShooterCRUISE_VELOCITY));
+        operatorController.leftBumper().whileTrue(new ShootFromDistanceAuto(m_Shooter, stateMachine, m_Agitator, m_intake, m_intakeArm));
+
 
         //operatorController.leftBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, shooterConstants.PassSpeed));
         operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, m_Shooter));
         operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_Shooter));
         operatorController.x().onTrue(new StopEverything(m_intake, m_intakeArm, m_Agitator, m_Climb, drivetrain, m_Shooter));      
         operatorController.y().onTrue(new IntakeUpCMD(m_intakeArm, m_intake, m_Agitator, m_Shooter));
-
+        operatorController.back().onTrue(new ClimbCMDOpenLoop(m_Climb, operatorController));
 
     }
         

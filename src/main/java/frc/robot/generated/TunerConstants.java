@@ -199,7 +199,7 @@ public class TunerConstants {
      */
     public static CommandSwerveDrivetrain createDrivetrain(StateMachine stateMachine) {
         return new CommandSwerveDrivetrain(
-            stateMachine, DrivetrainConstants, FrontLeft, FrontRight, BackLeft, BackRight
+            DrivetrainConstants, FrontLeft, FrontRight, BackLeft, BackRight
         );
     }
 

@@ -27,7 +27,7 @@ public class CANdleSystem extends SubsystemBase {
     // LEDs 0–7  : CANdle onboard LEDs
     // LEDs 8–37 : External strip (30 LEDs)
     private static final int STRIP_START = 8;
-    private static final int STRIP_END   = 37; // inclusive
+    private static final int STRIP_END   = 67; // inclusive
 
     // ── Colors ────────────────────────────────────────────────────────────
     public static final RGBWColor BLACK  = new RGBWColor(0,   0,   0,   0);

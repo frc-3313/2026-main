@@ -29,7 +29,7 @@ public class IntakeArm extends SubsystemBase {
     private final TalonFX masterMotor = new TalonFX(intakeArmConstants.IntakeArm, Constants.CANIVORE);
     private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
     private final NeutralOut neutralOut = new NeutralOut();
-
+    private double maxAmp = 0;
     private double newTargetPosition = 0;
     private final CANcoder cancoder = new CANcoder(intakeArmConstants.CanCoder, Constants.CANIVORE);
 
@@ -113,6 +113,7 @@ public class IntakeArm extends SubsystemBase {
     {
         SmartDashboard.putNumber("intake arm POS", getEncoder());
         SmartDashboard.putNumber("intake arm set", newTargetPosition);
+        SmartDashboard.putNumber("intake Arm current", maxAmp);
     }
 
     @Override
@@ -120,6 +121,11 @@ public class IntakeArm extends SubsystemBase {
     {
         // Refresh all CAN signals in one batch
         BaseStatusSignal.refreshAll(armPositionSignal, statorCurrentSignal);
+        if(getStatorCurrent() > maxAmp)
+        {
+            maxAmp = getStatorCurrent();
+        }
+
     }
 
     @Override

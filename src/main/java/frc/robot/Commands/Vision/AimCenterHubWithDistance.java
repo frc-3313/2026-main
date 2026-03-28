@@ -105,8 +105,8 @@ public class AimCenterHubWithDistance extends Command {
 
 
         // Apply deadband
-        joyX = Math.abs(joyX) > 0.1 ? joyX : 0.0;
-        joyY = Math.abs(joyY) > 0.1 ? joyY : 0.0;
+        joyX = Math.abs(joyX) > 0.2 ? joyX : 0.0;
+        joyY = Math.abs(joyY) > 0.2 ? joyY : 0.0;
 
         // Convert field-relative joystick to robot-relative by rotating by -heading
         // This lets the driver push "forward" on the stick and move forward on the field
@@ -122,11 +122,11 @@ public class AimCenterHubWithDistance extends Command {
                 .withRotationalRate(omega)
         );
 
-        SmartDashboard.putNumber("Hub/Distance (m)", filteredDistance);
-        SmartDashboard.putNumber("Hub/Target Angle (deg)", Math.toDegrees(desiredHeading));
-        SmartDashboard.putNumber("Hub/Robot Angle (deg)", Math.toDegrees(currentAngle));
-        SmartDashboard.putNumber("Hub/Rotation Output", omega);
-        SmartDashboard.putBoolean("Hub/Aimed", rotationPID.atSetpoint());
+        // SmartDashboard.putNumber("Hub/Distance (m)", filteredDistance);
+        // SmartDashboard.putNumber("Hub/Target Angle (deg)", Math.toDegrees(desiredHeading));
+        // SmartDashboard.putNumber("Hub/Robot Angle (deg)", Math.toDegrees(currentAngle));
+        // SmartDashboard.putNumber("Hub/Rotation Output", omega);
+        // SmartDashboard.putBoolean("Hub/Aimed", rotationPID.atSetpoint());
         boolean toClose, toFar;
         if(filteredDistance < 2.5)
             toClose = false;

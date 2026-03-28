@@ -6,6 +6,7 @@ package frc.robot.Commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.constants.intakeArmConstants;
+import frc.robot.constants.shooterConstants;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.IntakeArm;
 import frc.robot.subsystems.Shooter;
@@ -36,7 +37,7 @@ public class IntakeCMD extends Command
     if(intakeArm.atSetpointDown())
     {
       intake.RunIntake(.6);
-      shooter.runIndexer(-.1);
+      shooter.runIndexer(shooterConstants.indexer_back_no_pid);
     }
   }
   

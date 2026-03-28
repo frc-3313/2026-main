@@ -40,9 +40,9 @@ public class Shooter extends SubsystemBase {
     private static final double SHOOTER_CRUISE_VELOCITY   = -4000.0;
     private static final double SHOOTER_PASS_SPEED        = -3000.0;
 
-    private static final double INDEXER_kP                = 4.8;
-    private static final double INDEXER_kI                = 0.00001;
-    private static final double INDEXER_kD                = 0.1;
+    private static final double INDEXER_kP                = 150;
+    private static final double INDEXER_kI                = 0.0000;
+    private static final double INDEXER_kD                = 0.0;
     private static final double INDEXER_kV                = 0.12;
     private static final double INDEXER_ACCELERATION      = 200.0;
     private static final double INDEXER_JERK              = 2000.0;
@@ -180,14 +180,14 @@ public class Shooter extends SubsystemBase {
     // ── Indexer public API ────────────────────────────────────────────────
     public void runIndexer(double rpm)
     {
-        indexerMotorTop.setControl(indexerVelocityRequest.withVelocity(rpmToRps(rpm)));
-        //indexerMotorTop.set(rpm);
+        //indexerMotorTop.setControl(indexerVelocityRequest.withVelocity(rpmToRps(rpm)));
+        indexerMotorTop.set(rpm);
     }
 
     public void stopIndexer()
     {
-        indexerMotorTop.setControl(coastOut);
-        //indexMotorTop.set(0);
+        //indexerMotorTop.setControl(coastOut);
+        indexerMotorTop.set(0);
     }
 
     public double getIndexerRPM()
@@ -272,7 +272,7 @@ public class Shooter extends SubsystemBase {
         // Refresh all CAN signals in one batch
         BaseStatusSignal.refreshAll(shooterVelocitySignal, indexerVelocitySignal);
 
-        updateShooterTuning();
-        updateIndexerTuning();
+        //updateShooterTuning();
+        //updateIndexerTuning();
     }
 }

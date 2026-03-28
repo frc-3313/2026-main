@@ -44,7 +44,7 @@ public class AutoShootCMD extends Command
 
   if(Math.abs(shooter.getShooterRPM()) > 5200){
       agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
-      shooter.runIndexer(shooterConstants.IndexerSpeedTop);
+      shooter.runIndexer(shooterConstants.indexer_forward_no_pid);
     }
  
   }

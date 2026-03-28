@@ -18,7 +18,9 @@ import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.Matrix;
+import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.filter.LinearFilter;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -63,13 +65,12 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private static final Rotation2d kRedAlliancePerspectiveRotation = Rotation2d.k180deg;
     /* Keep track if we've ever applied the operator perspective before or not */
     private boolean m_hasAppliedOperatorPerspective = false;
+
     /* Swerve requests to apply during SysId characterization */
     public static final AprilTagFieldLayout fieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
     private final Field2d field2d = new Field2d();
-    private final StateMachine stateMachine;
 
     public CommandSwerveDrivetrain(
-        StateMachine stateMachine,
         SwerveDrivetrainConstants drivetrainConstants,
         SwerveModuleConstants<?, ?, ?>... modules
     ) {
@@ -77,7 +78,6 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if (Utils.isSimulation()) {
             startSimThread();
         }
-        this.stateMachine = stateMachine;
         configureAutoBuilder();
         RobotConfig config;
         try{
@@ -112,7 +112,6 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
      * @param modules                 Constants for each specific module
      */
     public CommandSwerveDrivetrain(
-        StateMachine stateMachine,
         SwerveDrivetrainConstants drivetrainConstants,
         double odometryUpdateFrequency,
         SwerveModuleConstants<?, ?, ?>... modules
@@ -121,7 +120,6 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if (Utils.isSimulation()) {
             startSimThread();
         }
-        this.stateMachine = stateMachine;
         configureAutoBuilder();
         RobotConfig config;
         try{
@@ -162,7 +160,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
      * @param modules                   Constants for each specific module
      */
     public CommandSwerveDrivetrain(
-        StateMachine stateMachine,
+        
         SwerveDrivetrainConstants drivetrainConstants,
         double odometryUpdateFrequency,
         Matrix<N3, N1> odometryStandardDeviation,
@@ -174,7 +172,6 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if (Utils.isSimulation()) {
             startSimThread();
         }
-        this.stateMachine = stateMachine;
         configureAutoBuilder();
          RobotConfig config;
         try{
@@ -299,7 +296,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             });
         }
         //updateVisionPoseWithMegaTag2();
-        limlightVision();
+        limelightVision();
 
         field2d.setRobotPose(getState().Pose);
         SmartDashboard.putData("field", field2d);
@@ -329,7 +326,6 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             toFar = true;
         SmartDashboard.putBoolean("To Close", toClose);
         SmartDashboard.putBoolean("To Far", toFar);
-        stateMachine.setDistanceToHub(filteredDistance);
     }
 
 
@@ -394,124 +390,187 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         return super.samplePoseAt(Utils.fpgaToCurrentTime(timestampSeconds));
     }
     
-    public void limlightVision()
+public void limelightVision()
+{
+    double headingDeg = getState().Pose.getRotation().getDegrees();
+    double omegaRps = Units.radiansToRotations(getState().Speeds.omegaRadiansPerSecond);
+// Add these right before SetRobotOrientation calls in limelightVision()
+SmartDashboard.putNumber("LL/gyro_heading_sent", headingDeg);
+SmartDashboard.putNumber("LL/pigeon_raw_yaw", getPigeon2().getYaw().getValueAsDouble());
+SmartDashboard.putNumber("LL/pose_rotation", getState().Pose.getRotation().getDegrees());
+    LimelightHelpers.SetRobotOrientation(
+        VisionConstants.LEFT,
+        headingDeg, 0, 0, 0, 0, 0);
+    LimelightHelpers.SetRobotOrientation(
+        VisionConstants.RIGHT,
+        headingDeg, 0, 0, 0, 0, 0);
+
+    var llMeasurementLeft =
+        LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(VisionConstants.LEFT);
+    var llMeasurementRight =
+        LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(VisionConstants.RIGHT);
+SmartDashboard.putNumber("LL/left_ll_rotation", 
+    llMeasurementLeft != null ? llMeasurementLeft.pose.getRotation().getDegrees() : -9999);
+SmartDashboard.putNumber("LL/right_ll_rotation",
+    llMeasurementRight != null ? llMeasurementRight.pose.getRotation().getDegrees() : -9999);
+    boolean rejectPoseLeft  = false;
+    boolean rejectPoseRight = false;
+
+    double fieldLength       = 16.54;
+    double fieldWidth        = 8.21;
+    double maxPoseJumpMeters = 1.0;
+    double maxRotationDeltaDeg = 45.0;
+
+    Pose2d currentPose = getState().Pose;
+    double currentHeadingDeg = currentPose.getRotation().getDegrees();
+
+    // ── Left camera ──────────────────────────────────────────────
+    if (llMeasurementLeft != null && Math.abs(omegaRps) < 2.0)
     {
+        if (llMeasurementLeft.tagCount == 0)
+            rejectPoseLeft = true;
 
-        double headingDeg = getState().Pose.getRotation().getDegrees();
-        double omegaRps = Units.radiansToRotations(getState().Speeds.omegaRadiansPerSecond);
+        if (llMeasurementLeft.tagCount == 1 &&
+            llMeasurementLeft.avgTagArea < 0.05)
+            rejectPoseLeft = true;
 
-        LimelightHelpers.SetRobotOrientation(
-            VisionConstants.LEFT,
-            headingDeg, 0, 0, 0, 0, 0);
-        LimelightHelpers.SetRobotOrientation(
-            VisionConstants.RIGHT,
-            headingDeg, 0, 0, 0, 0, 0);
-
-        var llMeasurementLeft =
-            LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(
-                VisionConstants.LEFT);
-        var llMeasurementRight =
-            LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(
-                VisionConstants.RIGHT);
-        boolean rejectPoseLeft = false;
-        boolean rejectPoseRight = false;
-        double fieldLength = 16.54;  // update per season
-        double fieldWidth  = 8.21;
-        if (llMeasurementLeft != null && Math.abs(omegaRps) < 2.0) 
-        {
-            // Must see at least one tag
-            if (llMeasurementLeft.tagCount == 0) {
-                rejectPoseLeft = true;
-            }
-
-            // If only one tag, reject high ambiguity
-            if (llMeasurementLeft.tagCount == 1 &&
-                llMeasurementLeft.avgTagArea < .05)
-            {
-                rejectPoseLeft = true;
-            }
-
-            // Reject unrealistic Z height (meters)
-            // if (Math.abs(llMeasurementLeft.pose.getZ()) > 0.5) {
-            //     rejectPoseLeft = true;
-            // }
-            if (llMeasurementLeft.pose.getX() < 0.0 ||
+        if (llMeasurementLeft.pose.getX() < 0.0 ||
             llMeasurementLeft.pose.getX() > fieldLength ||
             llMeasurementLeft.pose.getY() < 0.0 ||
-            llMeasurementLeft.pose.getY() > fieldWidth) {
+            llMeasurementLeft.pose.getY() > fieldWidth)
             rejectPoseLeft = true;
-            }
-            if(llMeasurementLeft.pose.getX() == 0 && llMeasurementLeft.pose.getY() == 0)
+
+        if (llMeasurementLeft.pose.getX() == 0.0 &&
+            llMeasurementLeft.pose.getY() == 0.0)
+            rejectPoseLeft = true;
+
+        if (!rejectPoseLeft) {
+            double distLeft = currentPose.getTranslation()
+                .getDistance(llMeasurementLeft.pose.getTranslation());
+            if (distLeft > maxPoseJumpMeters)
+                rejectPoseLeft = true;
+
+            double llHeadingLeft = llMeasurementLeft.pose.getRotation().getDegrees();
+            double rotDeltaLeft  = Math.abs(
+                MathUtil.inputModulus(llHeadingLeft - currentHeadingDeg, -180.0, 180.0));
+            if (rotDeltaLeft > maxRotationDeltaDeg)
                 rejectPoseLeft = true;
         }
-        
-        if (llMeasurementRight != null && Math.abs(omegaRps) < 2.0) 
-        {
+    }
+    else
+    {
+        rejectPoseLeft = true;
+    }
 
-            // Must see at least one tag
-            if (llMeasurementRight.tagCount == 0) {
-                rejectPoseRight = true;
-            }
+    // ── Right camera ─────────────────────────────────────────────
+    if (llMeasurementRight != null && Math.abs(omegaRps) < 2.0)
+    {
+        if (llMeasurementRight.tagCount == 0)
+            rejectPoseRight = true;
 
-            // If only one tag, reject high ambiguity
-            if (llMeasurementRight.tagCount == 1 &&
-                llMeasurementRight.avgTagArea < .05)
-            {
-                rejectPoseRight = true;
-            }
+        if (llMeasurementRight.tagCount == 1 &&
+            llMeasurementRight.avgTagArea < 0.05)
+            rejectPoseRight = true;
 
-            // Reject unrealistic Z height (meters)
-            // if (Math.abs(llMeasurementRight.pose.getZ()) > 0.5) {
-            //     rejectPoseRight = true;
-            // }
-             if (llMeasurementRight.pose.getX() < 0.0 ||
+        if (llMeasurementRight.pose.getX() < 0.0 ||
             llMeasurementRight.pose.getX() > fieldLength ||
             llMeasurementRight.pose.getY() < 0.0 ||
-            llMeasurementRight.pose.getY() > fieldWidth) {
+            llMeasurementRight.pose.getY() > fieldWidth)
             rejectPoseRight = true;
-            }
-            if(llMeasurementLeft.pose.getX() == 0 && llMeasurementLeft.pose.getY() == 0)
+
+        if (llMeasurementRight.pose.getX() == 0.0 &&
+            llMeasurementRight.pose.getY() == 0.0)
+            rejectPoseRight = true;
+
+        if (!rejectPoseRight) {
+            double distRight = currentPose.getTranslation()
+                .getDistance(llMeasurementRight.pose.getTranslation());
+            if (distRight > maxPoseJumpMeters)
+                rejectPoseRight = true;
+
+            double llHeadingRight = llMeasurementRight.pose.getRotation().getDegrees();
+            double rotDeltaRight  = Math.abs(
+                MathUtil.inputModulus(llHeadingRight - currentHeadingDeg, -180.0, 180.0));
+            if (rotDeltaRight > maxRotationDeltaDeg)
                 rejectPoseRight = true;
         }
-        // Reject poses outside field boundaries
-        
-        if(!rejectPoseLeft & !rejectPoseRight)
-        {
-
-            double wLeft = llMeasurementLeft.avgTagArea;
-            double wRight = llMeasurementRight.avgTagArea;
-
-            double x =
-                (llMeasurementLeft.pose.getX()*wLeft +
-                llMeasurementRight.pose.getX()*wRight) /
-                (wLeft + wRight);
-
-            double y =
-                (llMeasurementLeft.pose.getY()*wLeft +
-                llMeasurementRight.pose.getY()*wRight) /
-                (wLeft + wRight);
-
-            var fusedPose = new Pose2d(x, y, getState().Pose.getRotation());
-            var timestamp = Math.min(llMeasurementLeft.timestampSeconds, llMeasurementRight.timestampSeconds);
-            addVisionMeasurement(
-                fusedPose,
-                timestamp);
-        }
-        else if (!rejectPoseLeft) {
-            var fusedPose = new Pose2d(llMeasurementLeft.pose.getX(), llMeasurementLeft.pose.getY(), getState().Pose.getRotation());
-            addVisionMeasurement(
-                fusedPose,
-                llMeasurementLeft.timestampSeconds);
-        }
-        else if(!rejectPoseRight)
-        {
-            var fusedPose = new Pose2d(llMeasurementRight.pose.getX(), llMeasurementRight.pose.getY(), getState().Pose.getRotation());
-            addVisionMeasurement(
-                fusedPose,
-                llMeasurementRight.timestampSeconds);
-        }
-        
     }
+    else
+    {
+        rejectPoseRight = true;
+    }
+
+    // ── Fuse and submit ───────────────────────────────────────────
+    if (!rejectPoseLeft && !rejectPoseRight)
+    {
+        double wLeft  = llMeasurementLeft.avgTagArea;
+        double wRight = llMeasurementRight.avgTagArea;
+
+        double x = (llMeasurementLeft.pose.getX()  * wLeft +
+                    llMeasurementRight.pose.getX() * wRight) / (wLeft + wRight);
+        double y = (llMeasurementLeft.pose.getY()  * wLeft +
+                    llMeasurementRight.pose.getY() * wRight) / (wLeft + wRight);
+
+        double avgArea  = (wLeft + wRight) / 2.0;
+        double xyStdDev = computeXyStdDev(avgArea,
+            (llMeasurementLeft.tagCount + llMeasurementRight.tagCount) / 2.0);
+
+        double timestamp = Math.max(
+            llMeasurementLeft.timestampSeconds,
+            llMeasurementRight.timestampSeconds);
+
+        var fusedPose = new Pose2d(x, y, currentPose.getRotation());
+
+        // ✅ Use 3-arg overload so std devs (especially rotation=9999) are guaranteed applied
+        addVisionMeasurement(fusedPose, timestamp,
+            VecBuilder.fill(xyStdDev, xyStdDev, 9999999.0));
+    }
+    else if (!rejectPoseLeft)
+    {
+        double xyStdDev = computeXyStdDev(
+            llMeasurementLeft.avgTagArea, llMeasurementLeft.tagCount);
+        var fusedPose = new Pose2d(
+            llMeasurementLeft.pose.getX(),
+            llMeasurementLeft.pose.getY(),
+            currentPose.getRotation());
+
+        // ✅ Use 3-arg overload
+        addVisionMeasurement(fusedPose, llMeasurementLeft.timestampSeconds,
+            VecBuilder.fill(xyStdDev, xyStdDev, 9999999.0));
+    }
+    else if (!rejectPoseRight)
+    {
+        double xyStdDev = computeXyStdDev(
+            llMeasurementRight.avgTagArea, llMeasurementRight.tagCount);
+        var fusedPose = new Pose2d(
+            llMeasurementRight.pose.getX(),
+            llMeasurementRight.pose.getY(),
+            currentPose.getRotation());
+
+        // ✅ Use 3-arg overload
+        addVisionMeasurement(fusedPose, llMeasurementRight.timestampSeconds,
+            VecBuilder.fill(xyStdDev, xyStdDev, 9999999.0));
+    }
+}
+
+/**
+ * Compute XY standard deviation based on tag area and count.
+ * Smaller area = farther away = less trust (higher std dev).
+ * More tags = more trust (lower std dev).
+ */
+private double computeXyStdDev(double avgTagArea, double tagCount)
+{
+    // Base: scale inversely with area (closer tags = more trust)
+    // avgTagArea is 0.0–1.0; clamp to avoid divide-by-zero
+    double area = Math.max(avgTagArea, 0.001);
+    double base = 0.5 / area;  // tune the 0.5 scalar as needed
+
+    // More tags = more confidence, reduce std dev
+    double countFactor = 1.0 / Math.max(tagCount, 1.0);
+
+    return Math.min(base * countFactor, 4.0);  // cap at 4.0 meters std dev
+}
+
     private Translation2d getHubPosition() {
         var alliance = DriverStation.getAlliance();
         if (alliance.isPresent() && alliance.get() == DriverStation.Alliance.Red) {

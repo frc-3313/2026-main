@@ -8,6 +8,7 @@ import frc.robot.constants.AgitatorConstants;
 import frc.robot.constants.intakeArmConstants;
 import frc.robot.constants.shooterConstants;
 import frc.robot.subsystems.Agitator;
+import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.IntakeArm;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.StateMachine;
@@ -19,15 +20,16 @@ public class ShootFromDistanceAuto extends Command {
     private final Agitator agitator;
     private final IntakeArm IntakeArm;
     private final Timer timer;
+    private final Intake intake;
     private boolean isStoppedForSpike = false;
     // --- Current spike detection constants ---
     // Tune CURRENT_THRESHOLD to just above your normal peak current while moving
-    private static final double CURRENT_THRESHOLD = 40.0;   // Amps - adjust for your mechanism
+    private static final double CURRENT_THRESHOLD = 80.0;   // Amps - adjust for your mechanism
     // How many consecutive periodic loops above threshold before we stop (20ms * 5 = 100ms)
-    private static final int    SPIKE_COUNT_LIMIT = 5;
+    private static final int    SPIKE_COUNT_LIMIT = 1;
     // How long to stay stopped before allowing movement again (loops, 20ms each)
     private static final int    COOLDOWN_LOOPS    = 50;     // 1 second cooldown
-
+    private boolean started;
     private int    currentSpikeCount  = 0;
     private int    cooldownCounter    = 0;
     private static final InterpolatingDoubleTreeMap distanceToRPM = new InterpolatingDoubleTreeMap();
@@ -38,8 +40,9 @@ public class ShootFromDistanceAuto extends Command {
         distanceToRPM.put(4.76, 5800.0);
     }
 
-    public ShootFromDistanceAuto(Shooter shooter, StateMachine stateMachine, Agitator agitator, IntakeArm IntakeArm) {
+    public ShootFromDistanceAuto(Shooter shooter, StateMachine stateMachine, Agitator agitator, Intake intake, IntakeArm IntakeArm) {
         this.shooter = shooter;
+        this.intake = intake;
         this.stateMachine = stateMachine;
         this.agitator = agitator;
         this.IntakeArm = IntakeArm;
@@ -49,7 +52,7 @@ public class ShootFromDistanceAuto extends Command {
 
     @Override
     public void initialize() {
-        
+        started = false;
         timer.reset();
     }
 
@@ -58,19 +61,26 @@ public class ShootFromDistanceAuto extends Command {
         double distance = stateMachine.getDistanceToHub();
         double rpm = distanceToRPM.get(distance) * -1;
         shooter.runShooter(rpm);
-        if(Math.abs(shooter.getShooterRPM()) > Math.abs(rpm) -5)
+        if(Math.abs(shooter.getShooterRPM()) > Math.abs(rpm) -5 || 
+        Math.abs(shooter.getShooterRPM()) > 5400 )
         {
             agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
             shooter.runIndexer(shooterConstants.IndexerSpeedTop);
-            updateCurrentSpikeDetection();
+            intake.RunIntake(.1);
+            started = true;
+
+        }
+        updateCurrentSpikeDetection();
+        if(started)
+        {
             if(isStoppedForSpike)
             {
-                IntakeArm.setHeight(intakeArmConstants.heightMIN);  
+                IntakeArm.setHeight(intakeArmConstants.heightMAX);  
 
             }
             else
             {
-                IntakeArm.setHeight(intakeArmConstants.heightMAX);  
+                IntakeArm.setHeight(intakeArmConstants.heightMIN);  
             }
         }
     }

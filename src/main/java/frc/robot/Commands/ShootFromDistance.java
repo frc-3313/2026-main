@@ -46,13 +46,14 @@ public class ShootFromDistance extends Command {
         double distance = stateMachine.getDistanceToHub();
         double rpm = distanceToRPM.get(distance) * -1;
         shooter.runShooter(rpm);
-        if(Math.abs(shooter.getShooterRPM()) > Math.abs(rpm) -5)
+        if(Math.abs(shooter.getShooterRPM()) > Math.abs(rpm) -5 ||
+          Math.abs(shooter.getShooterRPM()) > 5500)
         {
             // timer.start();
             // if(timer.hasElapsed(1))
             // {
                 agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
-                shooter.runIndexer(shooterConstants.IndexerSpeedTop);
+                shooter.runIndexer(shooterConstants.indexer_forward_no_pid);
                 intake.RunIntake(.1);
             //}
         }

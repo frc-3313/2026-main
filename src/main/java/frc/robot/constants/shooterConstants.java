@@ -31,9 +31,11 @@ public final class shooterConstants {
     private static final double INDEXER_kV           = 0.12;   // 1 / free speed RPS
     private static final double INDEXER_ACCELERATION = 200.0;  // RPS/s
     private static final double INDEXER_JERK         = 2000.0; // RPS/s² (0 = disabled)
+    public static final double indexer_back_no_pid = -.1;
+    public static final double indexer_forward_no_pid = .3;
 
     //public static final double ShooterShooterSpeed = -8000;
     //   public static final double ShooterShooterSpeedLow = 1000;
-    public static final double IndexerSpeedTop = .4;
+    public static final double IndexerSpeedTop = 1000;
 }
  

@@ -69,7 +69,7 @@ public final class Constants
     public static final int ONBOARD_START = 0;
     public static final int ONBOARD_END   = 7; // inclusive
     public static final int STRIP_START = 8;
-    public static final int STRIP_END   = 37; // inclusive
+    public static final int STRIP_END   = 67; // inclusive
   }
   public static final class VisionConstants {
 
