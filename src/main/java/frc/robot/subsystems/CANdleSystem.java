@@ -2,7 +2,6 @@ package frc.robot.subsystems;
 
 import com.ctre.phoenix6.hardware.CANdle;
 import com.ctre.phoenix6.configs.CANdleConfiguration;
-import com.ctre.phoenix6.configs.LEDConfigs;
 import com.ctre.phoenix6.controls.SingleFadeAnimation;
 import com.ctre.phoenix6.controls.RainbowAnimation;
 import com.ctre.phoenix6.controls.StrobeAnimation;
@@ -16,12 +15,13 @@ import com.ctre.phoenix6.signals.RGBWColor;
 import com.ctre.phoenix6.signals.StripTypeValue;
 import com.ctre.phoenix6.signals.StatusLedWhenActiveValue;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.constants.Constants.CandleConstants;
 
 public class CANdleSystem extends SubsystemBase {
 
     // ── Hardware ──────────────────────────────────────────────────────────
     // No bus string = defaults to roboRIO CAN
-    private final CANdle candle = new CANdle(50);
+    private final CANdle candle = new CANdle(CandleConstants.candleId);
 
     // ── LED layout ────────────────────────────────────────────────────────
     // LEDs 0–7  : CANdle onboard LEDs
@@ -48,7 +48,10 @@ public class CANdleSystem extends SubsystemBase {
 
         clearAll();
     }
-
+@Override
+    public void periodic()
+    {
+    }
     // ── Public API ────────────────────────────────────────────────────────
 
     /** Set the entire strip to a solid color. */

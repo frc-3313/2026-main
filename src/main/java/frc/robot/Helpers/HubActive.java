@@ -6,9 +6,8 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 
 public class HubActive {
-    private static String currentGameData = "";
-
-public int isHubActive() {
+public String gameData;
+public int isHubActive(String gameData) {
   Optional<Alliance> alliance = DriverStation.getAlliance();
   // If we have no alliance, we cannot be enabled, therefore no hub.
   if (alliance.isEmpty()) {
@@ -25,7 +24,7 @@ public int isHubActive() {
 
   // We're teleop enabled, compute.
   double matchTime = DriverStation.getMatchTime();
-  String gameData = DriverStation.getGameSpecificMessage();
+
   // If we have no game data, we cannot compute, assume hub is active, as its likely early in teleop.
   if (gameData.isEmpty()) {
     return 1;
@@ -46,36 +45,74 @@ public int isHubActive() {
     case Blue -> redInactiveFirst;
   };
 
-  if (matchTime > 130) {
-    // Transition shift, hub is active.
-    return 1;
-  } else if (matchTime < 112 && matchTime > 105) {
-    // Shift 1
-     return 2;
-  }else if (matchTime > 105) {
-    // Shift 1
-     return shift1Active ? 1 : 0;
-  } else if (matchTime < 87 && matchTime > 80) {
-    // Shift 2 begins in 7 seconds, but shift 1 is still active, so both hubs are active.
-    return !shift1Active ? 2 : 0;
-  }else if (matchTime > 80) {
-    // Shift 2
-    return !shift1Active ? 0 : 1;
-  } else if (matchTime < 62 && matchTime > 55) {
-    // Shift 3 begins in 7 seconds, but shift 2 is still active, so both hubs are active.
-    return shift1Active ? 1 : 2;
-  } else if (matchTime > 55) {
-    // Shift 3
-    return shift1Active ? 1 : 0;
-  } else if (matchTime < 37 && matchTime > 30) {
-    // Shift 4 begins in 7 seconds, but shift 3 is still active, so both hubs are active.
-    return 2;
-  } else if (matchTime > 30) {
-    // Shift 4
-    return !shift1Active ? 0 : 1;
-  } else {
-    // End game, hub always active.
-    return 1;
+  if (shift1Active)
+  {
+    if (matchTime > 130) {
+        // Transition shift, hub is active.
+        return 1;
+    } else if (matchTime < 112 && matchTime > 105) {
+      // Shift 1
+      return  1;
+    }else if (matchTime > 105) {
+      // Shift 1
+      return 1 ;
+    } else if (matchTime < 87 && matchTime > 80) {
+      // Shift 2 begins in 7 seconds, but shift 1 is still active, so both hubs are active.
+      return 2;
+    }else if (matchTime > 80) {
+      // Shift 2
+      return  0;
+    } else if (matchTime < 62 && matchTime > 55) {
+      // Shift 3 begins in 7 seconds, but shift 2 is still active, so both hubs are active.
+      return  1;
+    } else if (matchTime > 55) {
+      // Shift 3
+      return 1;
+    } else if (matchTime < 37 && matchTime > 30) {
+      // Shift 4 begins in 7 seconds, but shift 3 is still active, so both hubs are active.
+      return 2;
+    } else if (matchTime > 30) {
+      // Shift 4
+      return 0;
+    } else {
+      // End game, hub always active.
+      return 1;
+    }
   }
+  else
+  {
+    if (matchTime > 130) {
+        // Transition shift, hub is active.
+        return 1;
+    } else if (matchTime < 112 && matchTime > 105) {
+      // Shift 1
+      return 1;
+    }else if (matchTime > 105) {
+      // Shift 1
+      return 0;
+    } else if (matchTime < 87 && matchTime > 80) {
+      // Shift 2 begins in 7 seconds, but shift 1 is still active, so both hubs are active.
+      return 2;
+    }else if (matchTime > 80) {
+      // Shift 2
+      return 1;
+    } else if (matchTime < 62 && matchTime > 55) {
+      // Shift 3 begins in 7 seconds, but shift 2 is still active, so both hubs are active.
+      return 2;
+    } else if (matchTime > 55) {
+      // Shift 3
+      return 0;
+    } else if (matchTime < 37 && matchTime > 30) {
+      // Shift 4 begins in 7 seconds, but shift 3 is still active, so both hubs are active.
+      return 1;
+    } else if (matchTime > 30) {
+      // Shift 4
+      return 1;
+    } else {
+      // End game, hub always active.
+      return 1;
+    }
+  }
+  
 }
 }

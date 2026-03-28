@@ -55,7 +55,7 @@ public final class Constants
   
   public static final class CandleConstants
   {
-    public static final int candleId = 50;
+    public static final int candleId = 51;
     public static final RGBWColor black = new RGBWColor(0, 0, 0);
     public static final RGBWColor yellow = new RGBWColor(242, 60, 0);
     public static final RGBWColor purple = new RGBWColor(184, 0, 185);

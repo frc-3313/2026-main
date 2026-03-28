@@ -6,6 +6,8 @@ package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.MetersPerSecond;
 
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Helpers.HubActive;
 import frc.robot.constants.Constants.CandleConstants;
@@ -16,17 +18,23 @@ public class StateMachine extends SubsystemBase
     private double distanceToHub = 0;
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond);
     private CANdleSystem candleSystem;
+    private Translation2d hubPosition;
+    private Translation2d toHub;
 
     // ── HubActive helper ──────────────────────────────────────────────────
     private final HubActive hubActive = new HubActive();
 
     // ── State cache — only send CAN updates when state actually changes ───
     private int lastShift = -1; // -1 forces a write on first loop
-
+    public String gameData;
     public void setDistanceToHub(double input) { distanceToHub = input; }
     public double getDistanceToHub()           { return distanceToHub; }
     public double getMaxSpeed()                { return MaxSpeed; }
-
+    public Translation2d getHubPosition()      { return hubPosition; }
+    public Translation2d getToHub()            { return toHub; }
+    public void setHubPosition(Translation2d position) { hubPosition = position; }
+    public void setToHub(Translation2d toHub) { this.toHub = toHub; }
+    
     public StateMachine(CANdleSystem caNdleSystem)
     {
         this.candleSystem = caNdleSystem;
@@ -35,10 +43,13 @@ public class StateMachine extends SubsystemBase
     @Override
     public void periodic()
     {
-        int shift1Active = hubActive.isHubActive();
+          if(gameData == null)
+                gameData = DriverStation.getGameSpecificMessage();
+        int shift1Active = hubActive.isHubActive(gameData);
 
         // Skip CAN writes entirely if nothing changed
         if (shift1Active == lastShift) return;
+
         lastShift = shift1Active;
 
         if (shift1Active == 1)

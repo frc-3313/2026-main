@@ -26,24 +26,26 @@ public class Robot extends TimedRobot {
 
     public Robot() {
         m_robotContainer = new RobotContainer();
-        DataLogManager.start();
-        DriverStation.startDataLog(DataLogManager.getLog());
-        DriverStation.silenceJoystickConnectionWarning(true);
-        SignalLogger.setPath("/media/sda1/");
-        SignalLogger.start();
+        // DataLogManager.start();
+        // DriverStation.startDataLog(DataLogManager.getLog());
+        // DriverStation.silenceJoystickConnectionWarning(true);
+        // SignalLogger.setPath("/media/sda1/");
+        // SignalLogger.start();
     }
 
     @Override
     public void robotInit() {
         // Register scheduler to Shuffleboard so you can see active commands — this is fine in init
-        Shuffleboard.getTab("Commands").add("Scheduler", CommandScheduler.getInstance());
+        //Shuffleboard.getTab("Commands").add("Scheduler", CommandScheduler.getInstance());
         m_robotContainer.drivetrain.zeroGyro();
         LimelightHelpers.SetIMUMode(VisionConstants.LEFT, 1);
+                LimelightHelpers.SetIMUMode(VisionConstants.RIGHT, 1);
+
     }
 
     @Override
     public void robotPeriodic() {
-        m_timeAndJoystickReplay.update();
+        //m_timeAndJoystickReplay.update();
         CommandScheduler.getInstance().run();
     }
 
@@ -58,9 +60,12 @@ public class Robot extends TimedRobot {
 
     @Override
     public void autonomousInit() {
+        m_robotContainer.drivetrain.SetHubPosition();
+
         m_robotContainer.drivetrain.zeroGyro();
         m_autonomousCommand = m_robotContainer.getAutonomousCommand();
         m_autonomousCommand.schedule();
+        
     }
 
     @Override
@@ -71,6 +76,8 @@ public class Robot extends TimedRobot {
 
     @Override
     public void teleopInit() {
+        m_robotContainer.drivetrain.SetHubPosition();
+        
         if (m_autonomousCommand != null) {
             CommandScheduler.getInstance().cancel(m_autonomousCommand);
         }

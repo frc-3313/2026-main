@@ -16,7 +16,6 @@ import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.wpilibj.Notifier;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.constants.Constants;
@@ -28,26 +27,19 @@ public class IntakeArm extends SubsystemBase {
 
     private final TalonFX masterMotor = new TalonFX(intakeArmConstants.IntakeArm, Constants.CANIVORE);
     private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
-    private final NeutralOut neutralOut = new NeutralOut();
     private double maxAmp = 0;
     private double newTargetPosition = 0;
     private final CANcoder cancoder = new CANcoder(intakeArmConstants.CanCoder, Constants.CANIVORE);
-
-    private boolean isStoppedForSpike = false;
-
+    //private final CommandSwerveDrivetrain drivetrain;
     // ── Cached signals — refreshed once per loop, read everywhere ─────────
-    private final StatusSignal<Angle>   armPositionSignal = cancoder.getAbsolutePosition();
-    private final StatusSignal<Current> statorCurrentSignal = masterMotor.getStatorCurrent();
-
-    // ── Dashboard Notifier — 10 Hz instead of 50 Hz ───────────────────────
-    private final Notifier dashboardNotifier = new Notifier(this::updateDashboard);
+    // private final StatusSignal<Angle>   armPositionSignal = cancoder.getAbsolutePosition();
+    // private final StatusSignal<Current> statorCurrentSignal = masterMotor.getStatorCurrent();
 
     public IntakeArm()
     {
         TalonFXConfiguration masterConfig = new TalonFXConfiguration();
         masterConfig.Feedback.FeedbackRemoteSensorID = cancoder.getDeviceID();
         masterConfig.Feedback.FeedbackSensorSource   = FeedbackSensorSourceValue.RemoteCANcoder;
-
         var toApply = new CANcoderConfiguration();
         toApply.MagnetSensor.AbsoluteSensorDiscontinuityPoint = 1;
         cancoder.getConfigurator().apply(toApply);
@@ -63,14 +55,15 @@ public class IntakeArm extends SubsystemBase {
 
         masterMotor.getConfigurator().apply(masterConfig);
         masterMotor.setNeutralMode(NeutralModeValue.Brake);
+        //drivetrain.registerCanivoreSignals(armPositionSignal, statorCurrentSignal);
 
-        dashboardNotifier.startPeriodic(0.1);
+
     }
 
     // ── Reads cached signal — no extra CAN traffic ────────────────────────
     public double getStatorCurrent()
     {
-        return statorCurrentSignal.getValueAsDouble();
+        return masterMotor.getStatorCurrent().getValueAsDouble();
     }
 
     // ── Public API ────────────────────────────────────────────────────────
@@ -96,35 +89,27 @@ public class IntakeArm extends SubsystemBase {
     // ── Setpoint checks — read cached cancoder signal, no extra CAN ───────
     public boolean atSetpoint()
     {
-        double pos = armPositionSignal.getValueAsDouble();
+        double pos = cancoder.getAbsolutePosition().getValueAsDouble();
         return pos > newTargetPosition - .006 && pos < newTargetPosition + .006;
     }
 
     public boolean atSetpointDown()
     {
-        double pos = armPositionSignal.getValueAsDouble();
+        double pos = cancoder.getAbsolutePosition().getValueAsDouble();
         return pos > newTargetPosition - .05 && pos < newTargetPosition + .05;
     }
 
-    public double getEncoder() { return armPositionSignal.getValueAsDouble(); }
-
-    // ── Dashboard update — called by Notifier at 10 Hz ───────────────────
-    private void updateDashboard()
-    {
-        SmartDashboard.putNumber("intake arm POS", getEncoder());
-        SmartDashboard.putNumber("intake arm set", newTargetPosition);
-        SmartDashboard.putNumber("intake Arm current", maxAmp);
-    }
+    public double getEncoder() { return cancoder.getAbsolutePosition().getValueAsDouble(); }
 
     @Override
     public void periodic()
     {
         // Refresh all CAN signals in one batch
-        BaseStatusSignal.refreshAll(armPositionSignal, statorCurrentSignal);
         if(getStatorCurrent() > maxAmp)
         {
             maxAmp = getStatorCurrent();
         }
+        SmartDashboard.putNumber("IA/MaxAmp", maxAmp);
 
     }
 

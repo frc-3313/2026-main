@@ -19,7 +19,6 @@ public class ShootFromDistanceAuto extends Command {
     private final StateMachine stateMachine;
     private final Agitator agitator;
     private final IntakeArm IntakeArm;
-    private final Timer timer;
     private final Intake intake;
     private boolean isStoppedForSpike = false;
     // --- Current spike detection constants ---
@@ -28,14 +27,14 @@ public class ShootFromDistanceAuto extends Command {
     // How many consecutive periodic loops above threshold before we stop (20ms * 5 = 100ms)
     private static final int    SPIKE_COUNT_LIMIT = 1;
     // How long to stay stopped before allowing movement again (loops, 20ms each)
-    private static final int    COOLDOWN_LOOPS    = 50;     // 1 second cooldown
+    private static final int    COOLDOWN_LOOPS    = 35;     // 1 second cooldown
     private boolean started;
     private int    currentSpikeCount  = 0;
     private int    cooldownCounter    = 0;
     private static final InterpolatingDoubleTreeMap distanceToRPM = new InterpolatingDoubleTreeMap();
 
     static {
-        distanceToRPM.put(2.42, 4000.0);
+        distanceToRPM.put(2.42, 4200.0);
         distanceToRPM.put(3.39, 4600.0);
         distanceToRPM.put(4.76, 5800.0);
     }
@@ -46,14 +45,12 @@ public class ShootFromDistanceAuto extends Command {
         this.stateMachine = stateMachine;
         this.agitator = agitator;
         this.IntakeArm = IntakeArm;
-        this.timer = new Timer();
-        addRequirements(shooter, agitator, IntakeArm);
+        addRequirements(shooter, agitator, intake, IntakeArm);
     }
 
     @Override
     public void initialize() {
         started = false;
-        timer.reset();
     }
 
     @Override
@@ -61,7 +58,7 @@ public class ShootFromDistanceAuto extends Command {
         double distance = stateMachine.getDistanceToHub();
         double rpm = distanceToRPM.get(distance) * -1;
         shooter.runShooter(rpm);
-        if(Math.abs(shooter.getShooterRPM()) > Math.abs(rpm) -5 || 
+        if(Math.abs(shooter.getShooterRPM()) > Math.abs(rpm) -30 || 
         Math.abs(shooter.getShooterRPM()) > 5400 )
         {
             agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
@@ -95,6 +92,9 @@ public class ShootFromDistanceAuto extends Command {
         shooter.stopShooter();
         shooter.stopIndexer();
         agitator.StopAgitator();
+        intake.StopIntake();
+        IntakeArm.setHeight(intakeArmConstants.heightMIN);  
+
     }
       // ---------------------------------------------------------------
   // Core spike-detection logic — call this every periodic loop

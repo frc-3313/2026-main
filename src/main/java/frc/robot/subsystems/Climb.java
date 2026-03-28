@@ -1,7 +1,5 @@
 package frc.robot.subsystems;
 
-import com.ctre.phoenix6.BaseStatusSignal;
-import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.hardware.CANdi;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
@@ -9,9 +7,7 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.configs.HardwareLimitSwitchConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.wpilibj.Notifier;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import frc.robot.constants.*;
@@ -26,13 +22,12 @@ public class Climb extends SubsystemBase {
     private final MotionMagicVoltage motionMagicPosLeft = new MotionMagicVoltage(0);
 
     private double newTargetPositionLeft = 0;
-
     // ── Cached signals — avoids blocking CAN reads in periodic/methods ────
-    private final StatusSignal<Angle>   leftPositionSignal = LeftClimbMotor.getPosition();
-    private final StatusSignal<Boolean> s2Signal           = candi.getS2Closed();
+    //private final StatusSignal<Angle>   leftPositionSignal = LeftClimbMotor.getPosition();
+    //private final StatusSignal<Boolean> s2Signal           = candi.getS2Closed();
 
     // ── Dashboard Notifier — 10 Hz instead of 50 Hz ───────────────────────
-    private final Notifier dashboardNotifier = new Notifier(this::updateDashboard);
+    //private final Notifier dashboardNotifier = new Notifier(this::updateDashboard);
 
     public Climb() {
 
@@ -54,13 +49,13 @@ public class Climb extends SubsystemBase {
         LeftClimbMotor.getConfigurator().apply(leftLimit);
 
         System.out.println("Climb CANdi limit switches configured.");
+        //drivetrain.registerCanivoreSignals(leftPositionSignal, s2Signal);
 
-        dashboardNotifier.startPeriodic(0.1);
     }
 
     // ── Limit switch — reads cached signal, no blocking CAN call ─────────
     public boolean LeftAtBottom() {
-        return s2Signal.getValue();
+        return candi.getS1Closed().getValue();
     }
 
     public void setLeftHeight(double targetPos) {
@@ -74,7 +69,7 @@ public class Climb extends SubsystemBase {
     }
 
     public double getCurrentLeftPosition() {
-        return leftPositionSignal.getValueAsDouble();
+        return candi.getS2Closed().getValueAsDouble();
     }
 
     public void stop() {
@@ -82,20 +77,16 @@ public class Climb extends SubsystemBase {
     }
 
     public boolean LeftAtSetpoint() {
-        return Math.abs(leftPositionSignal.getValueAsDouble() - newTargetPositionLeft) < 0.1;
+        return Math.abs(LeftClimbMotor.getPosition().getValueAsDouble() - newTargetPositionLeft) < 0.1;
     }
 
-    // ── Dashboard update — called by Notifier at 10 Hz ───────────────────
-    private void updateDashboard() {
-        SmartDashboard.putNumber("Left Climb Set",   newTargetPositionLeft);
-        SmartDashboard.putNumber("Left Climb Pos",   getCurrentLeftPosition());
-        SmartDashboard.putBoolean("Left Climb Limit", LeftAtBottom());
-    }
+
 
     @Override
     public void periodic() {
         // Refresh all CAN signals in one batch — no blocking reads anywhere
-        BaseStatusSignal.refreshAll(leftPositionSignal, s2Signal);
+       // BaseStatusSignal.refreshAll(leftPositionSignal);
+        //BaseStatusSignal.refreshAll(s2Signal);
     }
 
     @Override

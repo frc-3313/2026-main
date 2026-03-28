@@ -6,8 +6,6 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.*;
 
-import java.lang.Thread.State;
-
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -32,6 +30,7 @@ public class RobotContainer {
 
     final CANdleSystem candleSystem = new CANdleSystem();
     final StateMachine stateMachine = new StateMachine(candleSystem);
+    public final  CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain(stateMachine);
 
     /* Setting up bindings for necessary control of the swerve drive platform */
     private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
@@ -47,13 +46,12 @@ public class RobotContainer {
     private final Shooter m_Shooter = new Shooter();
     private final Agitator m_Agitator = new Agitator();
     private final CommandXboxController driveController = new CommandXboxController(0);
-    public final  CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain(stateMachine);
     private final CommandXboxController operatorController = new CommandXboxController(1);
     
     public RobotContainer() {
         //NamedCommands.registerCommand("CoralCMD", new ShooterCMD(m_Shooter, m_Agitator, stateMachine, MaxAngularRate));
         NamedCommands.registerCommand("AutoIntakeCMD", new IntakeCMD(m_intake, m_intakeArm, m_Shooter));
-        NamedCommands.registerCommand("AutoShooterCMD", new AutoShootCMD(m_Shooter, m_Agitator, shooterConstants.ShooterCRUISE_VELOCITY));
+        NamedCommands.registerCommand("AutoShooterCMD", new ShootFromDistanceAuto(m_Shooter,  stateMachine, m_Agitator, m_intake, m_intakeArm));
         NamedCommands.registerCommand("StopIntake", new StopIntakeCMD(m_intake, m_Shooter));
         NamedCommands.registerCommand("ClimbUp", new ClimbCMDPID(m_Climb, climbConstants.LeftMAX_HEIGHT));
         NamedCommands.registerCommand("ClimbUp", new ClimbCMDPID(m_Climb, climbConstants.LeftMIN_HEIGHT));
@@ -91,6 +89,7 @@ public class RobotContainer {
             point.withModuleDirection(new Rotation2d(-driveController.getLeftY(), -driveController.getLeftX()))
         ));
         driveController.start().onTrue(new ZeroGyro(drivetrain));
+        driveController.back().onTrue(new driverResetPoseCMD(drivetrain));
 
 
         // Run SysId routines when holding back/start and X/Y.
@@ -103,7 +102,7 @@ public class RobotContainer {
         // Reset the field-centric heading on left bumper press.
         driveController.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         drivetrain.registerTelemetry(logger::telemeterize);
-        driveController.rightBumper().toggleOnTrue(new AimCenterHub(drivetrain, driveController, stateMachine.getMaxSpeed(), MaxAngularRate));
+        driveController.rightBumper().toggleOnTrue(new AimCenterHub(drivetrain, driveController, stateMachine.getMaxSpeed(), MaxAngularRate, stateMachine));
         //driveController.rightBumper().toggleOnTrue(new AimCenterHubWithDistance(drivetrain, driveController, stateMachine, MaxAngularRate));
 
         // operatorController.povDown().onTrue(new ClimbCMDPID(m_Climb, stateMachine,  climbConstants.LeftclimbDown, climbConstants.RightclimbDown));

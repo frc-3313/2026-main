@@ -1,7 +1,12 @@
 package frc.robot.subsystems;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+
+import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
@@ -23,6 +28,7 @@ import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.filter.LinearFilter;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
@@ -57,6 +63,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private static final double FIELD_LENGTH = 16.54;
      private SwerveSetpointGenerator setpointGenerator;
     private SwerveSetpoint previousSetpoint;
+    private StateMachine stateMachine;
+    private double m_poseOffsetDeg = 0.0;
+private final List<BaseStatusSignal> canivoreSignals = new ArrayList<>();
+
     private final SwerveRequest.ApplyRobotSpeeds m_pathApplyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
     private final ModuleRequest moduleRequest = new ModuleRequest().withEnableFOC(true);
     /* Blue alliance sees forward as 0 degrees (toward red alliance wall) */
@@ -69,9 +79,20 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     /* Swerve requests to apply during SysId characterization */
     public static final AprilTagFieldLayout fieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
     private final Field2d field2d = new Field2d();
+    // FIX: Dashboard Notifier — field2d and any other NT writes run at 10 Hz,
+    // not 50 Hz, keeping them completely off the 20ms robot loop.
+    private final Notifier dashboardNotifier = new Notifier(this::updateDashboard);
 
+    private void updateDashboard() {
+        field2d.setRobotPose(getState().Pose);
+        SmartDashboard.putData("field", field2d);
+    }
+    public void registerCanivoreSignals(BaseStatusSignal... signals) {
+        canivoreSignals.addAll(Arrays.asList(signals));
+    }
     public CommandSwerveDrivetrain(
         SwerveDrivetrainConstants drivetrainConstants,
+        StateMachine stateMachine,
         SwerveModuleConstants<?, ?, ?>... modules
     ) {
         super(drivetrainConstants, modules);
@@ -96,6 +117,9 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
           // Handle exception as needed
           e.printStackTrace();
         }
+        this.stateMachine = stateMachine;
+        dashboardNotifier.startPeriodic(0.1);
+
     }
 
     /**
@@ -114,6 +138,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public CommandSwerveDrivetrain(
         SwerveDrivetrainConstants drivetrainConstants,
         double odometryUpdateFrequency,
+        StateMachine stateMachine,
         SwerveModuleConstants<?, ?, ?>... modules
     ) {
         super(drivetrainConstants, odometryUpdateFrequency, modules);
@@ -138,6 +163,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
           // Handle exception as needed
           e.printStackTrace();
         }
+        this.stateMachine = stateMachine;
+        dashboardNotifier.startPeriodic(0.1);
+
+
     }
 
     /**
@@ -165,6 +194,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         double odometryUpdateFrequency,
         Matrix<N3, N1> odometryStandardDeviation,
         Matrix<N3, N1> visionStandardDeviation,
+        StateMachine stateMachine,
         SwerveModuleConstants<?, ?, ?>... modules
 
     ) {
@@ -190,8 +220,11 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
           // Handle exception as needed
           e.printStackTrace();
         }
-        
-        }
+        this.stateMachine = stateMachine;
+        dashboardNotifier.startPeriodic(0.1);
+
+
+    }
 
     /**
      * This method will take in desired robot-relative chassis speeds,
@@ -223,9 +256,6 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 () -> getState().Speeds,
 
                 (speeds, ff) -> {
-                    SmartDashboard.putNumber("PP vx", speeds.vxMetersPerSecond);
-                    SmartDashboard.putNumber("PP vy", speeds.vyMetersPerSecond);
-                    SmartDashboard.putNumber("Gyro Deg", getState().Pose.getRotation().getDegrees());
 
                 setControl(
                     m_pathApplyRobotSpeeds.withSpeeds(speeds)
@@ -271,7 +301,31 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         
         this.resetPose(newPose);
     }
+    public void driverResetPose()
+    {
+        Pose2d newPose;
+        if(DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
+        {   
+           newPose = new Pose2d(3.506, 4.046, new Rotation2d(Math.PI));
 
+        }
+        else
+        {
+            newPose = new Pose2d(12.970, 4.046, new Rotation2d(0));
+        }
+        
+        this.resetPose(newPose);
+
+    }
+    @Override
+    public void resetPose(Pose2d pose) {
+        // Capture the difference between where we want the robot to be headed
+        // and where the raw gyro currently reads. This lets us reconstruct the
+        // true field-relative heading later without the operator perspective offset.
+        m_poseOffsetDeg = pose.getRotation().getDegrees()
+                        - getPigeon2().getYaw().getValueAsDouble();
+        super.resetPose(pose);
+    }
       /**
      * Returns a command that applies the specified control request to this swerve drivetrain.
      *
@@ -282,50 +336,35 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         return run(() -> this.setControl(request.get()));
     }
 
-    @Override
     public void periodic() {
-    // Ensure operator perspective matches alliance, and only changes on disable or first run
         if (!m_hasAppliedOperatorPerspective || DriverStation.isDisabled()) {
             DriverStation.getAlliance().ifPresent(allianceColor -> {
                 setOperatorPerspectiveForward(
                     allianceColor == Alliance.Red
-                        ? kRedAlliancePerspectiveRotation   // 180° for Red
-                        : kBlueAlliancePerspectiveRotation  // 0° for Blue
+                        ? kRedAlliancePerspectiveRotation
+                        : kBlueAlliancePerspectiveRotation
                 );
                 m_hasAppliedOperatorPerspective = true;
             });
         }
-        //updateVisionPoseWithMegaTag2();
+        // if (!canivoreSignals.isEmpty()) {
+        //     BaseStatusSignal.refreshAll(
+        //         canivoreSignals.toArray(new BaseStatusSignal[0]));
+        // }
         limelightVision();
 
-        field2d.setRobotPose(getState().Pose);
-        SmartDashboard.putData("field", field2d);
-        SmartDashboard.putBoolean("alliance is blue",
-        DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Blue);
-        SmartDashboard.putNumber("yaw", getPigeon2().getYaw().getValueAsDouble());
-        SmartDashboard.putNumber("pose set", getState().Pose.getRotation().getDegrees());
-        SmartDashboard.putNumber("PP vy", getState().Speeds.vyMetersPerSecond);
+        // FIX: compute toHub directly — avoids storing a Translation2d in StateMachine
+        // just to immediately read it back for getNorm()
         Pose2d robotPose = getState().Pose;
-        Translation2d hub = getHubPosition();
+        if(stateMachine.getHubPosition() != null)
+        {
+            Translation2d toHub = stateMachine.getHubPosition().minus(robotPose.getTranslation());
+            stateMachine.setToHub(toHub);
+            stateMachine.setDistanceToHub(distanceFilter.calculate(toHub.getNorm()));
 
-        // Vector from robot to hub in field frame
-        Translation2d toHub = hub.minus(robotPose.getTranslation());
-
-        double distance = toHub.getNorm();
-        double filteredDistance = distanceFilter.calculate(distance);
-
-        SmartDashboard.putNumber("Hub/Distance (m)", filteredDistance);
-        boolean toClose, toFar;
-        if(filteredDistance < 2.5)
-            toClose = false;
-        else
-            toClose = true;
-        if(filteredDistance > 2.9)
-            toFar = false;
-        else
-            toFar = true;
-        SmartDashboard.putBoolean("To Close", toClose);
-        SmartDashboard.putBoolean("To Far", toFar);
+        }
+        
+        // field2d and SmartDashboard.putData moved to dashboardNotifier (10 Hz)
     }
 
 
@@ -392,33 +431,34 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     
 public void limelightVision()
 {
-    double headingDeg = getState().Pose.getRotation().getDegrees();
+    //double headingDeg = getState().Pose.getRotation().getDegrees();
+    double headingDeg = getPigeon2().getYaw().getValueAsDouble() + m_poseOffsetDeg;
+
     double omegaRps = Units.radiansToRotations(getState().Speeds.omegaRadiansPerSecond);
-// Add these right before SetRobotOrientation calls in limelightVision()
-SmartDashboard.putNumber("LL/gyro_heading_sent", headingDeg);
-SmartDashboard.putNumber("LL/pigeon_raw_yaw", getPigeon2().getYaw().getValueAsDouble());
-SmartDashboard.putNumber("LL/pose_rotation", getState().Pose.getRotation().getDegrees());
-    LimelightHelpers.SetRobotOrientation(
-        VisionConstants.LEFT,
-        headingDeg, 0, 0, 0, 0, 0);
-    LimelightHelpers.SetRobotOrientation(
-        VisionConstants.RIGHT,
-        headingDeg, 0, 0, 0, 0, 0);
+ // FIX: Use NoFlush variants — SetRobotOrientation flushes the NT network
+    // connection on every call, blocking the robot thread. Two cameras = two
+    // blocking flushes per loop. Do one flush manually after both are written.
+    LimelightHelpers.SetRobotOrientation_NoFlush(VisionConstants.LEFT,  headingDeg, 0, 0, 0, 0, 0);
+    LimelightHelpers.SetRobotOrientation_NoFlush(VisionConstants.RIGHT, headingDeg, 0, 0, 0, 0, 0);
+    LimelightHelpers.Flush(); // one flush sends both orientation updates together
+    // LimelightHelpers.SetRobotOrientation(
+    //     VisionConstants.LEFT,
+    //     headingDeg, 0, 0, 0, 0, 0);
+    // LimelightHelpers.SetRobotOrientation(
+    //     VisionConstants.RIGHT,
+    //     headingDeg, 0, 0, 0, 0, 0);
 
     var llMeasurementLeft =
         LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(VisionConstants.LEFT);
     var llMeasurementRight =
         LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(VisionConstants.RIGHT);
-SmartDashboard.putNumber("LL/left_ll_rotation", 
-    llMeasurementLeft != null ? llMeasurementLeft.pose.getRotation().getDegrees() : -9999);
-SmartDashboard.putNumber("LL/right_ll_rotation",
-    llMeasurementRight != null ? llMeasurementRight.pose.getRotation().getDegrees() : -9999);
+
     boolean rejectPoseLeft  = false;
     boolean rejectPoseRight = false;
 
     double fieldLength       = 16.54;
     double fieldWidth        = 8.21;
-    double maxPoseJumpMeters = 1.0;
+    double maxPoseJumpMeters = 2.0;
     double maxRotationDeltaDeg = 45.0;
 
     Pose2d currentPose = getState().Pose;
@@ -571,12 +611,13 @@ private double computeXyStdDev(double avgTagArea, double tagCount)
     return Math.min(base * countFactor, 4.0);  // cap at 4.0 meters std dev
 }
 
-    private Translation2d getHubPosition() {
+    public void SetHubPosition() {
         var alliance = DriverStation.getAlliance();
         if (alliance.isPresent() && alliance.get() == DriverStation.Alliance.Red) {
-            return new Translation2d(FIELD_LENGTH - BLUE_HUB.getX(), BLUE_HUB.getY());
+            stateMachine.setHubPosition(new Translation2d(FIELD_LENGTH - BLUE_HUB.getX(), BLUE_HUB.getY()));
+        } else {
+            stateMachine.setHubPosition(BLUE_HUB);
         }
-        return BLUE_HUB;
     
     }
     
