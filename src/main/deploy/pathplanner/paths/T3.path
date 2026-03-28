@@ -3,32 +3,41 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 1.92,
-        "y": 4.046
+        "x": 7.75,
+        "y": 3.625
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.8882168674698794,
-        "y": 4.909216867469879
+        "x": 6.703363636363636,
+        "y": 0.9532613636363636
       },
       "isLocked": false,
-      "linkedName": "Mid-2"
+      "linkedName": "T2ER"
     },
     {
       "anchor": {
-        "x": 1.9209999999999998,
-        "y": 5.94
+        "x": 3.375,
+        "y": 1.0
       },
       "prevControl": {
-        "x": 1.9219999999999997,
-        "y": 4.978361445783133
+        "x": 4.693534090909091,
+        "y": 0.4894545454545459
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Mid-3"
+      "linkedName": "T3E"
     }
   ],
-  "rotationTargets": [],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.1491569390402087,
+      "rotationDegrees": -90.0
+    },
+    {
+      "waypointRelativePos": 0.9922178988326845,
+      "rotationDegrees": -116.19719254949135
+    }
+  ],
   "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [],
@@ -42,13 +51,13 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -179.18154453831147
+    "rotation": -119.26027529982652
   },
   "reversed": false,
-  "folder": "mid",
+  "folder": "New Folder",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 180.0
+    "rotation": 118.0724869358529
   },
   "useDefaultConstraints": true
 }

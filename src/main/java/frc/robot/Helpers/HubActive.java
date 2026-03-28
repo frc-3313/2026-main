@@ -47,34 +47,28 @@ public int isHubActive(String gameData) {
 
   if (shift1Active)
   {
-    if (matchTime > 130) {
-        // Transition shift, hub is active.
-        return 1;
-    } else if (matchTime < 112 && matchTime > 105) {
-      // Shift 1
-      return  1;
-    }else if (matchTime > 105) {
+    if (matchTime > 105) {
       // Shift 1
       return 1 ;
-    } else if (matchTime < 87 && matchTime > 80) {
+    } else if (matchTime < 87 && matchTime > 82) {
       // Shift 2 begins in 7 seconds, but shift 1 is still active, so both hubs are active.
       return 2;
+    }else if (matchTime < 82 && matchTime > 80) {
+      // Shift 2 begins in 7 seconds, but shift 1 is still active, so both hubs are active.
+      return 3;
     }else if (matchTime > 80) {
       // Shift 2
       return  0;
-    } else if (matchTime < 62 && matchTime > 55) {
-      // Shift 3 begins in 7 seconds, but shift 2 is still active, so both hubs are active.
-      return  1;
-    } else if (matchTime > 55) {
+    }  else if (matchTime > 55) {
       // Shift 3
       return 1;
-    } else if (matchTime < 37 && matchTime > 30) {
+    } else if (matchTime < 62 && matchTime > 57) {
       // Shift 4 begins in 7 seconds, but shift 3 is still active, so both hubs are active.
       return 2;
-    } else if (matchTime > 30) {
-      // Shift 4
-      return 0;
-    } else {
+    } else if (matchTime < 57 && matchTime > 55) {
+      // Shift 4 begins in 7 seconds, but shift 3 is still active, so both hubs are active.
+      return 3;
+    }else {
       // End game, hub always active.
       return 1;
     }
@@ -84,28 +78,28 @@ public int isHubActive(String gameData) {
     if (matchTime > 130) {
         // Transition shift, hub is active.
         return 1;
-    } else if (matchTime < 112 && matchTime > 105) {
-      // Shift 1
-      return 1;
-    }else if (matchTime > 105) {
+    } else if (matchTime > 105) {
       // Shift 1
       return 0;
-    } else if (matchTime < 87 && matchTime > 80) {
+    } else if (matchTime < 87 && matchTime > 82) {
       // Shift 2 begins in 7 seconds, but shift 1 is still active, so both hubs are active.
       return 2;
+    }else if (matchTime < 82 && matchTime > 80) {
+      // Shift 2 begins in 7 seconds, but shift 1 is still active, so both hubs are active.
+      return 3;
     }else if (matchTime > 80) {
       // Shift 2
       return 1;
-    } else if (matchTime < 62 && matchTime > 55) {
-      // Shift 3 begins in 7 seconds, but shift 2 is still active, so both hubs are active.
-      return 2;
     } else if (matchTime > 55) {
       // Shift 3
       return 0;
+    } else if (matchTime < 62 && matchTime > 32) {
+      // Shift 4 begins in 7 seconds, but shift 3 is still active, so both hubs are active.
+      return 2;
     } else if (matchTime < 37 && matchTime > 30) {
       // Shift 4 begins in 7 seconds, but shift 3 is still active, so both hubs are active.
       return 1;
-    } else if (matchTime > 30) {
+    }else if (matchTime > 30) {
       // Shift 4
       return 1;
     } else {

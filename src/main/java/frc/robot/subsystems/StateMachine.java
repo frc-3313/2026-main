@@ -62,6 +62,11 @@ public class StateMachine extends SubsystemBase
             candleSystem.setColor(CandleConstants.yellow, CandleConstants.ONBOARD_START, CandleConstants.ONBOARD_END);
             candleSystem.setColor(CandleConstants.yellow, CandleConstants.STRIP_START,   CandleConstants.STRIP_END);
         }
+        else if (shift1Active == 3)
+        {
+            candleSystem.setColor(CandleConstants.purple,    CandleConstants.ONBOARD_START, CandleConstants.ONBOARD_END);
+            candleSystem.setColor(CandleConstants.purple,    CandleConstants.STRIP_START,   CandleConstants.STRIP_END);
+        }
         else
         {
             candleSystem.setColor(CandleConstants.red,    CandleConstants.ONBOARD_START, CandleConstants.ONBOARD_END);

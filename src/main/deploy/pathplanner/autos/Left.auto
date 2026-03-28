@@ -36,21 +36,9 @@
           }
         },
         {
-          "type": "named",
-          "data": {
-            "name": "AutoIntakeCMD"
-          }
-        },
-        {
           "type": "path",
           "data": {
             "pathName": "Intake left"
-          }
-        },
-        {
-          "type": "named",
-          "data": {
-            "name": "StopIntake"
           }
         },
         {

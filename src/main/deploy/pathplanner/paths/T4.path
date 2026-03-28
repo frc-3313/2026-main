@@ -1,0 +1,71 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.375,
+        "y": 1.0
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 4.301874999999999,
+        "y": 0.5512954545454545
+      },
+      "isLocked": false,
+      "linkedName": "T3E"
+    },
+    {
+      "anchor": {
+        "x": 6.9094999999999995,
+        "y": 0.7368181818181825
+      },
+      "prevControl": {
+        "x": 4.095602272727271,
+        "y": 0.7014886363636379
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "T4ER"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.37094682230869,
+      "rotationDegrees": 0.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {
+      "name": "AutoIntakeCMD",
+      "waypointRelativePos": 0.8800578034682077,
+      "endWaypointRelativePos": null,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "AutoIntakeCMD"
+        }
+      }
+    }
+  ],
+  "globalConstraints": {
+    "maxVelocity": 4.5,
+    "maxAcceleration": 3.0,
+    "maxAngularVelocity": 720.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 13.318428992797593
+  },
+  "reversed": false,
+  "folder": "New Folder",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": -119.26027529982652
+  },
+  "useDefaultConstraints": true
+}

@@ -3,29 +3,29 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 1.145,
-        "y": 5.94
+        "x": 6.9094999999999995,
+        "y": 0.7368181818181825
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.019216867469879,
-        "y": 5.510240963855422
+        "x": 4.023454545454545,
+        "y": 0.8663977272727285
       },
       "isLocked": false,
-      "linkedName": "Mid-4"
+      "linkedName": "T4ER"
     },
     {
       "anchor": {
-        "x": 2.24485172004745,
-        "y": 5.4498339264531435
+        "x": 3.375,
+        "y": 1.0
       },
       "prevControl": {
-        "x": 1.803724792408067,
-        "y": 5.632740213523132
+        "x": 3.6628522727272728,
+        "y": 0.5616022727272729
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Mid-6"
+      "linkedName": "T3E"
     }
   ],
   "rotationTargets": [],
@@ -33,22 +33,22 @@
   "pointTowardsZones": [],
   "eventMarkers": [],
   "globalConstraints": {
-    "maxVelocity": 1.5,
-    "maxAcceleration": 1.5,
-    "maxAngularVelocity": 540.0,
+    "maxVelocity": 4.5,
+    "maxAcceleration": 3.0,
+    "maxAngularVelocity": 720.0,
     "maxAngularAcceleration": 720.0,
     "nominalVoltage": 12.0,
     "unlimited": false
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 145.12467165539778
+    "rotation": -119.26027529982652
   },
   "reversed": false,
-  "folder": "mid",
+  "folder": "New Folder",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": -179.1191547386087
+    "rotation": 13.318428992797593
   },
-  "useDefaultConstraints": false
+  "useDefaultConstraints": true
 }
