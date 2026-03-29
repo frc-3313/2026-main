@@ -21,7 +21,7 @@
       },
       "prevControl": {
         "x": 7.25,
-        "y": 0.7
+        "y": 0.7000000000000001
       },
       "nextControl": null,
       "isLocked": false,
@@ -57,7 +57,7 @@
     "rotation": 90.0
   },
   "reversed": false,
-  "folder": "New Folder",
+  "folder": "trench",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 0.0

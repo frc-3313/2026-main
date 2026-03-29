@@ -1,0 +1,80 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "path",
+          "data": {
+            "pathName": "T1R theratical"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "T2R theratical"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "T3R theratical"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "T4R theratical"
+          }
+        },
+        {
+          "type": "race",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "AutoShooterCMD"
+                }
+              },
+              {
+                "type": "wait",
+                "data": {
+                  "waitTime": 3.0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "T5R theratical"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "T6R theratical"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "T7R theratical"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "AutoShooterCMD"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": null,
+  "choreoAuto": false
+}

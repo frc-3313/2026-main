@@ -4,9 +4,10 @@
   "holonomicMode": true,
   "pathFolders": [
     "Left",
-    "New Folder",
+    "trench exsperimental",
     "Right",
-    "mid"
+    "mid",
+    "trench"
   ],
   "autoFolders": [],
   "defaultMaxVel": 4.5,
