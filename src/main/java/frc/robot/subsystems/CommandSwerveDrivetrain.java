@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
@@ -65,7 +64,6 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private SwerveSetpoint previousSetpoint;
     private StateMachine stateMachine;
     private double m_poseOffsetDeg = 0.0;
-private final List<BaseStatusSignal> canivoreSignals = new ArrayList<>();
 
     private final SwerveRequest.ApplyRobotSpeeds m_pathApplyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
     private final ModuleRequest moduleRequest = new ModuleRequest().withEnableFOC(true);
@@ -87,9 +85,7 @@ private final List<BaseStatusSignal> canivoreSignals = new ArrayList<>();
         field2d.setRobotPose(getState().Pose);
         SmartDashboard.putData("field", field2d);
     }
-    public void registerCanivoreSignals(BaseStatusSignal... signals) {
-        canivoreSignals.addAll(Arrays.asList(signals));
-    }
+
     public CommandSwerveDrivetrain(
         SwerveDrivetrainConstants drivetrainConstants,
         StateMachine stateMachine,
@@ -347,10 +343,7 @@ private final List<BaseStatusSignal> canivoreSignals = new ArrayList<>();
                 m_hasAppliedOperatorPerspective = true;
             });
         }
-        // if (!canivoreSignals.isEmpty()) {
-        //     BaseStatusSignal.refreshAll(
-        //         canivoreSignals.toArray(new BaseStatusSignal[0]));
-        // }
+
         limelightVision();
 
         // FIX: compute toHub directly — avoids storing a Translation2d in StateMachine

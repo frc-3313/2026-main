@@ -21,7 +21,6 @@ import frc.robot.Commands.Auto.AutoShootCMD;
 import frc.robot.Commands.Vision.*;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.*;
-import frc.robot.constants.climbConstants;
 import frc.robot.constants.shooterConstants;
 
 public class RobotContainer {
@@ -40,7 +39,6 @@ public class RobotContainer {
     private final SwerveRequest.PointWheelsAt point = new SwerveRequest.PointWheelsAt();
     //private final test m_test = new test();
     private final IntakeArm m_intakeArm = new IntakeArm();
-    private final Climb m_Climb = new Climb();
     private final Telemetry logger = new Telemetry(stateMachine.getMaxSpeed());
     private final Intake m_intake = new Intake();
     private final Shooter m_Shooter = new Shooter();
@@ -53,9 +51,7 @@ public class RobotContainer {
         NamedCommands.registerCommand("AutoIntakeCMD", new IntakeCMD(m_intake, m_intakeArm, m_Shooter));
         NamedCommands.registerCommand("AutoShooterCMD", new ShootFromDistanceAuto(m_Shooter,  stateMachine, m_Agitator, m_intake, m_intakeArm));
         NamedCommands.registerCommand("StopIntake", new StopIntakeCMD(m_intake, m_Shooter));
-        NamedCommands.registerCommand("ClimbUp", new ClimbCMDPID(m_Climb, climbConstants.LeftMAX_HEIGHT));
-        NamedCommands.registerCommand("ClimbUp", new ClimbCMDPID(m_Climb, climbConstants.LeftMIN_HEIGHT));
-
+        
         autoChooser = AutoBuilder.buildAutoChooser();
         SmartDashboard.putData("Auto Chooser", autoChooser);
         configureBindings();
@@ -115,9 +111,10 @@ public class RobotContainer {
         //operatorController.leftBumper().whileTrue(new ShooterCMD(m_Shooter,  m_Agitator, shooterConstants.PassSpeed));
         operatorController.a().onTrue(new IntakeCMD(m_intake, m_intakeArm, m_Shooter));
         operatorController.b().onTrue(new StopIntakeCMD(m_intake, m_Shooter));
-        operatorController.x().onTrue(new StopEverything(m_intake, m_intakeArm, m_Agitator, m_Climb, drivetrain, m_Shooter));      
+        operatorController.x().onTrue(new StopEverything(m_intake, m_intakeArm, m_Agitator, drivetrain, m_Shooter));      
         operatorController.y().onTrue(new IntakeUpCMD(m_intakeArm, m_intake, m_Agitator, m_Shooter));
-        operatorController.back().onTrue(new ClimbCMDOpenLoop(m_Climb, operatorController));
+        operatorController.povLeft().whileTrue(new IntakerReverseCMD(m_intake));
+        operatorController.povUp().whileTrue(new PassCMD(m_Shooter, stateMachine, m_Agitator));
 
     }
         

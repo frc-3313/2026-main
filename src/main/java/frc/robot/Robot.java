@@ -26,11 +26,13 @@ public class Robot extends TimedRobot {
 
     public Robot() {
         m_robotContainer = new RobotContainer();
-        // DataLogManager.start();
-        // DriverStation.startDataLog(DataLogManager.getLog());
-        // DriverStation.silenceJoystickConnectionWarning(true);
-        // SignalLogger.setPath("/media/sda1/");
-        // SignalLogger.start();
+
+        DataLogManager.start();
+        // Record both DS control and joystick data
+        DriverStation.startDataLog(DataLogManager.getLog());
+        DriverStation.silenceJoystickConnectionWarning(true);
+        SignalLogger.setPath("/u/logs");
+        SignalLogger.start();
     }
 
     @Override

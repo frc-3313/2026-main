@@ -4,8 +4,6 @@
 
 package frc.robot.subsystems;
 
-import com.ctre.phoenix6.BaseStatusSignal;
-import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -19,7 +17,6 @@ public class Agitator extends SubsystemBase
     private final TalonFX agitatorMotor = new TalonFX(AgitatorConstants.agitatorMotor_ID);
 
     // ── Cached signal ─────────────────────────────────────────────────────
-    private final StatusSignal<AngularVelocity> velocitySignal = agitatorMotor.getVelocity();
 
     public Agitator()
     {
@@ -49,6 +46,5 @@ public class Agitator extends SubsystemBase
     public void periodic()
     {
         // Refresh cached signal once per loop
-        BaseStatusSignal.refreshAll(velocitySignal);
     }
 }

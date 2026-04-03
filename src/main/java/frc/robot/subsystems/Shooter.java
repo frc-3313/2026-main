@@ -7,9 +7,7 @@ package frc.robot.subsystems;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj.Notifier;
 
-import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
-import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.CoastOut;
 import com.ctre.phoenix6.controls.Follower;
@@ -46,9 +44,6 @@ public class Shooter extends SubsystemBase {
 
     private final DigitalInput shooterBeamBreak = new DigitalInput(2);
 
-    // ── Cached signals — refreshed once per loop with refreshAll() ────────
-    private final StatusSignal<AngularVelocity> shooterVelocitySignal = shooterMotorRight.getVelocity();
-    private final StatusSignal<AngularVelocity> indexerVelocitySignal = indexerMotorTop.getVelocity();
 
     // ── Control requests ──────────────────────────────────────────────────
     private final MotionMagicVelocityVoltage shooterVelocityRequest =
@@ -121,14 +116,14 @@ public class Shooter extends SubsystemBase {
 
     public boolean shooterAtSpeed()
     {
-        double currentRps = shooterVelocitySignal.getValueAsDouble();
+        double currentRps = shooterMotorLeft.getVelocity().getValueAsDouble();
         double targetRps  = rpmToRps(targetShooterRPM);
         return Math.abs(Math.abs(currentRps) - Math.abs(targetRps)) < 2.5;
     }
 
     public double getShooterRPM()
     {
-        return shooterVelocitySignal.getValueAsDouble() * 60.0;
+        return shooterMotorLeft.getVelocity().getValueAsDouble() * 60.0;
     }
 
     // ── Indexer public API ────────────────────────────────────────────────
@@ -142,11 +137,6 @@ public class Shooter extends SubsystemBase {
     {
         //indexerMotorTop.setControl(coastOut);
         indexerMotorTop.set(0);
-    }
-
-    public double getIndexerRPM()
-    {
-        return indexerVelocitySignal.getValueAsDouble() * 60.0;
     }
 
     // ── Sensor ────────────────────────────────────────────────────────────
@@ -165,7 +155,6 @@ public class Shooter extends SubsystemBase {
     public void periodic()
     {
         // Refresh all CAN signals in one batch
-        BaseStatusSignal.refreshAll(shooterVelocitySignal, indexerVelocitySignal);
 
         //updateShooterTuning();
         //updateIndexerTuning();

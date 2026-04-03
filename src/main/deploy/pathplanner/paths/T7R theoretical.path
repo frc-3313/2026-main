@@ -3,42 +3,42 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 2.14775,
-        "y": 4.046
+        "x": 5.8,
+        "y": 0.8
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.023220035778175,
-        "y": 2.777531305903399
+        "x": 6.5168667107122,
+        "y": 0.7898905645672055
       },
       "isLocked": false,
-      "linkedName": "Mid-2"
+      "linkedName": "T6R theratical"
     },
     {
       "anchor": {
-        "x": 1.1,
-        "y": 2.9
+        "x": 3.5,
+        "y": 0.8
       },
       "prevControl": {
-        "x": 1.6842635035695728,
-        "y": 2.9
+        "x": 2.57083198281744,
+        "y": 0.788878515862823
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Mid-7"
+      "linkedName": "T4R theratical"
     }
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.1,
-      "rotationDegrees": 130.0
+      "waypointRelativePos": 0.6270866141732282,
+      "rotationDegrees": -90.0
     }
   ],
   "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [],
   "globalConstraints": {
-    "maxVelocity": 0.8,
+    "maxVelocity": 4.5,
     "maxAcceleration": 3.0,
     "maxAngularVelocity": 720.0,
     "maxAngularAcceleration": 720.0,
@@ -47,13 +47,13 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 1.1233027140754734
+    "rotation": -110.0
   },
   "reversed": false,
-  "folder": "mid",
+  "folder": "trench experimental",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 180.0
+    "rotation": -90.0
   },
-  "useDefaultConstraints": false
+  "useDefaultConstraints": true
 }

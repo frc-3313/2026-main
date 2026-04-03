@@ -54,7 +54,7 @@
     "rotation": -110.0
   },
   "reversed": false,
-  "folder": "trench exsperimental",
+  "folder": "trench experimental",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 0.0

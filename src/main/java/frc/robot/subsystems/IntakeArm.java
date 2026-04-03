@@ -4,8 +4,6 @@
 
 package frc.robot.subsystems;
 
-import com.ctre.phoenix6.BaseStatusSignal;
-import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.NeutralOut;
@@ -32,8 +30,6 @@ public class IntakeArm extends SubsystemBase {
     private final CANcoder cancoder = new CANcoder(intakeArmConstants.CanCoder, Constants.CANIVORE);
     //private final CommandSwerveDrivetrain drivetrain;
     // ── Cached signals — refreshed once per loop, read everywhere ─────────
-    // private final StatusSignal<Angle>   armPositionSignal = cancoder.getAbsolutePosition();
-    // private final StatusSignal<Current> statorCurrentSignal = masterMotor.getStatorCurrent();
 
     public IntakeArm()
     {

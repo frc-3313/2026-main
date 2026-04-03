@@ -3,37 +3,32 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 5.8,
-        "y": 0.8
+        "x": 8.25,
+        "y": 3.342011235955057
       },
       "prevControl": null,
       "nextControl": {
-        "x": 6.5168667107122,
-        "y": 0.7898905645672055
+        "x": 8.231076132699872,
+        "y": 2.247304664845224
       },
       "isLocked": false,
-      "linkedName": "T6R theratical"
+      "linkedName": "T2R theratical"
     },
     {
       "anchor": {
-        "x": 3.5,
+        "x": 8.0,
         "y": 0.8
       },
       "prevControl": {
-        "x": 2.57083198281744,
-        "y": 0.788878515862823
+        "x": 8.115174758850582,
+        "y": 1.8428915937669785
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "T4R theratical"
+      "linkedName": "T3R theratical"
     }
   ],
-  "rotationTargets": [
-    {
-      "waypointRelativePos": 0.6270866141732282,
-      "rotationDegrees": -90.0
-    }
-  ],
+  "rotationTargets": [],
   "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [],
@@ -47,13 +42,13 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -110.0
+    "rotation": 0.0
   },
   "reversed": false,
-  "folder": "trench exsperimental",
+  "folder": "trench experimental",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": -90.0
+    "rotation": 59.99999999999999
   },
   "useDefaultConstraints": true
 }
