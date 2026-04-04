@@ -8,20 +8,36 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 6.703363636363636,
-        "y": 0.9532613636363636
+        "x": 6.9143416370106765,
+        "y": 0.500604982206406
       },
       "isLocked": false,
       "linkedName": "T2ER"
     },
     {
       "anchor": {
-        "x": 3.375,
-        "y": 1.0
+        "x": 5.741589561091342,
+        "y": 0.8126215895610915
       },
       "prevControl": {
-        "x": 4.693534090909091,
-        "y": 0.4894545454545459
+        "x": 6.632437685026748,
+        "y": 0.8756904832910323
+      },
+      "nextControl": {
+        "x": 4.5258007117437735,
+        "y": 0.7265480427046259
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.234697508896798,
+        "y": 0.9847686832740215
+      },
+      "prevControl": {
+        "x": 4.246061684460261,
+        "y": 0.5006049822064051
       },
       "nextControl": null,
       "isLocked": false,
@@ -30,12 +46,16 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.1491569390402087,
-      "rotationDegrees": -90.0
+      "waypointRelativePos": 0.7,
+      "rotationDegrees": 180.0
     },
     {
-      "waypointRelativePos": 0.9922178988326845,
-      "rotationDegrees": -116.19719254949135
+      "waypointRelativePos": 1.9040852575488567,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 2.0,
+      "rotationDegrees": 0.0
     }
   ],
   "constraintZones": [],
@@ -51,10 +71,10 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -119.26027529982652
+    "rotation": -112.0
   },
   "reversed": false,
-  "folder": "trench",
+  "folder": "Trench Right",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 118.0724869358529

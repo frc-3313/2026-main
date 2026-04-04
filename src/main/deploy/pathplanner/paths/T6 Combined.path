@@ -1,0 +1,79 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 5.7200711743772255,
+        "y": 2.9214234875444833
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 6.333345195729538,
+        "y": 0.941731909845789
+      },
+      "isLocked": false,
+      "linkedName": "T5ER"
+    },
+    {
+      "anchor": {
+        "x": 6.010569395017794,
+        "y": 0.6297153024911029
+      },
+      "prevControl": {
+        "x": 6.7192377008823,
+        "y": 0.6972075220972451
+      },
+      "nextControl": {
+        "x": 5.106797153024912,
+        "y": 0.5436417556346395
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.234697508896798,
+        "y": 0.9847686832740215
+      },
+      "prevControl": {
+        "x": 4.181506524317913,
+        "y": 0.39301304863582454
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "T3E"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 1.0,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 1.882770870337482,
+      "rotationDegrees": 180.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 4.5,
+    "maxAcceleration": 3.0,
+    "maxAngularVelocity": 720.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -112.0
+  },
+  "reversed": false,
+  "folder": "Trench Right",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 89.16862112243255
+  },
+  "useDefaultConstraints": true
+}

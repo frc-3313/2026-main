@@ -57,7 +57,7 @@
     "rotation": 90.0
   },
   "reversed": false,
-  "folder": "trench",
+  "folder": "Trench Right",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 0.0

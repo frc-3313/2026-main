@@ -1,0 +1,37 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "path",
+          "data": {
+            "pathName": "T1L"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "T2L"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "T3L"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "AutoShooterCMD"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": null,
+  "choreoAuto": false
+}

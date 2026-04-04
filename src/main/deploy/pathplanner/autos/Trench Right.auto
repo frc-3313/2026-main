@@ -7,19 +7,13 @@
         {
           "type": "path",
           "data": {
-            "pathName": "T1"
+            "pathName": "T1 combined"
           }
         },
         {
           "type": "path",
           "data": {
-            "pathName": "T2"
-          }
-        },
-        {
-          "type": "path",
-          "data": {
-            "pathName": "T3"
+            "pathName": "T5 New"
           }
         },
         {
@@ -27,15 +21,15 @@
           "data": {
             "commands": [
               {
-                "type": "wait",
-                "data": {
-                  "waitTime": 3.0
-                }
-              },
-              {
                 "type": "named",
                 "data": {
                   "name": "AutoShooterCMD"
+                }
+              },
+              {
+                "type": "wait",
+                "data": {
+                  "waitTime": 3.0
                 }
               }
             ]
@@ -44,31 +38,26 @@
         {
           "type": "path",
           "data": {
-            "pathName": "T4"
+            "pathName": "T6 Combined"
           }
         },
         {
-          "type": "path",
+          "type": "race",
           "data": {
-            "pathName": "T5"
-          }
-        },
-        {
-          "type": "path",
-          "data": {
-            "pathName": "T6"
-          }
-        },
-        {
-          "type": "path",
-          "data": {
-            "pathName": "T7"
-          }
-        },
-        {
-          "type": "named",
-          "data": {
-            "name": "AutoShooterCMD"
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "AutoShooterCMD"
+                }
+              },
+              {
+                "type": "wait",
+                "data": {
+                  "waitTime": 3.0
+                }
+              }
+            ]
           }
         }
       ]

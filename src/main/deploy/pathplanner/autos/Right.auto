@@ -52,12 +52,6 @@
           "data": {
             "name": "AutoShooterCMD"
           }
-        },
-        {
-          "type": "path",
-          "data": {
-            "pathName": "P-right 2"
-          }
         }
       ]
     }

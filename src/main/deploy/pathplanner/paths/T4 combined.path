@@ -1,0 +1,120 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.234697508896798,
+        "y": 0.9847686832740215
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 4.009359430604984,
+        "y": 0.15631079478054521
+      },
+      "isLocked": false,
+      "linkedName": "T3E"
+    },
+    {
+      "anchor": {
+        "x": 6.516251482799527,
+        "y": 0.9847686832740215
+      },
+      "prevControl": {
+        "x": 7.1118217355842575,
+        "y": 0.7499765643877336
+      },
+      "nextControl": {
+        "x": 5.397295373665482,
+        "y": 1.4258956109134044
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 5.7200711743772255,
+        "y": 2.9214234875444833
+      },
+      "prevControl": {
+        "x": 5.940096678529065,
+        "y": 1.7912680362342273
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "T5ER"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.12788632326820312,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 0.6678507992895197,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 0.8063943161634025,
+      "rotationDegrees": 119.99999999999999
+    }
+  ],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0.8098987626546684,
+      "maxWaypointRelativePos": 2.0,
+      "constraints": {
+        "maxVelocity": 0.8,
+        "maxAcceleration": 3.0,
+        "maxAngularVelocity": 720.0,
+        "maxAngularAcceleration": 720.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    }
+  ],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {
+      "name": "AutoIntakeCMD",
+      "waypointRelativePos": 0.7109111361079921,
+      "endWaypointRelativePos": null,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "AutoIntakeCMD"
+        }
+      }
+    },
+    {
+      "name": "StopIntake",
+      "waypointRelativePos": 2.0,
+      "endWaypointRelativePos": null,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "StopIntake"
+        }
+      }
+    }
+  ],
+  "globalConstraints": {
+    "maxVelocity": 4.5,
+    "maxAcceleration": 3.0,
+    "maxAngularVelocity": 720.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 89.16862112243255
+  },
+  "reversed": false,
+  "folder": "Trench Right",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": -112.0
+  },
+  "useDefaultConstraints": true
+}

@@ -16,12 +16,12 @@
     },
     {
       "anchor": {
-        "x": 3.375,
-        "y": 1.0
+        "x": 3.234697508896798,
+        "y": 0.9847686832740215
       },
       "prevControl": {
-        "x": 3.6628522727272728,
-        "y": 0.5616022727272729
+        "x": 3.522549781624071,
+        "y": 0.5463709560012944
       },
       "nextControl": null,
       "isLocked": false,
@@ -42,10 +42,10 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -119.26027529982652
+    "rotation": -112.0
   },
   "reversed": false,
-  "folder": "trench",
+  "folder": "Trench Right",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 13.318428992797593

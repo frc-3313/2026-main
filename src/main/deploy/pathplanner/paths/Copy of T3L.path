@@ -1,0 +1,63 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 5.913736654804271,
+        "y": 5.632740213523132
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 7.64596678529063,
+        "y": 8.473167259786477
+      },
+      "isLocked": false,
+      "linkedName": "T2LEA"
+    },
+    {
+      "anchor": {
+        "x": 2.88,
+        "y": 6.04
+      },
+      "prevControl": {
+        "x": 1.7284104389086603,
+        "y": 7.6447093712930005
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.5,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 0.8206039076376556,
+      "rotationDegrees": 180.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 4.5,
+    "maxAcceleration": 3.0,
+    "maxAngularVelocity": 720.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 130.0
+  },
+  "reversed": false,
+  "folder": "Trench Left",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 120.102
+  },
+  "useDefaultConstraints": true
+}

@@ -16,12 +16,12 @@
     },
     {
       "anchor": {
-        "x": 6.9094999999999995,
-        "y": 2.921863636363637
+        "x": 5.7200711743772255,
+        "y": 2.9214234875444833
       },
       "prevControl": {
-        "x": 6.909363636363636,
-        "y": 0.9738750000000014
+        "x": 5.719934810740862,
+        "y": 0.9734348511808477
       },
       "nextControl": null,
       "isLocked": false,
@@ -57,7 +57,7 @@
     "rotation": 89.16862112243255
   },
   "reversed": false,
-  "folder": "trench",
+  "folder": "Trench Right",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 13.318428992797593

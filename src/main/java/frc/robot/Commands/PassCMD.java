@@ -28,7 +28,7 @@ public class PassCMD extends Command {
 
     @Override
     public void execute() {
-        shooter.runShooter(6000);
+        shooter.runShooter(-6000);
         if(Math.abs(shooter.getShooterRPM()) > Math.abs(6000) -100)
         {
             agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);

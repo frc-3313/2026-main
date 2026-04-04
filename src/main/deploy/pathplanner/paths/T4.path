@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.375,
-        "y": 1.0
+        "x": 3.234697508896798,
+        "y": 0.9847686832740215
       },
       "prevControl": null,
       "nextControl": {
-        "x": 4.301874999999999,
-        "y": 0.5512954545454545
+        "x": 4.161572508896797,
+        "y": 0.5360641378194759
       },
       "isLocked": false,
       "linkedName": "T3E"
@@ -62,10 +62,10 @@
     "rotation": 13.318428992797593
   },
   "reversed": false,
-  "folder": "trench",
+  "folder": "Trench Right",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": -119.26027529982652
+    "rotation": -112.0
   },
   "useDefaultConstraints": true
 }

@@ -31,6 +31,7 @@ public class Intake extends SubsystemBase
         motorConfigs.NeutralMode = NeutralModeValue.Coast;
 
         intakeMotorLeft.getConfigurator().apply(talonFXConfiguration);
+        
         intakeMotorLeft.setNeutralMode(NeutralModeValue.Coast);
         intakeMotorRight.getConfigurator().apply(motorConfigs);
         intakeMotorRight.setNeutralMode(NeutralModeValue.Coast);

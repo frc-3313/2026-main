@@ -32,8 +32,7 @@ public class Robot extends TimedRobot {
         DriverStation.startDataLog(DataLogManager.getLog());
         DriverStation.silenceJoystickConnectionWarning(true);
         SignalLogger.setPath("/u/logs");
-        SignalLogger.start();
-    }
+      }     
 
     @Override
     public void robotInit() {
