@@ -451,7 +451,7 @@ public void limelightVision()
 
     double fieldLength       = 16.54;
     double fieldWidth        = 8.21;
-    double maxPoseJumpMeters = 2.0;
+    double maxPoseJumpMeters = 100.0;
     double maxRotationDeltaDeg = 45.0;
 
     Pose2d currentPose = getState().Pose;

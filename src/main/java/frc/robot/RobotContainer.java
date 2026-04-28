@@ -114,7 +114,7 @@ public class RobotContainer {
         operatorController.x().onTrue(new StopEverything(m_intake, m_intakeArm, m_Agitator, drivetrain, m_Shooter));      
         operatorController.y().onTrue(new IntakeUpCMD(m_intakeArm, m_intake, m_Agitator, m_Shooter));
         operatorController.povLeft().whileTrue(new IntakerReverseCMD(m_intake));
-        operatorController.povUp().whileTrue(new PassCMD(m_Shooter, stateMachine, m_Agitator));
+        operatorController.povUp().whileTrue(new PassCMD(m_Shooter, stateMachine, m_Agitator, m_intake));
 
     }
         

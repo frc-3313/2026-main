@@ -14,11 +14,13 @@ public class PassCMD extends Command {
 
     private final Shooter shooter;
     private final Agitator agitator;
+    private final Intake intake;
 
-    public PassCMD(Shooter shooter, StateMachine stateMachine, Agitator agitator) {
+    public PassCMD(Shooter shooter, StateMachine stateMachine, Agitator agitator, Intake intake) {
         this.shooter = shooter;
         this.agitator = agitator;
-        addRequirements(shooter, agitator);
+        this.intake = intake;
+        addRequirements(shooter, agitator, intake);
     }
 
     @Override
@@ -29,10 +31,11 @@ public class PassCMD extends Command {
     @Override
     public void execute() {
         shooter.runShooter(-6000);
-        if(Math.abs(shooter.getShooterRPM()) > Math.abs(6000) -100)
+        if(Math.abs(shooter.getShooterRPM()) > Math.abs(5900))
         {
             agitator.RunAgitator(AgitatorConstants.AgitatorSpeed);
             shooter.runIndexer(shooterConstants.IndexerSpeedTop);
+            intake.RunIntake(.6);
         }
     }
 
@@ -46,5 +49,6 @@ public class PassCMD extends Command {
         shooter.stopShooter();
         shooter.stopIndexer();
         agitator.StopAgitator();
+        intake.StopIntake();
     }
 }
