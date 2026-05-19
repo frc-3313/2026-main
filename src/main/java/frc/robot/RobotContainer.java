@@ -65,12 +65,12 @@ public class RobotContainer {
         drivetrain.setDefaultCommand(
             // Drivetrain will execute this command periodically
             drivetrain.applyRequest(() ->
-                drive.withVelocityX(-driveController.getLeftY() * stateMachine.getMaxSpeed()) // Drive forward with negative Y (forward)
-                    .withVelocityY(-driveController.getLeftX() * stateMachine.getMaxSpeed()) // Drive left with negative X (left)
-                    .withRotationalRate(-driveController.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
+                drive.withVelocityX(-driveController.getLeftY() * stateMachine.getMaxSpeed()/3) // Drive forward with negative Y (forward)
+                    .withVelocityY(-driveController.getLeftX() * stateMachine.getMaxSpeed()/3) // Drive left with negative X (left)
+                    .withRotationalRate(-driveController.getRightX() * MaxAngularRate/3) // Drive counterclockwise with negative X (left)
             )
         );
-
+            /*
         
         m_intakeArm.setDefaultCommand(new IntakeOpenLoop(m_intakeArm, operatorController));
         // Idle while the robot is disabled. This ensures the configured
@@ -115,7 +115,7 @@ public class RobotContainer {
         operatorController.y().onTrue(new IntakeUpCMD(m_intakeArm, m_intake, m_Agitator, m_Shooter));
         operatorController.povLeft().whileTrue(new IntakerReverseCMD(m_intake));
         operatorController.povUp().whileTrue(new PassCMD(m_Shooter, stateMachine, m_Agitator, m_intake));
-
+*/
     }
         
     public Command getAutonomousCommand() {
