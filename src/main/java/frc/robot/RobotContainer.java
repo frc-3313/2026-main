@@ -70,6 +70,8 @@ public class RobotContainer {
                     .withRotationalRate(-driveController.getRightX() * MaxAngularRate/3) // Drive counterclockwise with negative X (left)
             )
         );
+                driveController.start().onTrue(new ZeroGyro(drivetrain));
+
             /*
         
         m_intakeArm.setDefaultCommand(new IntakeOpenLoop(m_intakeArm, operatorController));
@@ -84,7 +86,6 @@ public class RobotContainer {
         driveController.b().whileTrue(drivetrain.applyRequest(() ->
             point.withModuleDirection(new Rotation2d(-driveController.getLeftY(), -driveController.getLeftX()))
         ));
-        driveController.start().onTrue(new ZeroGyro(drivetrain));
         driveController.back().onTrue(new driverResetPoseCMD(drivetrain));
 
 
