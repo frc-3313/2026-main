@@ -11,6 +11,7 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -47,6 +48,7 @@ public class RobotContainer {
     private final CommandXboxController operatorController = new CommandXboxController(1);
     
     public RobotContainer() {
+        RobotController.setBrownoutVoltage(5.5);
         //NamedCommands.registerCommand("CoralCMD", new ShooterCMD(m_Shooter, m_Agitator, stateMachine, MaxAngularRate));
         NamedCommands.registerCommand("AutoIntakeCMD", new IntakeCMD(m_intake, m_intakeArm, m_Shooter));
         NamedCommands.registerCommand("AutoShooterCMD", new ShootFromDistanceAuto(m_Shooter,  stateMachine, m_Agitator, m_intake, m_intakeArm));
